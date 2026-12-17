@@ -211,7 +211,7 @@
             background-size: 24px 24px;
         }
 
-        /* Barra sotto la tavola per nome progetto, Tutorial, Regole e I miei progetti */
+        /* Barra sotto la tavola per nome progetto, invio, Tutorial, Regole e I miei progetti */
         .bottom-actions {
             margin-top: 14px;
             display: flex;
@@ -223,7 +223,7 @@
 
         .project-name-input {
             flex: 1;
-            min-width: 200px;
+            min-width: 180px;
             padding: 10px 14px;
             background-color: #161b22;
             border: 1px solid #30363d;
@@ -234,19 +234,45 @@
         }
         .project-name-input:focus { border-color: #d97706; }
 
+        .recipient-select {
+            padding: 10px 12px;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            color: #e6edf3;
+            font-size: 0.9rem;
+            outline: none;
+            cursor: pointer;
+        }
+        .recipient-select:focus { border-color: #58a6ff; }
+
         .bottom-btns {
             display: flex;
             gap: 8px;
             flex-wrap: wrap;
+            align-items: center;
         }
+
+        .btn-send-proj {
+            background-color: #2f81f7;
+            color: #ffffff;
+            border: 1px solid #58a6ff;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-send-proj:hover { background-color: #58a6ff; transform: translateY(-1px); }
 
         .btn-tutorial {
             background-color: #1f6feb;
             color: #ffffff;
             border: 1px solid #388bfd;
-            padding: 10px 16px;
+            padding: 10px 15px;
             border-radius: 8px;
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s;
@@ -257,9 +283,9 @@
             background-color: #238636;
             color: #ffffff;
             border: 1px solid #2ea043;
-            padding: 10px 16px;
+            padding: 10px 15px;
             border-radius: 8px;
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s;
@@ -270,14 +296,95 @@
             background-color: #d97706;
             color: #ffffff;
             border: 1px solid #f59e0b;
-            padding: 10px 18px;
+            padding: 10px 16px;
             border-radius: 8px;
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s;
         }
         .btn-my-projects:hover { background-color: #f59e0b; transform: translateY(-1px); }
+
+        /* Piccolo Box "Mail" in basso */
+        .mail-box-panel {
+            margin-top: 14px;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .mail-box-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .mail-box-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #58a6ff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mail-badge {
+            background-color: #21262d;
+            color: #3fb950;
+            border: 1px solid #30363d;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .mail-box-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn-mail-import {
+            background-color: #21262d;
+            color: #e6edf3;
+            border: 1px solid #30363d;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-mail-import:hover { border-color: #58a6ff; background-color: #30363d; }
+
+        .mail-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 170px;
+            overflow-y: auto;
+        }
+
+        .mail-msg-item {
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.84rem;
+        }
+
+        .mail-msg-title { font-weight: 700; color: #ffffff; }
+        .mail-msg-sub { font-size: 0.76rem; color: #8b949e; }
 
         /* Livello Testo (stile Word) */
         #text-layer {
@@ -1086,14 +1193,39 @@
             </div>
         </div>
 
-        <!-- Barra sotto la tavola con nome progetto, Tutorial, Regole e I miei progetti -->
+        <!-- Barra sotto la tavola con nome progetto, destinatario, Invia, Tutorial, Regole e I miei progetti -->
         <div class="bottom-actions">
-            <input type="text" id="project-name-input" class="project-name-input" placeholder="Nome del progetto da salvare (es. Geometria Piana)...">
+            <input type="text" id="project-name-input" class="project-name-input" placeholder="Nome del progetto (es. Geometria Piana)...">
+            <select id="recipient-select" class="recipient-select" title="Seleziona a chi inviare" onchange="handleRecipientChange()">
+                <option value="" disabled selected>A chi inviare...</option>
+                <option value="nonno@pascal.local">Nonno</option>
+                <option value="giulia@pascal.local">Giulia</option>
+                <option value="marco@pascal.local">Marco</option>
+                <option value="custom">Altra mail...</option>
+            </select>
+            <input type="email" id="custom-recipient-input" class="project-name-input" style="display:none; max-width:210px;" placeholder="Scrivi email destinatario...">
             <div class="bottom-btns">
+                <button class="btn-send-proj" onclick="sendProject()">✉️ Invia</button>
                 <button class="btn-tutorial" onclick="openTutorialPopup()">📖 Tutorial</button>
                 <button class="btn-rules" onclick="openRulesPopup()">📐 Regole</button>
                 <button class="btn-my-projects" onclick="openProjectsModal()">📁 I miei progetti</button>
             </div>
+        </div>
+
+        <!-- Piccolo Box "Mail" per ricevere/importare file inviati -->
+        <div class="mail-box-panel" id="mail-box-panel">
+            <div class="mail-box-top">
+                <div class="mail-box-title">
+                    <span>📥 Mail</span>
+                    <span class="mail-badge" id="mail-count-badge">0 file</span>
+                </div>
+                <div class="mail-box-actions">
+                    <input type="file" id="mail-file-input" accept=".json,application/json" style="display:none;" onchange="handleMailFileImport(event)">
+                    <button class="btn-mail-import" onclick="document.getElementById('mail-file-input').click()">📎 Carica file ricevuto (.json)</button>
+                    <button class="tool-btn danger-btn" onclick="clearInboxMessages()">Svuota Mail</button>
+                </div>
+            </div>
+            <div class="mail-feed" id="mail-feed"></div>
         </div>
     </div>
 
@@ -1120,8 +1252,8 @@
                 <p>Aggiungi <b>📝 Foglietto</b> (trascinabile, ridimensionabile dall'angolo <b>↘</b> e dotato di strumenti interni per testo e disegno), <b>💬 Testo volante</b> per note libere o <b>📟 Display</b> per tenere in vista un valore o un risultato.</p>
             </div>
             <div class="tutorial-section">
-                <h3>4. Calcolatrice con parentesi</h3>
-                <p>Apri la calcolatrice (icona <b>🖩</b> in basso a destra a schermo intero) e scrivi espressioni anche con parentesi, come <code>(12 + 8) * 3 - (10 / 2)</code> o <code>2 * (3 + 4)^2</code>, poi premi <b>=</b> o <b>Invio</b>.</p>
+                <h3>4. Inviare e ricevere file nel box Mail</h3>
+                <p>In basso scegli il destinatario e clicca <b>✉️ Invia</b> per scaricare il file del progetto e preparare l'email. Quando ricevi un file <code>.json</code>, caricalo nel box <b>📥 Mail</b> per aprirlo o salvarlo nei tuoi progetti.</p>
             </div>
             <div class="tutorial-section">
                 <h3>5. Salvare e riaprire i progetti</h3>
@@ -1207,6 +1339,9 @@
 
     <script>
         const PROJECTS_STORAGE_KEY = 'pascal_maths_projects_v2';
+        const MAIL_INBOX_STORAGE_KEY = 'pascal_maths_mail_inbox_v1';
+        const mailChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('pascal_maths_mail_channel') : null;
+
         const boardWrapper = document.getElementById('board-wrapper');
         const canvasStage = document.getElementById('canvas-stage');
         const textLayer = document.getElementById('text-layer');
@@ -1224,6 +1359,10 @@
         const gridBtn = document.getElementById('grid-btn');
         const bgColorInput = document.getElementById('bg-color');
         const projectNameInput = document.getElementById('project-name-input');
+        const recipientSelect = document.getElementById('recipient-select');
+        const customRecipientInput = document.getElementById('custom-recipient-input');
+        const mailFeed = document.getElementById('mail-feed');
+        const mailCountBadge = document.getElementById('mail-count-badge');
         const projectsModal = document.getElementById('projects-modal');
         const projectsListContainer = document.getElementById('projects-list-container');
         const tutorialPopup = document.getElementById('tutorial-popup');
@@ -1244,6 +1383,191 @@
         let dragOffsetY = 0;
         let marqueeStart = null;
         let marqueeCurrent = null;
+
+        // Funzioni Box Mail e Invio Progetto
+        function handleRecipientChange() {
+            customRecipientInput.style.display = recipientSelect.value === 'custom' ? 'inline-block' : 'none';
+            if (recipientSelect.value === 'custom') customRecipientInput.focus();
+        }
+
+        function getSelectedRecipient() {
+            if (recipientSelect.value === 'custom') {
+                return customRecipientInput.value.trim();
+            }
+            return recipientSelect.value;
+        }
+
+        function getInboxMessages() {
+            try {
+                return JSON.parse(localStorage.getItem(MAIL_INBOX_STORAGE_KEY)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveInboxMessages(list) {
+            localStorage.setItem(MAIL_INBOX_STORAGE_KEY, JSON.stringify(list));
+            renderMailBox();
+        }
+
+        function addMailMessage(entry) {
+            const list = getInboxMessages();
+            list.unshift(entry);
+            saveInboxMessages(list);
+        }
+
+        function renderMailBox() {
+            const list = getInboxMessages();
+            mailCountBadge.textContent = `${list.length} ${list.length === 1 ? 'file' : 'file'}`;
+
+            if (list.length === 0) {
+                mailFeed.innerHTML = `<div class="mail-msg-sub">Nessun file ricevuto al momento. Usa "Carica file ricevuto (.json)" per aprire un progetto inviato.</div>`;
+                return;
+            }
+
+            mailFeed.innerHTML = list.map((msg, idx) => `
+                <div class="mail-msg-item">
+                    <div>
+                        <div class="mail-msg-title">${escapeHtml(msg.projectName || 'Progetto senza nome')}</div>
+                        <div class="mail-msg-sub">Da: ${escapeHtml(msg.sender || 'Mittente')} • ${escapeHtml(msg.receivedAt || '')}</div>
+                    </div>
+                    <div class="project-actions">
+                        <button class="btn-open-proj" onclick="openMailProject(${idx})">Apri</button>
+                        <button class="btn-save" onclick="saveMailProjectToArchive(${idx})">Salva</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openMailProject(idx) {
+            const list = getInboxMessages();
+            const msg = list[idx];
+            if (!msg || !msg.data) return;
+            projectNameInput.value = msg.projectName || 'Progetto ricevuto';
+            applyBoardSnapshot(msg.data);
+            saveFeedback.textContent = `Aperto da Mail: ${msg.projectName}`;
+            setTimeout(() => { saveFeedback.textContent = ''; }, 2500);
+        }
+
+        function saveMailProjectToArchive(idx) {
+            const list = getInboxMessages();
+            const msg = list[idx];
+            if (!msg || !msg.data) return;
+            const projName = msg.projectName || `Progetto Mail ${idx + 1}`;
+            const projects = getSavedProjects();
+            const entry = {
+                id: 'proj_' + Date.now(),
+                name: projName,
+                savedAt: new Date().toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+                data: msg.data
+            };
+            const existingIdx = projects.findIndex(p => p.name.toLowerCase() === projName.toLowerCase());
+            if (existingIdx !== -1) projects[existingIdx] = entry;
+            else projects.unshift(entry);
+            localStorage.setItem(PROJECTS_STORAGE_KEY, JSON.stringify(projects));
+            saveFeedback.textContent = `Salvato in "I miei progetti"`;
+            setTimeout(() => { saveFeedback.textContent = ''; }, 2500);
+        }
+
+        function handleMailFileImport(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(reader.result);
+                    const payload = parsed.data ? parsed : {
+                        projectName: file.name.replace(/\.json$/i, ''),
+                        sender: 'File allegato',
+                        data: parsed
+                    };
+                    addMailMessage({
+                        id: 'mail_' + Date.now(),
+                        projectName: payload.projectName || file.name,
+                        sender: payload.sender || 'File allegato',
+                        receivedAt: new Date().toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+                        data: payload.data
+                    });
+                } catch {
+                    saveFeedback.style.color = '#f85149';
+                    saveFeedback.textContent = 'File .json non valido';
+                    setTimeout(() => {
+                        saveFeedback.style.color = '#3fb950';
+                        saveFeedback.textContent = '';
+                    }, 2500);
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function clearInboxMessages() {
+            saveInboxMessages([]);
+        }
+
+        function sendProject() {
+            const recipient = getSelectedRecipient();
+            if (!recipient) {
+                saveFeedback.style.color = '#f85149';
+                saveFeedback.textContent = 'Seleziona un destinatario';
+                setTimeout(() => {
+                    saveFeedback.style.color = '#3fb950';
+                    saveFeedback.textContent = '';
+                }, 2500);
+                return;
+            }
+
+            const now = new Date();
+            const projName = projectNameInput.value.trim() || `Tavola ${now.toLocaleDateString('it-IT')}`;
+            projectNameInput.value = projName;
+
+            const exportPackage = {
+                projectName: projName,
+                recipient,
+                sender: 'Account locale',
+                sentAt: now.toLocaleISOString(),
+                data: buildBoardSnapshot()
+            };
+
+            // Scarica il file .json da allegare
+            const blob = new Blob([JSON.stringify(exportPackage, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const safeSlug = projName.toLowerCase().replace(/[^a-z0-9-_]+/gi, '_');
+            a.href = url;
+            a.download = `${safeSlug || 'progetto_matematica'}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+
+            // Notifica eventuali altre schede aperte di maths.html sullo stesso browser
+            if (mailChannel) {
+                mailChannel.postMessage({
+                    id: 'mail_' + Date.now(),
+                    projectName: projName,
+                    sender: recipientSelect.options[recipientSelect.selectedIndex]?.text || recipient,
+                    receivedAt: now.toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+                    data: exportPackage.data
+                });
+            }
+
+            // Apre il client mail precompilato per l'invio reale con il file scaricato
+            const subject = encodeURIComponent(`Progetto Tavola Matematica: ${projName}`);
+            const body = encodeURIComponent(`Ciao,\nti invio il progetto di matematica "${projName}".\nAllega il file "${a.download}" appena scaricato e aprilo nella sezione Mail di maths.html.`);
+            window.location.href = `mailto:${encodeURIComponent(recipient)}?subject=${subject}&body=${body}`;
+
+            saveFeedback.textContent = `File pronto per ${recipient}`;
+            setTimeout(() => { saveFeedback.textContent = ''; }, 3000);
+        }
+
+        if (mailChannel) {
+            mailChannel.onmessage = (ev) => {
+                if (ev.data && ev.data.data) {
+                    addMailMessage(ev.data);
+                }
+            };
+        }
 
         // Dati Schede Regole
         const RULES_DATA = {
@@ -2142,7 +2466,10 @@
         }
 
         window.addEventListener('resize', resizeCanvas);
-        window.addEventListener('load', resizeCanvas);
+        window.addEventListener('load', () => {
+            resizeCanvas();
+            renderMailBox();
+        });
         window.addEventListener('click', (event) => {
             if (event.target === projectsModal) {
                 closeProjectsModal();
