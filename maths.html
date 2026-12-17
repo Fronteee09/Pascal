@@ -26,7 +26,7 @@
         }
 
         .container {
-            max-width: 1000px;
+            max-width: 1050px;
             width: 100%;
         }
 
@@ -116,6 +116,14 @@
             border-color: #f59e0b;
             color: #ffffff;
         }
+        .tool-btn.danger-btn {
+            color: #f85149;
+            border-color: #da3633;
+        }
+        .tool-btn.danger-btn:hover {
+            background-color: #da3633;
+            color: #ffffff;
+        }
 
         .toolbar select {
             background-color: #161b22;
@@ -187,16 +195,15 @@
             margin-left: 4px;
         }
 
-        /* Area Lavagna (Testo + Canvas sovrapposti) */
+        /* Area Lavagna */
         .canvas-stage {
             position: relative;
             width: 100%;
-            height: 520px;
+            height: 540px;
             background-color: #ffffff;
             overflow: hidden;
         }
 
-        /* Sfondi opzionali */
         .canvas-stage.grid-bg {
             background-image:
                 linear-gradient(to right, rgba(88, 166, 255, 0.25) 1px, transparent 1px),
@@ -238,7 +245,6 @@
             touch-action: none;
         }
 
-        /* Quando si passa in modalità Disegno */
         .board-wrapper.draw-mode #draw-layer {
             z-index: 3;
             pointer-events: auto;
@@ -246,6 +252,69 @@
         }
         .board-wrapper.draw-mode #text-layer {
             pointer-events: none;
+        }
+        .board-wrapper.draw-mode.select-mode #draw-layer {
+            cursor: default;
+        }
+
+        /* Livello Foglietti (Post-it) */
+        #notes-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .sticky-note {
+            position: absolute;
+            width: 190px;
+            min-height: 140px;
+            background-color: #fef08a;
+            color: #1f2328;
+            border: 1px solid #eab308;
+            border-radius: 8px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+            display: flex;
+            flex-direction: column;
+            pointer-events: auto;
+            overflow: hidden;
+        }
+
+        .sticky-header {
+            background-color: #facc15;
+            padding: 5px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: grab;
+            user-select: none;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #422006;
+        }
+        .sticky-header:active { cursor: grabbing; }
+
+        .sticky-delete {
+            background: transparent;
+            border: none;
+            color: #713f12;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.85rem;
+            line-height: 1;
+        }
+        .sticky-delete:hover { color: #dc2626; }
+
+        .sticky-body {
+            flex: 1;
+            padding: 8px;
+            font-size: 0.88rem;
+            line-height: 1.35;
+            outline: none;
+            min-height: 105px;
         }
 
         /* Tasto Galleggiante Calcolatrice (visibile a schermo intero) */
@@ -275,7 +344,7 @@
             display: flex;
         }
 
-        /* Pop-up Calcolatrice */
+        /* Pop-up Calcolatrice Trascinabile */
         #calc-popup {
             display: none;
             position: fixed;
@@ -298,7 +367,11 @@
             color: #f59e0b;
             font-weight: 700;
             font-size: 0.9rem;
+            cursor: grab;
+            user-select: none;
+            padding: 4px 2px;
         }
+        .calc-header:active { cursor: grabbing; }
 
         .calc-close {
             background: transparent;
@@ -371,10 +444,11 @@
         <div class="board-wrapper" id="board-wrapper">
             <!-- Barra Strumenti -->
             <div class="toolbar">
-                <!-- Modalità Testo vs Disegno -->
+                <!-- Modalità Testo vs Disegno + Foglietti -->
                 <div class="tool-group">
                     <button class="tool-btn active" id="mode-text-btn" onclick="setMode('text')">✍️ Testo</button>
                     <button class="tool-btn" id="mode-draw-btn" onclick="setMode('draw')">🎨 Disegno</button>
+                    <button class="tool-btn" onclick="addStickyNote()">📝 Foglietto</button>
                 </div>
 
                 <!-- Controlli Testo (stile Word) -->
@@ -393,8 +467,10 @@
                     <input type="color" id="text-color" value="#1f2328" onchange="changeTextColor(this.value)" title="Colore testo selezionato">
                 </div>
 
-                <!-- Controlli Disegno / Figure Geometriche -->
+                <!-- Controlli Disegno / Selezione / Eliminazione -->
                 <div class="tool-group" id="draw-tools" style="display: none;">
+                    <button class="tool-btn" id="select-shape-btn" onclick="toggleSelectMode()">🎯 Seleziona</button>
+                    <button class="tool-btn danger-btn" id="delete-shape-btn" onclick="deleteSelectedShape()" style="display: none;">🗑️ Elimina</button>
                     <select id="shape-select" title="Strumento disegno">
                         <option value="pen">✏️ Penna libera</option>
                         <option value="line">／ Linea</option>
@@ -426,8 +502,9 @@
 
             <!-- Area Lavagna -->
             <div class="canvas-stage" id="canvas-stage">
-                <div id="text-layer" contenteditable="true" data-placeholder="Scrivi qui calcoli, formule o appunti... Seleziona il testo per cambiare colore o grandezza, oppure passa a 'Disegno' per tracciare figure geometriche."></div>
+                <div id="text-layer" contenteditable="true" data-placeholder="Scrivi qui calcoli, formule o appunti... Seleziona il testo per cambiare colore o grandezza, aggiungi foglietti o passa a 'Disegno'."></div>
                 <canvas id="draw-layer"></canvas>
+                <div id="notes-layer"></div>
             </div>
         </div>
     </div>
@@ -435,10 +512,10 @@
     <!-- Tasto Galleggiante Calcolatrice (appare a schermo intero) -->
     <button id="calc-fab" onclick="toggleCalc()" title="Apri Calcolatrice">🖩</button>
 
-    <!-- Pop-up Calcolatrice -->
+    <!-- Pop-up Calcolatrice Trascinabile -->
     <div id="calc-popup">
-        <div class="calc-header">
-            <span>Calcolatrice</span>
+        <div class="calc-header" id="calc-drag-handle">
+            <span>⋮⋮ Calcolatrice</span>
             <button class="calc-close" onclick="toggleCalc()">✕</button>
         </div>
         <input type="text" id="calc-display" readonly placeholder="0">
@@ -471,46 +548,250 @@
     </div>
 
     <script>
-        const STORAGE_KEY = 'pascal_maths_board_v1';
+        const STORAGE_KEY = 'pascal_maths_board_v2';
         const boardWrapper = document.getElementById('board-wrapper');
         const canvasStage = document.getElementById('canvas-stage');
         const textLayer = document.getElementById('text-layer');
         const canvas = document.getElementById('draw-layer');
         const ctx = canvas.getContext('2d');
+        const notesLayer = document.getElementById('notes-layer');
         const textTools = document.getElementById('text-tools');
         const drawTools = document.getElementById('draw-tools');
         const modeTextBtn = document.getElementById('mode-text-btn');
         const modeDrawBtn = document.getElementById('mode-draw-btn');
+        const selectShapeBtn = document.getElementById('select-shape-btn');
+        const deleteShapeBtn = document.getElementById('delete-shape-btn');
         const fsBtn = document.getElementById('fs-btn');
         const gridBtn = document.getElementById('grid-btn');
         const bgColorInput = document.getElementById('bg-color');
         const saveFeedback = document.getElementById('save-feedback');
         const calcPopup = document.getElementById('calc-popup');
+        const calcDragHandle = document.getElementById('calc-drag-handle');
         const calcDisplay = document.getElementById('calc-display');
 
-        // Ridimensionamento canvas mantenendo il disegno esistente
+        // Oggetti disegno salvati per selezione ed eliminazione
+        let drawItems = [];
+        let selectedItemIndex = -1;
+        let isSelectMode = false;
+        let isDraggingItem = false;
+        let isMarqueeSelecting = false;
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+        let marqueeStart = null;
+        let marqueeCurrent = null;
+
+        // Ridimensionamento canvas e ridisegno elementi
         function resizeCanvas() {
             const rect = canvasStage.getBoundingClientRect();
             if (rect.width === 0 || rect.height === 0) return;
-            const temp = document.createElement('canvas');
-            temp.width = canvas.width;
-            temp.height = canvas.height;
-            if (canvas.width > 0 && canvas.height > 0) {
-                temp.getContext('2d').drawImage(canvas, 0, 0);
-            }
             canvas.width = rect.width;
             canvas.height = rect.height;
-            if (temp.width > 0 && temp.height > 0) {
-                ctx.drawImage(temp, 0, 0);
+            redrawAll();
+        }
+
+        function drawSingleItem(item, isSelected = false) {
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = item.size;
+            ctx.strokeStyle = item.color;
+            ctx.globalCompositeOperation = item.shape === 'eraser' ? 'destination-out' : 'source-over';
+
+            if (item.shape === 'pen' || item.shape === 'eraser') {
+                if (item.points && item.points.length > 0) {
+                    ctx.beginPath();
+                    ctx.moveTo(item.points[0].x, item.points[0].y);
+                    for (let i = 1; i < item.points.length; i++) {
+                        ctx.lineTo(item.points[i].x, item.points[i].y);
+                    }
+                    ctx.stroke();
+                }
+            } else {
+                ctx.beginPath();
+                if (item.shape === 'line') {
+                    ctx.moveTo(item.x1, item.y1);
+                    ctx.lineTo(item.x2, item.y2);
+                } else if (item.shape === 'rect') {
+                    ctx.rect(item.x1, item.y1, item.x2 - item.x1, item.y2 - item.y1);
+                } else if (item.shape === 'circle') {
+                    const radius = Math.hypot(item.x2 - item.x1, item.y2 - item.y1);
+                    ctx.arc(item.x1, item.y1, radius, 0, Math.PI * 2);
+                } else if (item.shape === 'triangle') {
+                    ctx.moveTo(item.x1 + (item.x2 - item.x1) / 2, item.y1);
+                    ctx.lineTo(item.x1, item.y2);
+                    ctx.lineTo(item.x2, item.y2);
+                    ctx.closePath();
+                }
+                ctx.stroke();
+            }
+
+            if (isSelected) {
+                const b = getItemBounds(item);
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.strokeStyle = '#2563eb';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([5, 4]);
+                ctx.strokeRect(b.x - 6, b.y - 6, b.w + 12, b.h + 12);
+            }
+            ctx.restore();
+        }
+
+        function getItemBounds(item) {
+            if (item.shape === 'pen' || item.shape === 'eraser') {
+                const xs = item.points.map(p => p.x);
+                const ys = item.points.map(p => p.y);
+                const minX = Math.min(...xs), maxX = Math.max(...xs);
+                const minY = Math.min(...ys), maxY = Math.max(...ys);
+                return { x: minX, y: minY, w: Math.max(10, maxX - minX), h: Math.max(10, maxY - minY) };
+            }
+            if (item.shape === 'circle') {
+                const r = Math.hypot(item.x2 - item.x1, item.y2 - item.y1);
+                return { x: item.x1 - r, y: item.y1 - r, w: r * 2, h: r * 2 };
+            }
+            const minX = Math.min(item.x1, item.x2);
+            const maxX = Math.max(item.x1, item.x2);
+            const minY = Math.min(item.y1, item.y2);
+            const maxY = Math.max(item.y1, item.y2);
+            return { x: minX, y: minY, w: Math.max(10, maxX - minX), h: Math.max(10, maxY - minY) };
+        }
+
+        function redrawAll(previewItem = null) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawItems.forEach((item, idx) => {
+                drawSingleItem(item, idx === selectedItemIndex);
+            });
+            if (previewItem) {
+                drawSingleItem(previewItem, false);
+            }
+            if (isMarqueeSelecting && marqueeStart && marqueeCurrent) {
+                ctx.save();
+                ctx.strokeStyle = '#2563eb';
+                ctx.fillStyle = 'rgba(37, 99, 235, 0.12)';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([4, 4]);
+                const x = Math.min(marqueeStart.x, marqueeCurrent.x);
+                const y = Math.min(marqueeStart.y, marqueeCurrent.y);
+                const w = Math.abs(marqueeCurrent.x - marqueeStart.x);
+                const h = Math.abs(marqueeCurrent.y - marqueeStart.y);
+                ctx.fillRect(x, y, w, h);
+                ctx.strokeRect(x, y, w, h);
+                ctx.restore();
+            }
+            deleteShapeBtn.style.display = selectedItemIndex !== -1 ? 'inline-block' : 'none';
+        }
+
+        function hitTestItem(px, py) {
+            for (let i = drawItems.length - 1; i >= 0; i--) {
+                const b = getItemBounds(drawItems[i]);
+                if (px >= b.x - 10 && px <= b.x + b.w + 10 && py >= b.y - 10 && py <= b.y + b.h + 10) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        function moveItemBy(item, dx, dy) {
+            if (item.shape === 'pen' || item.shape === 'eraser') {
+                item.points.forEach(p => { p.x += dx; p.y += dy; });
+            } else {
+                item.x1 += dx;
+                item.y1 += dy;
+                item.x2 += dx;
+                item.y2 += dy;
             }
         }
 
-        // Salvataggio tavola (testo, disegno, sfondo e quadretti)
+        function deleteSelectedShape() {
+            if (selectedItemIndex !== -1) {
+                drawItems.splice(selectedItemIndex, 1);
+                selectedItemIndex = -1;
+                redrawAll();
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if ((e.key === 'Delete' || e.key === 'Backspace') && selectedItemIndex !== -1 && document.activeElement.contentEditable !== 'true') {
+                deleteSelectedShape();
+            }
+        });
+
+        // Foglietti adesivi
+        function addStickyNote(savedData = null) {
+            const note = document.createElement('div');
+            note.className = 'sticky-note';
+            const offset = (notesLayer.children.length * 24) % 160;
+            note.style.left = savedData ? savedData.left : `${30 + offset}px`;
+            note.style.top = savedData ? savedData.top : `${30 + offset}px`;
+
+            const header = document.createElement('div');
+            header.className = 'sticky-header';
+            header.innerHTML = `<span>📝 Foglietto</span><button class="sticky-delete" title="Elimina foglietto">✕</button>`;
+
+            const body = document.createElement('div');
+            body.className = 'sticky-body';
+            body.contentEditable = 'true';
+            body.innerHTML = savedData ? savedData.html : '';
+
+            header.querySelector('.sticky-delete').addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                note.remove();
+            });
+
+            // Trascinamento foglietto
+            let draggingNote = false;
+            let nStartX = 0, nStartY = 0, nOrigX = 0, nOrigY = 0;
+
+            const startNoteDrag = (ev) => {
+                if (ev.target.classList.contains('sticky-delete')) return;
+                ev.preventDefault();
+                draggingNote = true;
+                const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+                const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+                nStartX = clientX;
+                nStartY = clientY;
+                nOrigX = parseFloat(note.style.left) || 0;
+                nOrigY = parseFloat(note.style.top) || 0;
+                note.style.zIndex = 20;
+            };
+
+            const onNoteMove = (ev) => {
+                if (!draggingNote) return;
+                const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+                const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+                note.style.left = `${nOrigX + (clientX - nStartX)}px`;
+                note.style.top = `${nOrigY + (clientY - nStartY)}px`;
+            };
+
+            const stopNoteDrag = () => {
+                if (!draggingNote) return;
+                draggingNote = false;
+                note.style.zIndex = '';
+            };
+
+            header.addEventListener('mousedown', startNoteDrag);
+            window.addEventListener('mousemove', onNoteMove);
+            window.addEventListener('mouseup', stopNoteDrag);
+            header.addEventListener('touchstart', startNoteDrag, { passive: false });
+            window.addEventListener('touchmove', onNoteMove, { passive: false });
+            window.addEventListener('touchend', stopNoteDrag);
+
+            note.appendChild(header);
+            note.appendChild(body);
+            notesLayer.appendChild(note);
+        }
+
+        // Salvataggio tavola
         function saveBoard() {
             try {
+                const notes = Array.from(notesLayer.querySelectorAll('.sticky-note')).map(n => ({
+                    left: n.style.left,
+                    top: n.style.top,
+                    html: n.querySelector('.sticky-body').innerHTML
+                }));
                 const payload = {
                     html: textLayer.innerHTML,
-                    drawing: canvas.toDataURL('image/png'),
+                    drawItems: drawItems,
+                    notes: notes,
                     bgColor: bgColorInput.value,
                     grid: canvasStage.classList.contains('grid-bg'),
                     savedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -547,13 +828,13 @@
                 if (typeof data.html === 'string') {
                     textLayer.innerHTML = data.html;
                 }
-                if (data.drawing) {
-                    const img = new Image();
-                    img.onload = () => {
-                        ctx.clearRect(0, 0, canvas.width, canvas.height);
-                        ctx.drawImage(img, 0, 0);
-                    };
-                    img.src = data.drawing;
+                if (Array.isArray(data.drawItems)) {
+                    drawItems = data.drawItems;
+                    redrawAll();
+                }
+                if (Array.isArray(data.notes)) {
+                    notesLayer.innerHTML = '';
+                    data.notes.forEach(n => addStickyNote(n));
                 }
             } catch (e) {
                 console.error('Errore caricamento tavola:', e);
@@ -567,6 +848,11 @@
         function setMode(mode) {
             if (mode === 'text') {
                 boardWrapper.classList.remove('draw-mode');
+                isSelectMode = false;
+                boardWrapper.classList.remove('select-mode');
+                selectShapeBtn.classList.remove('active');
+                selectedItemIndex = -1;
+                redrawAll();
                 textTools.style.display = 'flex';
                 drawTools.style.display = 'none';
                 modeTextBtn.classList.add('active');
@@ -575,9 +861,19 @@
                 boardWrapper.classList.add('draw-mode');
                 textTools.style.display = 'none';
                 drawTools.style.display = 'flex';
-                modeDrawBtn.classList.add('active');
                 modeTextBtn.classList.remove('active');
+                modeDrawBtn.classList.add('active');
                 resizeCanvas();
+            }
+        }
+
+        function toggleSelectMode() {
+            isSelectMode = !isSelectMode;
+            selectShapeBtn.classList.toggle('active', isSelectMode);
+            boardWrapper.classList.toggle('select-mode', isSelectMode);
+            if (!isSelectMode) {
+                selectedItemIndex = -1;
+                redrawAll();
             }
         }
 
@@ -605,11 +901,16 @@
         // Pulizia lavagna
         function clearBoard() {
             if (boardWrapper.classList.contains('draw-mode')) {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                drawItems = [];
+                selectedItemIndex = -1;
+                redrawAll();
             } else {
-                if (confirm("Vuoi pulire sia il testo che il disegno?")) {
+                if (confirm("Vuoi pulire testo, foglietti e disegni?")) {
                     textLayer.innerHTML = '';
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    notesLayer.innerHTML = '';
+                    drawItems = [];
+                    selectedItemIndex = -1;
+                    redrawAll();
                 }
             }
         }
@@ -627,11 +928,9 @@
             setTimeout(resizeCanvas, 50);
         }
 
-        // Logica Disegno / Figure Geometriche (Mouse + Touch)
+        // Logica Disegno / Selezione / Spostamento (Mouse + Touch)
         let isDrawing = false;
-        let startX = 0;
-        let startY = 0;
-        let snapshot = null;
+        let currentDraftItem = null;
 
         function getPos(e) {
             const rect = canvas.getBoundingClientRect();
@@ -646,61 +945,102 @@
         function startDraw(e) {
             if (!boardWrapper.classList.contains('draw-mode')) return;
             e.preventDefault();
-            isDrawing = true;
             const pos = getPos(e);
-            startX = pos.x;
-            startY = pos.y;
-            const shape = document.getElementById('shape-select').value;
 
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            ctx.lineWidth = parseInt(document.getElementById('draw-size').value, 10);
-            ctx.strokeStyle = document.getElementById('draw-color').value;
+            if (isSelectMode) {
+                const hit = hitTestItem(pos.x, pos.y);
+                if (hit !== -1) {
+                    selectedItemIndex = hit;
+                    isDraggingItem = true;
+                    dragOffsetX = pos.x;
+                    dragOffsetY = pos.y;
+                    redrawAll();
+                } else {
+                    selectedItemIndex = -1;
+                    isMarqueeSelecting = true;
+                    marqueeStart = pos;
+                    marqueeCurrent = pos;
+                    redrawAll();
+                }
+                return;
+            }
+
+            isDrawing = true;
+            const shape = document.getElementById('shape-select').value;
+            const size = parseInt(document.getElementById('draw-size').value, 10);
+            const color = document.getElementById('draw-color').value;
 
             if (shape === 'pen' || shape === 'eraser') {
-                ctx.globalCompositeOperation = shape === 'eraser' ? 'destination-out' : 'source-over';
-                ctx.beginPath();
-                ctx.moveTo(startX, startY);
+                currentDraftItem = { shape, size, color, points: [{ x: pos.x, y: pos.y }] };
             } else {
-                ctx.globalCompositeOperation = 'source-over';
-                snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                currentDraftItem = { shape, size, color, x1: pos.x, y1: pos.y, x2: pos.x, y2: pos.y };
             }
         }
 
         function moveDraw(e) {
-            if (!isDrawing) return;
-            e.preventDefault();
             const pos = getPos(e);
-            const shape = document.getElementById('shape-select').value;
 
-            if (shape === 'pen' || shape === 'eraser') {
-                ctx.lineTo(pos.x, pos.y);
-                ctx.stroke();
-            } else {
-                ctx.putImageData(snapshot, 0, 0);
-                ctx.beginPath();
-                if (shape === 'line') {
-                    ctx.moveTo(startX, startY);
-                    ctx.lineTo(pos.x, pos.y);
-                } else if (shape === 'rect') {
-                    ctx.rect(startX, startY, pos.x - startX, pos.y - startY);
-                } else if (shape === 'circle') {
-                    const radius = Math.hypot(pos.x - startX, pos.y - startY);
-                    ctx.arc(startX, startY, radius, 0, Math.PI * 2);
-                } else if (shape === 'triangle') {
-                    ctx.moveTo(startX + (pos.x - startX) / 2, startY);
-                    ctx.lineTo(startX, pos.y);
-                    ctx.lineTo(pos.x, pos.y);
-                    ctx.closePath();
-                }
-                ctx.stroke();
+            if (isSelectMode && isDraggingItem && selectedItemIndex !== -1) {
+                e.preventDefault();
+                const dx = pos.x - dragOffsetX;
+                const dy = pos.y - dragOffsetY;
+                moveItemBy(drawItems[selectedItemIndex], dx, dy);
+                dragOffsetX = pos.x;
+                dragOffsetY = pos.y;
+                redrawAll();
+                return;
             }
+
+            if (isSelectMode && isMarqueeSelecting) {
+                e.preventDefault();
+                marqueeCurrent = pos;
+                redrawAll();
+                return;
+            }
+
+            if (!isDrawing || !currentDraftItem) return;
+            e.preventDefault();
+
+            if (currentDraftItem.shape === 'pen' || currentDraftItem.shape === 'eraser') {
+                currentDraftItem.points.push({ x: pos.x, y: pos.y });
+            } else {
+                currentDraftItem.x2 = pos.x;
+                currentDraftItem.y2 = pos.y;
+            }
+            redrawAll(currentDraftItem);
         }
 
         function endDraw() {
+            if (isDraggingItem) {
+                isDraggingItem = false;
+                return;
+            }
+            if (isMarqueeSelecting && marqueeStart && marqueeCurrent) {
+                const x1 = Math.min(marqueeStart.x, marqueeCurrent.x);
+                const x2 = Math.max(marqueeStart.x, marqueeCurrent.x);
+                const y1 = Math.min(marqueeStart.y, marqueeCurrent.y);
+                const y2 = Math.max(marqueeStart.y, marqueeCurrent.y);
+                selectedItemIndex = -1;
+                for (let i = drawItems.length - 1; i >= 0; i--) {
+                    const b = getItemBounds(drawItems[i]);
+                    if (b.x + b.w >= x1 && b.x <= x2 && b.y + b.h >= y1 && b.y <= y2) {
+                        selectedItemIndex = i;
+                        break;
+                    }
+                }
+                isMarqueeSelecting = false;
+                marqueeStart = null;
+                marqueeCurrent = null;
+                redrawAll();
+                return;
+            }
             if (!isDrawing) return;
             isDrawing = false;
-            ctx.globalCompositeOperation = 'source-over';
+            if (currentDraftItem) {
+                drawItems.push(currentDraftItem);
+                currentDraftItem = null;
+                redrawAll();
+            }
         }
 
         canvas.addEventListener('mousedown', startDraw);
@@ -709,6 +1049,47 @@
         canvas.addEventListener('touchstart', startDraw, { passive: false });
         canvas.addEventListener('touchmove', moveDraw, { passive: false });
         window.addEventListener('touchend', endDraw);
+
+        // Trascinamento Calcolatrice
+        let isDraggingCalc = false;
+        let calcStartX = 0, calcStartY = 0, calcOrigLeft = 0, calcOrigTop = 0;
+
+        function startCalcDrag(ev) {
+            if (ev.target.classList.contains('calc-close')) return;
+            ev.preventDefault();
+            const rect = calcPopup.getBoundingClientRect();
+            calcPopup.style.left = `${rect.left}px`;
+            calcPopup.style.top = `${rect.top}px`;
+            calcPopup.style.right = 'auto';
+            calcPopup.style.bottom = 'auto';
+
+            isDraggingCalc = true;
+            const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+            const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+            calcStartX = clientX;
+            calcStartY = clientY;
+            calcOrigLeft = rect.left;
+            calcOrigTop = rect.top;
+        }
+
+        function onCalcDrag(ev) {
+            if (!isDraggingCalc) return;
+            const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+            const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+            calcPopup.style.left = `${calcOrigLeft + (clientX - calcStartX)}px`;
+            calcPopup.style.top = `${calcOrigTop + (clientY - calcStartY)}px`;
+        }
+
+        function stopCalcDrag() {
+            isDraggingCalc = false;
+        }
+
+        calcDragHandle.addEventListener('mousedown', startCalcDrag);
+        window.addEventListener('mousemove', onCalcDrag);
+        window.addEventListener('mouseup', stopCalcDrag);
+        calcDragHandle.addEventListener('touchstart', startCalcDrag, { passive: false });
+        window.addEventListener('touchmove', onCalcDrag, { passive: false });
+        window.addEventListener('touchend', stopCalcDrag);
 
         // Logica Calcolatrice
         let calcExpr = '';
