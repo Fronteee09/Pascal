@@ -481,7 +481,7 @@
             position: fixed;
             bottom: 86px;
             right: 22px;
-            width: 280px;
+            width: 300px;
             background-color: #161b22;
             border: 1px solid #30363d;
             border-radius: 14px;
@@ -513,14 +513,28 @@
         }
         .calc-close:hover { color: #ffffff; }
 
+        #calc-expr-input {
+            width: 100%;
+            background-color: #0d1117;
+            color: #e6edf3;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.95rem;
+            font-family: monospace;
+            margin-bottom: 6px;
+            outline: none;
+        }
+        #calc-expr-input:focus { border-color: #d97706; }
+
         #calc-display {
             width: 100%;
             background-color: #0d1117;
             color: #3fb950;
-            border: 1px solid #30363d;
+            border: 1px solid #21262d;
             border-radius: 8px;
-            padding: 10px;
-            font-size: 1.25rem;
+            padding: 8px 10px;
+            font-size: 1.2rem;
             font-family: monospace;
             text-align: right;
             margin-bottom: 10px;
@@ -538,8 +552,8 @@
             color: #e6edf3;
             border: 1px solid #30363d;
             border-radius: 8px;
-            padding: 10px 0;
-            font-size: 0.95rem;
+            padding: 9px 0;
+            font-size: 0.92rem;
             font-weight: 600;
             cursor: pointer;
             transition: background 0.15s;
@@ -656,11 +670,12 @@
             <span>⋮⋮ Calcolatrice</span>
             <button class="calc-close" onclick="toggleCalc()">✕</button>
         </div>
+        <input type="text" id="calc-expr-input" placeholder="Es. (2+3)*(4-1) + π" onkeydown="if(event.key==='Enter') calcEval()">
         <input type="text" id="calc-display" readonly placeholder="0">
         <div class="calc-grid">
             <button class="calc-btn clr" onclick="calcClear()">C</button>
-            <button class="calc-btn sci" onclick="calcInsert('Math.PI')">π</button>
-            <button class="calc-btn sci" onclick="calcSqrt()">√</button>
+            <button class="calc-btn op" onclick="calcInsert('(')">(</button>
+            <button class="calc-btn op" onclick="calcInsert(')')">)</button>
             <button class="calc-btn op" onclick="calcInsert('/')">÷</button>
 
             <button class="calc-btn" onclick="calcInsert('7')">7</button>
@@ -678,10 +693,15 @@
             <button class="calc-btn" onclick="calcInsert('3')">3</button>
             <button class="calc-btn op" onclick="calcInsert('+')">+</button>
 
+            <button class="calc-btn sci" onclick="calcInsert('π')">π</button>
             <button class="calc-btn" onclick="calcInsert('0')">0</button>
-            <button class="calc-btn" onclick="calcInsert('.')">.</button>
-            <button class="calc-btn sci" onclick="calcSquare()">x²</button>
+            <button class="calc-btn sci" onclick="calcInsert('√(')">√</button>
             <button class="calc-btn eq" onclick="calcEval()">=</button>
+
+            <button class="calc-btn" onclick="calcInsert('.')">.</button>
+            <button class="calc-btn sci" onclick="calcInsert('^')">xʸ</button>
+            <button class="calc-btn sci" onclick="calcInsert('^2')">x²</button>
+            <button class="calc-btn" onclick="calcBackspace()">⌫</button>
         </div>
     </div>
 
@@ -706,6 +726,7 @@
         const saveFeedback = document.getElementById('save-feedback');
         const calcPopup = document.getElementById('calc-popup');
         const calcDragHandle = document.getElementById('calc-drag-handle');
+        const calcExprInput = document.getElementById('calc-expr-input');
         const calcDisplay = document.getElementById('calc-display');
 
         let drawItems = [];
@@ -883,12 +904,11 @@
         }
 
         window.addEventListener('keydown', (e) => {
-            if ((e.key === 'Delete' || e.key === 'Backspace') && selectedItemIndex !== -1 && document.activeElement.contentEditable !== 'true') {
+            if ((e.key === 'Delete' || e.key === 'Backspace') && selectedItemIndex !== -1 && document.activeElement.contentEditable !== 'true' && document.activeElement.tagName !== 'INPUT') {
                 deleteSelectedShape();
             }
         });
 
-        // Helper per trascinare qualsiasi elemento flottante tramite la sua barra
         function enableDrag(el, handleEl) {
             let dragging = false;
             let startX = 0, startY = 0, origX = 0, origY = 0;
@@ -928,7 +948,6 @@
             window.addEventListener('touchend', onEnd);
         }
 
-        // Foglietti adesivi trascinabili e ridimensionabili ai lati/angolo
         function addStickyNote(savedData = null) {
             const note = document.createElement('div');
             note.className = 'sticky-note';
@@ -959,7 +978,6 @@
 
             enableDrag(note, header);
 
-            // Ridimensionamento pop-up
             let resizing = false;
             let rStartX = 0, rStartY = 0, rOrigW = 0, rOrigH = 0;
 
@@ -1001,7 +1019,6 @@
             notesLayer.appendChild(note);
         }
 
-        // Corpo di testo volante
         function addFloatingText(savedData = null) {
             const box = document.createElement('div');
             box.className = 'floating-text-box';
@@ -1031,7 +1048,6 @@
             notesLayer.appendChild(box);
         }
 
-        // Piccolo Display volante
         function addMiniDisplay(savedData = null) {
             const disp = document.createElement('div');
             disp.className = 'mini-display';
@@ -1067,7 +1083,6 @@
             notesLayer.appendChild(disp);
         }
 
-        // Salvataggio tavola
         function saveBoard() {
             try {
                 const notes = [];
@@ -1122,7 +1137,6 @@
             }
         }
 
-        // Ripristino tavola salvata
         function loadBoard() {
             resizeCanvas();
             try {
@@ -1157,7 +1171,6 @@
         window.addEventListener('resize', resizeCanvas);
         window.addEventListener('load', loadBoard);
 
-        // Cambio modalità Testo / Disegno
         function setMode(mode) {
             if (mode === 'text') {
                 boardWrapper.classList.remove('draw-mode');
@@ -1237,7 +1250,6 @@
             setTimeout(resizeCanvas, 50);
         }
 
-        // Logica Disegno / Selezione / Spostamento (Mouse + Touch)
         let isDrawing = false;
         let currentDraftItem = null;
 
@@ -1400,61 +1412,60 @@
         window.addEventListener('touchmove', onCalcDrag, { passive: false });
         window.addEventListener('touchend', stopCalcDrag);
 
-        // Logica Calcolatrice
-        let calcExpr = '';
-
+        // Logica Calcolatrice con Espressioni e Parentesi
         function toggleCalc() {
             calcPopup.style.display = calcPopup.style.display === 'block' ? 'none' : 'block';
         }
 
-        function updateCalcDisplay(val) {
-            calcDisplay.value = val;
+        function calcInsert(token) {
+            calcExprInput.value += token;
+            calcExprInput.focus();
         }
 
-        function calcInsert(token) {
-            calcExpr += token;
-            updateCalcDisplay(calcExpr.replace(/Math\.PI/g, 'π'));
+        function calcBackspace() {
+            calcExprInput.value = calcExprInput.value.slice(0, -1);
+            calcExprInput.focus();
         }
 
         function calcClear() {
-            calcExpr = '';
-            updateCalcDisplay('');
+            calcExprInput.value = '';
+            calcDisplay.value = '';
+            calcExprInput.focus();
         }
 
-        function calcSqrt() {
-            try {
-                const val = calcExpr ? Function('"use strict";return (' + calcExpr + ')')() : 0;
-                const res = Math.sqrt(val);
-                calcExpr = String(res);
-                updateCalcDisplay(res);
-            } catch {
-                updateCalcDisplay('Errore');
-                calcExpr = '';
-            }
-        }
+        function normalizeExpression(raw) {
+            let expr = raw
+                .replace(/×/g, '*')
+                .replace(/÷/g, '/')
+                .replace(/−/g, '-')
+                .replace(/π/gi, 'Math.PI')
+                .replace(/√\(/g, 'Math.sqrt(')
+                .replace(/√([0-9.]+)/g, 'Math.sqrt($1)')
+                .replace(/\^/g, '**');
 
-        function calcSquare() {
-            try {
-                const val = calcExpr ? Function('"use strict";return (' + calcExpr + ')')() : 0;
-                const res = Math.pow(val, 2);
-                calcExpr = String(res);
-                updateCalcDisplay(res);
-            } catch {
-                updateCalcDisplay('Errore');
-                calcExpr = '';
-            }
+            // Moltiplicazione implicita prima di parentesi o Math: es. 2(3+4) -> 2*(3+4)
+            expr = expr.replace(/(\d|\))\s*(\()/g, '$1*$2');
+            expr = expr.replace(/(\d|\))\s*(Math\.)/g, '$1*$2');
+            return expr;
         }
 
         function calcEval() {
+            const raw = calcExprInput.value.trim();
+            if (!raw) {
+                calcDisplay.value = '0';
+                return;
+            }
             try {
-                if (!calcExpr) return;
-                const res = Function('"use strict";return (' + calcExpr + ')')();
+                const jsExpr = normalizeExpression(raw);
+                const res = Function('"use strict";return (' + jsExpr + ')')();
+                if (typeof res !== 'number' || Number.isNaN(res) || !Number.isFinite(res)) {
+                    calcDisplay.value = 'Errore';
+                    return;
+                }
                 const rounded = Number.isInteger(res) ? res : parseFloat(res.toFixed(8));
-                calcExpr = String(rounded);
-                updateCalcDisplay(rounded);
+                calcDisplay.value = String(rounded);
             } catch {
-                updateCalcDisplay('Errore');
-                calcExpr = '';
+                calcDisplay.value = 'Errore espressione';
             }
         }
     </script>
