@@ -211,6 +211,42 @@
             background-size: 24px 24px;
         }
 
+        /* Barra sotto la tavola per "I miei progetti" */
+        .bottom-actions {
+            margin-top: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .project-name-input {
+            flex: 1;
+            min-width: 220px;
+            padding: 10px 14px;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 0.92rem;
+            outline: none;
+        }
+        .project-name-input:focus { border-color: #d97706; }
+
+        .btn-my-projects {
+            background-color: #d97706;
+            color: #ffffff;
+            border: 1px solid #f59e0b;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-my-projects:hover { background-color: #f59e0b; transform: translateY(-1px); }
+
         /* Livello Testo (stile Word) */
         #text-layer {
             position: absolute;
@@ -448,6 +484,98 @@
             text-align: right;
         }
 
+        /* Modale / Pop-up I miei progetti */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.75);
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            padding: 20px;
+        }
+
+        .modal-box {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            max-width: 520px;
+            width: 100%;
+            padding: 22px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            border-bottom: 1px solid #30363d;
+            padding-bottom: 10px;
+        }
+
+        .modal-title { font-size: 1.15rem; font-weight: 700; color: #ffffff; }
+
+        .close-modal {
+            background: transparent;
+            border: none;
+            color: #8b949e;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+        .close-modal:hover { color: #ffffff; }
+
+        .projects-list {
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .project-item {
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .project-title { font-weight: 700; color: #58a6ff; font-size: 0.98rem; margin-bottom: 3px; }
+        .project-meta { font-size: 0.78rem; color: #8b949e; }
+
+        .project-actions { display: flex; gap: 6px; }
+
+        .btn-open-proj {
+            background-color: #238636;
+            color: #ffffff;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-open-proj:hover { background-color: #2ea043; }
+
+        .btn-del-proj {
+            background-color: transparent;
+            border: 1px solid #da3633;
+            color: #f85149;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-del-proj:hover { background-color: #da3633; color: #ffffff; }
+
         /* Tasto Galleggiante Calcolatrice (visibile a schermo intero) */
         #calc-fab {
             display: none;
@@ -659,6 +787,23 @@
                 <div id="notes-layer"></div>
             </div>
         </div>
+
+        <!-- Barra sotto la tavola con nome progetto e tasto I miei progetti -->
+        <div class="bottom-actions">
+            <input type="text" id="project-name-input" class="project-name-input" placeholder="Nome del progetto da salvare (es. Geometria Piana)...">
+            <button class="btn-my-projects" onclick="openProjectsModal()">📁 I miei progetti</button>
+        </div>
+    </div>
+
+    <!-- Pop-up / Modale I miei progetti -->
+    <div class="modal-overlay" id="projects-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span class="modal-title">📁 I miei progetti salvati</span>
+                <button class="close-modal" onclick="closeProjectsModal()">✕</button>
+            </div>
+            <div class="projects-list" id="projects-list-container"></div>
+        </div>
     </div>
 
     <!-- Tasto Galleggiante Calcolatrice (appare a schermo intero) -->
@@ -706,7 +851,7 @@
     </div>
 
     <script>
-        const STORAGE_KEY = 'pascal_maths_board_v3';
+        const PROJECTS_STORAGE_KEY = 'pascal_maths_projects_v1';
         const boardWrapper = document.getElementById('board-wrapper');
         const canvasStage = document.getElementById('canvas-stage');
         const textLayer = document.getElementById('text-layer');
@@ -723,6 +868,9 @@
         const fsBtn = document.getElementById('fs-btn');
         const gridBtn = document.getElementById('grid-btn');
         const bgColorInput = document.getElementById('bg-color');
+        const projectNameInput = document.getElementById('project-name-input');
+        const projectsModal = document.getElementById('projects-modal');
+        const projectsListContainer = document.getElementById('projects-list-container');
         const saveFeedback = document.getElementById('save-feedback');
         const calcPopup = document.getElementById('calc-popup');
         const calcDragHandle = document.getElementById('calc-drag-handle');
@@ -1083,49 +1231,105 @@
             notesLayer.appendChild(disp);
         }
 
+        function buildBoardSnapshot() {
+            const notes = [];
+            const floatingTexts = [];
+            const miniDisplays = [];
+
+            Array.from(notesLayer.children).forEach(el => {
+                if (el.classList.contains('sticky-note')) {
+                    notes.push({
+                        left: el.style.left,
+                        top: el.style.top,
+                        width: el.style.width,
+                        height: el.style.height,
+                        html: el.querySelector('.sticky-body').innerHTML
+                    });
+                } else if (el.dataset.type === 'floating-text') {
+                    floatingTexts.push({
+                        left: el.style.left,
+                        top: el.style.top,
+                        html: el.querySelector('.floating-text-content').innerHTML
+                    });
+                } else if (el.dataset.type === 'mini-display') {
+                    miniDisplays.push({
+                        left: el.style.left,
+                        top: el.style.top,
+                        label: el.querySelector('.mini-display-label').textContent,
+                        value: el.querySelector('.mini-display-value').textContent
+                    });
+                }
+            });
+
+            return {
+                html: textLayer.innerHTML,
+                drawItems,
+                notes,
+                floatingTexts,
+                miniDisplays,
+                bgColor: bgColorInput.value,
+                grid: canvasStage.classList.contains('grid-bg')
+            };
+        }
+
+        function applyBoardSnapshot(data) {
+            if (!data) return;
+            bgColorInput.value = data.bgColor || '#ffffff';
+            canvasStage.style.backgroundColor = data.bgColor || '#ffffff';
+
+            if (data.grid) {
+                canvasStage.classList.add('grid-bg');
+                gridBtn.classList.add('active');
+            } else {
+                canvasStage.classList.remove('grid-bg');
+                gridBtn.classList.remove('active');
+            }
+
+            textLayer.innerHTML = typeof data.html === 'string' ? data.html : '';
+            drawItems = Array.isArray(data.drawItems) ? data.drawItems : [];
+            selectedItemIndex = -1;
+            redrawAll();
+
+            notesLayer.innerHTML = '';
+            if (Array.isArray(data.notes)) data.notes.forEach(n => addStickyNote(n));
+            if (Array.isArray(data.floatingTexts)) data.floatingTexts.forEach(t => addFloatingText(t));
+            if (Array.isArray(data.miniDisplays)) data.miniDisplays.forEach(d => addMiniDisplay(d));
+        }
+
+        function getSavedProjects() {
+            try {
+                return JSON.parse(localStorage.getItem(PROJECTS_STORAGE_KEY)) || [];
+            } catch {
+                return [];
+            }
+        }
+
         function saveBoard() {
             try {
-                const notes = [];
-                const floatingTexts = [];
-                const miniDisplays = [];
+                const rawName = projectNameInput.value.trim();
+                const now = new Date();
+                const defaultName = `Tavola ${now.toLocaleDateString('it-IT')} ${now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`;
+                const projName = rawName || defaultName;
+                projectNameInput.value = projName;
 
-                Array.from(notesLayer.children).forEach(el => {
-                    if (el.classList.contains('sticky-note')) {
-                        notes.push({
-                            left: el.style.left,
-                            top: el.style.top,
-                            width: el.style.width,
-                            height: el.style.height,
-                            html: el.querySelector('.sticky-body').innerHTML
-                        });
-                    } else if (el.dataset.type === 'floating-text') {
-                        floatingTexts.push({
-                            left: el.style.left,
-                            top: el.style.top,
-                            html: el.querySelector('.floating-text-content').innerHTML
-                        });
-                    } else if (el.dataset.type === 'mini-display') {
-                        miniDisplays.push({
-                            left: el.style.left,
-                            top: el.style.top,
-                            label: el.querySelector('.mini-display-label').textContent,
-                            value: el.querySelector('.mini-display-value').textContent
-                        });
-                    }
-                });
-
-                const payload = {
-                    html: textLayer.innerHTML,
-                    drawItems,
-                    notes,
-                    floatingTexts,
-                    miniDisplays,
-                    bgColor: bgColorInput.value,
-                    grid: canvasStage.classList.contains('grid-bg'),
-                    savedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                const projects = getSavedProjects();
+                const snapshot = buildBoardSnapshot();
+                const entry = {
+                    id: 'proj_' + Date.now(),
+                    name: projName,
+                    savedAt: now.toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+                    data: snapshot
                 };
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-                saveFeedback.textContent = `Salvato (${payload.savedAt})`;
+
+                const existingIdx = projects.findIndex(p => p.name.toLowerCase() === projName.toLowerCase());
+                if (existingIdx !== -1) {
+                    projects[existingIdx] = entry;
+                } else {
+                    projects.unshift(entry);
+                }
+
+                localStorage.setItem(PROJECTS_STORAGE_KEY, JSON.stringify(projects));
+                saveFeedback.textContent = `Salvato in "I miei progetti"`;
                 setTimeout(() => { saveFeedback.textContent = ''; }, 2500);
             } catch (e) {
                 saveFeedback.style.color = '#f85149';
@@ -1137,39 +1341,68 @@
             }
         }
 
-        function loadBoard() {
-            resizeCanvas();
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return;
-                const data = JSON.parse(raw);
+        function openProjectsModal() {
+            renderProjectsModal();
+            projectsModal.style.display = 'flex';
+        }
 
-                if (data.bgColor) {
-                    bgColorInput.value = data.bgColor;
-                    canvasStage.style.backgroundColor = data.bgColor;
-                }
-                if (data.grid) {
-                    canvasStage.classList.add('grid-bg');
-                    gridBtn.classList.add('active');
-                }
-                if (typeof data.html === 'string') {
-                    textLayer.innerHTML = data.html;
-                }
-                if (Array.isArray(data.drawItems)) {
-                    drawItems = data.drawItems;
-                    redrawAll();
-                }
-                notesLayer.innerHTML = '';
-                if (Array.isArray(data.notes)) data.notes.forEach(n => addStickyNote(n));
-                if (Array.isArray(data.floatingTexts)) data.floatingTexts.forEach(t => addFloatingText(t));
-                if (Array.isArray(data.miniDisplays)) data.miniDisplays.forEach(d => addMiniDisplay(d));
-            } catch (e) {
-                console.error('Errore caricamento tavola:', e);
+        function closeProjectsModal() {
+            projectsModal.style.display = 'none';
+        }
+
+        function renderProjectsModal() {
+            const projects = getSavedProjects();
+            if (projects.length === 0) {
+                projectsListContainer.innerHTML = `<p style="text-align:center; color:#8b949e; padding: 20px;">Nessun progetto salvato al momento. Usa il tasto "Salva" per aggiungerne uno.</p>`;
+                return;
             }
+
+            projectsListContainer.innerHTML = projects.map(p => `
+                <div class="project-item">
+                    <div>
+                        <div class="project-title">${escapeHtml(p.name)}</div>
+                        <div class="project-meta">Salvato il ${escapeHtml(p.savedAt || '')}</div>
+                    </div>
+                    <div class="project-actions">
+                        <button class="btn-open-proj" onclick="loadProjectById('${p.id}')">Apri</button>
+                        <button class="btn-del-proj" onclick="deleteProjectById('${p.id}')">Elimina</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadProjectById(id) {
+            const projects = getSavedProjects();
+            const found = projects.find(p => p.id === id);
+            if (!found) return;
+            projectNameInput.value = found.name;
+            applyBoardSnapshot(found.data);
+            closeProjectsModal();
+        }
+
+        function deleteProjectById(id) {
+            const updated = getSavedProjects().filter(p => p.id !== id);
+            localStorage.setItem(PROJECTS_STORAGE_KEY, JSON.stringify(updated));
+            renderProjectsModal();
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
         }
 
         window.addEventListener('resize', resizeCanvas);
-        window.addEventListener('load', loadBoard);
+        window.addEventListener('load', resizeCanvas);
+        window.addEventListener('click', (event) => {
+            if (event.target === projectsModal) {
+                closeProjectsModal();
+            }
+        });
 
         function setMode(mode) {
             if (mode === 'text') {
@@ -1443,7 +1676,6 @@
                 .replace(/√([0-9.]+)/g, 'Math.sqrt($1)')
                 .replace(/\^/g, '**');
 
-            // Moltiplicazione implicita prima di parentesi o Math: es. 2(3+4) -> 2*(3+4)
             expr = expr.replace(/(\d|\))\s*(\()/g, '$1*$2');
             expr = expr.replace(/(\d|\))\s*(Math\.)/g, '$1*$2');
             return expr;
@@ -1470,4 +1702,4 @@
         }
     </script>
 </body>
-</html>
+</html><!--  -->
