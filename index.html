@@ -77,6 +77,12 @@
             max-width: 480px;
         }
 
+        .orange-container {
+            margin-top: 16px;
+            width: 100%;
+            max-width: 480px;
+        }
+
         .btn {
             flex: 1;
             display: inline-block;
@@ -117,6 +123,27 @@
 
         .btn-green:hover {
             background-color: #2ea043;
+            transform: translateY(-2px);
+        }
+
+        /* Stile per il pulsante arancione */
+        .btn-orange {
+            display: block;
+            width: 100%;
+            text-align: center;
+            padding: 14px 20px;
+            background-color: #d97706;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            border: 1px solid #f59e0b;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-orange:hover {
+            background-color: #f59e0b;
             transform: translateY(-2px);
         }
 
@@ -166,6 +193,11 @@
     <div class="green-buttons">
         <a href="altro.html" class="btn-green">Altre cose</a>
         <a href="codingpage.html" class="btn-green">Coding Page</a>
+    </div>
+
+    <!-- Pulsante arancione Tavola Matematica -->
+    <div class="orange-container">
+        <a href="maths.html" class="btn-orange">Tavola Matematica</a>
     </div>
 
     <div class="account-container">
