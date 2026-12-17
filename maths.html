@@ -26,7 +26,7 @@
         }
 
         .container {
-            max-width: 1050px;
+            max-width: 1080px;
             width: 100%;
         }
 
@@ -199,7 +199,7 @@
         .canvas-stage {
             position: relative;
             width: 100%;
-            height: 540px;
+            height: 560px;
             background-color: #ffffff;
             overflow: hidden;
         }
@@ -257,7 +257,36 @@
             cursor: default;
         }
 
-        /* Livello Foglietti (Post-it) */
+        /* Box azioni flottante sul disegno selezionato */
+        #shape-action-box {
+            display: none;
+            position: absolute;
+            z-index: 15;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 4px 6px;
+            gap: 4px;
+            align-items: center;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+        }
+        #shape-action-box.visible { display: flex; }
+
+        .shape-act-btn {
+            background-color: #21262d;
+            color: #e6edf3;
+            border: 1px solid #30363d;
+            border-radius: 5px;
+            padding: 3px 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .shape-act-btn:hover { background-color: #30363d; border-color: #58a6ff; }
+        .shape-act-btn.del { color: #f85149; border-color: #da3633; }
+        .shape-act-btn.del:hover { background-color: #da3633; color: #ffffff; }
+
+        /* Livello Elementi Flottanti (Foglietti, Testi volanti, Display) */
         #notes-layer {
             position: absolute;
             top: 0;
@@ -268,10 +297,13 @@
             pointer-events: none;
         }
 
+        /* Foglietti ridimensionabili */
         .sticky-note {
             position: absolute;
-            width: 190px;
-            min-height: 140px;
+            width: 200px;
+            height: 155px;
+            min-width: 140px;
+            min-height: 100px;
             background-color: #fef08a;
             color: #1f2328;
             border: 1px solid #eab308;
@@ -297,16 +329,17 @@
         }
         .sticky-header:active { cursor: grabbing; }
 
-        .sticky-delete {
+        .item-close-btn {
             background: transparent;
             border: none;
-            color: #713f12;
+            color: inherit;
             font-weight: bold;
             cursor: pointer;
             font-size: 0.85rem;
             line-height: 1;
+            opacity: 0.8;
         }
-        .sticky-delete:hover { color: #dc2626; }
+        .item-close-btn:hover { opacity: 1; color: #dc2626; }
 
         .sticky-body {
             flex: 1;
@@ -314,7 +347,105 @@
             font-size: 0.88rem;
             line-height: 1.35;
             outline: none;
-            min-height: 105px;
+            overflow-y: auto;
+        }
+
+        .resize-handle {
+            position: absolute;
+            right: 2px;
+            bottom: 1px;
+            font-size: 0.75rem;
+            color: rgba(0, 0, 0, 0.45);
+            cursor: nwse-resize;
+            user-select: none;
+            line-height: 1;
+            padding: 2px;
+        }
+
+        /* Corpo di testo volante */
+        .floating-text-box {
+            position: absolute;
+            min-width: 150px;
+            min-height: 54px;
+            background-color: rgba(255, 255, 255, 0.92);
+            color: #1f2328;
+            border: 1.5px dashed #58a6ff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+            display: flex;
+            flex-direction: column;
+            pointer-events: auto;
+            overflow: hidden;
+        }
+
+        .floating-text-bar {
+            background-color: #eef4ff;
+            padding: 3px 7px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: grab;
+            user-select: none;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #1f6feb;
+            border-bottom: 1px solid #d0e2ff;
+        }
+        .floating-text-bar:active { cursor: grabbing; }
+
+        .floating-text-content {
+            padding: 6px 9px;
+            font-size: 0.95rem;
+            line-height: 1.35;
+            outline: none;
+            min-height: 28px;
+        }
+
+        /* Piccolo Display volante */
+        .mini-display {
+            position: absolute;
+            min-width: 145px;
+            background-color: #161b22;
+            color: #3fb950;
+            border: 1.5px solid #30363d;
+            border-radius: 10px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            pointer-events: auto;
+            overflow: hidden;
+        }
+
+        .mini-display-bar {
+            background-color: #21262d;
+            padding: 4px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: grab;
+            user-select: none;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #8b949e;
+            border-bottom: 1px solid #30363d;
+        }
+        .mini-display-bar:active { cursor: grabbing; }
+
+        .mini-display-label {
+            outline: none;
+            color: #d29922;
+            font-size: 0.72rem;
+            padding: 4px 8px 0 8px;
+        }
+
+        .mini-display-value {
+            outline: none;
+            font-family: monospace;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #3fb950;
+            padding: 2px 8px 8px 8px;
+            text-align: right;
         }
 
         /* Tasto Galleggiante Calcolatrice (visibile a schermo intero) */
@@ -444,11 +575,13 @@
         <div class="board-wrapper" id="board-wrapper">
             <!-- Barra Strumenti -->
             <div class="toolbar">
-                <!-- Modalità Testo vs Disegno + Foglietti -->
+                <!-- Modalità Testo vs Disegno + Elementi volanti -->
                 <div class="tool-group">
                     <button class="tool-btn active" id="mode-text-btn" onclick="setMode('text')">✍️ Testo</button>
                     <button class="tool-btn" id="mode-draw-btn" onclick="setMode('draw')">🎨 Disegno</button>
                     <button class="tool-btn" onclick="addStickyNote()">📝 Foglietto</button>
+                    <button class="tool-btn" onclick="addFloatingText()">💬 Testo volante</button>
+                    <button class="tool-btn" onclick="addMiniDisplay()">📟 Display</button>
                 </div>
 
                 <!-- Controlli Testo (stile Word) -->
@@ -502,8 +635,13 @@
 
             <!-- Area Lavagna -->
             <div class="canvas-stage" id="canvas-stage">
-                <div id="text-layer" contenteditable="true" data-placeholder="Scrivi qui calcoli, formule o appunti... Seleziona il testo per cambiare colore o grandezza, aggiungi foglietti o passa a 'Disegno'."></div>
+                <div id="text-layer" contenteditable="true" data-placeholder="Scrivi qui calcoli, formule o appunti... Seleziona il testo per cambiare colore o grandezza, aggiungi foglietti, display o passa a 'Disegno'."></div>
                 <canvas id="draw-layer"></canvas>
+                <div id="shape-action-box">
+                    <button class="shape-act-btn" onclick="scaleSelectedShape(1.15)" title="Ingrandisci">🔍 +</button>
+                    <button class="shape-act-btn" onclick="scaleSelectedShape(0.85)" title="Riduci">🔍 −</button>
+                    <button class="shape-act-btn del" onclick="deleteSelectedShape()" title="Elimina disegno">🗑️ Elimina</button>
+                </div>
                 <div id="notes-layer"></div>
             </div>
         </div>
@@ -548,12 +686,13 @@
     </div>
 
     <script>
-        const STORAGE_KEY = 'pascal_maths_board_v2';
+        const STORAGE_KEY = 'pascal_maths_board_v3';
         const boardWrapper = document.getElementById('board-wrapper');
         const canvasStage = document.getElementById('canvas-stage');
         const textLayer = document.getElementById('text-layer');
         const canvas = document.getElementById('draw-layer');
         const ctx = canvas.getContext('2d');
+        const shapeActionBox = document.getElementById('shape-action-box');
         const notesLayer = document.getElementById('notes-layer');
         const textTools = document.getElementById('text-tools');
         const drawTools = document.getElementById('draw-tools');
@@ -569,7 +708,6 @@
         const calcDragHandle = document.getElementById('calc-drag-handle');
         const calcDisplay = document.getElementById('calc-display');
 
-        // Oggetti disegno salvati per selezione ed eliminazione
         let drawItems = [];
         let selectedItemIndex = -1;
         let isSelectMode = false;
@@ -580,7 +718,6 @@
         let marqueeStart = null;
         let marqueeCurrent = null;
 
-        // Ridimensionamento canvas e ridisegno elementi
         function resizeCanvas() {
             const rect = canvasStage.getBoundingClientRect();
             if (rect.width === 0 || rect.height === 0) return;
@@ -655,6 +792,21 @@
             return { x: minX, y: minY, w: Math.max(10, maxX - minX), h: Math.max(10, maxY - minY) };
         }
 
+        function updateShapeActionBox() {
+            if (selectedItemIndex === -1 || !drawItems[selectedItemIndex]) {
+                shapeActionBox.classList.remove('visible');
+                deleteShapeBtn.style.display = 'none';
+                return;
+            }
+            const b = getItemBounds(drawItems[selectedItemIndex]);
+            const left = Math.max(8, Math.min(b.x, canvas.width - 170));
+            const top = Math.max(8, b.y - 42);
+            shapeActionBox.style.left = `${left}px`;
+            shapeActionBox.style.top = `${top}px`;
+            shapeActionBox.classList.add('visible');
+            deleteShapeBtn.style.display = 'inline-block';
+        }
+
         function redrawAll(previewItem = null) {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             drawItems.forEach((item, idx) => {
@@ -677,7 +829,7 @@
                 ctx.strokeRect(x, y, w, h);
                 ctx.restore();
             }
-            deleteShapeBtn.style.display = selectedItemIndex !== -1 ? 'inline-block' : 'none';
+            updateShapeActionBox();
         }
 
         function hitTestItem(px, py) {
@@ -701,6 +853,27 @@
             }
         }
 
+        function scaleSelectedShape(factor) {
+            if (selectedItemIndex === -1 || !drawItems[selectedItemIndex]) return;
+            const item = drawItems[selectedItemIndex];
+            const b = getItemBounds(item);
+            const cx = b.x + b.w / 2;
+            const cy = b.y + b.h / 2;
+
+            if (item.shape === 'pen' || item.shape === 'eraser') {
+                item.points.forEach(p => {
+                    p.x = cx + (p.x - cx) * factor;
+                    p.y = cy + (p.y - cy) * factor;
+                });
+            } else {
+                item.x1 = cx + (item.x1 - cx) * factor;
+                item.y1 = cy + (item.y1 - cy) * factor;
+                item.x2 = cx + (item.x2 - cx) * factor;
+                item.y2 = cy + (item.y2 - cy) * factor;
+            }
+            redrawAll();
+        }
+
         function deleteSelectedShape() {
             if (selectedItemIndex !== -1) {
                 drawItems.splice(selectedItemIndex, 1);
@@ -715,83 +888,223 @@
             }
         });
 
-        // Foglietti adesivi
+        // Helper per trascinare qualsiasi elemento flottante tramite la sua barra
+        function enableDrag(el, handleEl) {
+            let dragging = false;
+            let startX = 0, startY = 0, origX = 0, origY = 0;
+
+            const onStart = (ev) => {
+                if (ev.target.classList.contains('item-close-btn')) return;
+                ev.preventDefault();
+                dragging = true;
+                const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+                const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+                startX = clientX;
+                startY = clientY;
+                origX = parseFloat(el.style.left) || 0;
+                origY = parseFloat(el.style.top) || 0;
+                el.style.zIndex = 25;
+            };
+
+            const onMove = (ev) => {
+                if (!dragging) return;
+                const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+                const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+                el.style.left = `${origX + (clientX - startX)}px`;
+                el.style.top = `${origY + (clientY - startY)}px`;
+            };
+
+            const onEnd = () => {
+                if (!dragging) return;
+                dragging = false;
+                el.style.zIndex = '';
+            };
+
+            handleEl.addEventListener('mousedown', onStart);
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onEnd);
+            handleEl.addEventListener('touchstart', onStart, { passive: false });
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onEnd);
+        }
+
+        // Foglietti adesivi trascinabili e ridimensionabili ai lati/angolo
         function addStickyNote(savedData = null) {
             const note = document.createElement('div');
             note.className = 'sticky-note';
             const offset = (notesLayer.children.length * 24) % 160;
             note.style.left = savedData ? savedData.left : `${30 + offset}px`;
             note.style.top = savedData ? savedData.top : `${30 + offset}px`;
+            if (savedData && savedData.width) note.style.width = savedData.width;
+            if (savedData && savedData.height) note.style.height = savedData.height;
 
             const header = document.createElement('div');
             header.className = 'sticky-header';
-            header.innerHTML = `<span>📝 Foglietto</span><button class="sticky-delete" title="Elimina foglietto">✕</button>`;
+            header.innerHTML = `<span>📝 Foglietto</span><button class="item-close-btn" title="Elimina foglietto">✕</button>`;
 
             const body = document.createElement('div');
             body.className = 'sticky-body';
             body.contentEditable = 'true';
             body.innerHTML = savedData ? savedData.html : '';
 
-            header.querySelector('.sticky-delete').addEventListener('click', (ev) => {
+            const handle = document.createElement('div');
+            handle.className = 'resize-handle';
+            handle.title = 'Trascina per ingrandire/ridurre';
+            handle.textContent = '↘';
+
+            header.querySelector('.item-close-btn').addEventListener('click', (ev) => {
                 ev.stopPropagation();
                 note.remove();
             });
 
-            // Trascinamento foglietto
-            let draggingNote = false;
-            let nStartX = 0, nStartY = 0, nOrigX = 0, nOrigY = 0;
+            enableDrag(note, header);
 
-            const startNoteDrag = (ev) => {
-                if (ev.target.classList.contains('sticky-delete')) return;
+            // Ridimensionamento pop-up
+            let resizing = false;
+            let rStartX = 0, rStartY = 0, rOrigW = 0, rOrigH = 0;
+
+            const startResize = (ev) => {
                 ev.preventDefault();
-                draggingNote = true;
+                ev.stopPropagation();
+                resizing = true;
                 const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
                 const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
-                nStartX = clientX;
-                nStartY = clientY;
-                nOrigX = parseFloat(note.style.left) || 0;
-                nOrigY = parseFloat(note.style.top) || 0;
-                note.style.zIndex = 20;
+                rStartX = clientX;
+                rStartY = clientY;
+                const rect = note.getBoundingClientRect();
+                rOrigW = rect.width;
+                rOrigH = rect.height;
             };
 
-            const onNoteMove = (ev) => {
-                if (!draggingNote) return;
+            const onResizeMove = (ev) => {
+                if (!resizing) return;
                 const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
                 const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
-                note.style.left = `${nOrigX + (clientX - nStartX)}px`;
-                note.style.top = `${nOrigY + (clientY - nStartY)}px`;
+                const newW = Math.max(140, rOrigW + (clientX - rStartX));
+                const newH = Math.max(100, rOrigH + (clientY - rStartY));
+                note.style.width = `${newW}px`;
+                note.style.height = `${newH}px`;
             };
 
-            const stopNoteDrag = () => {
-                if (!draggingNote) return;
-                draggingNote = false;
-                note.style.zIndex = '';
-            };
+            const stopResize = () => { resizing = false; };
 
-            header.addEventListener('mousedown', startNoteDrag);
-            window.addEventListener('mousemove', onNoteMove);
-            window.addEventListener('mouseup', stopNoteDrag);
-            header.addEventListener('touchstart', startNoteDrag, { passive: false });
-            window.addEventListener('touchmove', onNoteMove, { passive: false });
-            window.addEventListener('touchend', stopNoteDrag);
+            handle.addEventListener('mousedown', startResize);
+            window.addEventListener('mousemove', onResizeMove);
+            window.addEventListener('mouseup', stopResize);
+            handle.addEventListener('touchstart', startResize, { passive: false });
+            window.addEventListener('touchmove', onResizeMove, { passive: false });
+            window.addEventListener('touchend', stopResize);
 
             note.appendChild(header);
             note.appendChild(body);
+            note.appendChild(handle);
             notesLayer.appendChild(note);
+        }
+
+        // Corpo di testo volante
+        function addFloatingText(savedData = null) {
+            const box = document.createElement('div');
+            box.className = 'floating-text-box';
+            box.dataset.type = 'floating-text';
+            const offset = (notesLayer.children.length * 24) % 160;
+            box.style.left = savedData ? savedData.left : `${70 + offset}px`;
+            box.style.top = savedData ? savedData.top : `${70 + offset}px`;
+
+            const bar = document.createElement('div');
+            bar.className = 'floating-text-bar';
+            bar.innerHTML = `<span>💬 Testo volante</span><button class="item-close-btn" title="Elimina">✕</button>`;
+
+            const content = document.createElement('div');
+            content.className = 'floating-text-content';
+            content.contentEditable = 'true';
+            content.innerHTML = savedData ? savedData.html : 'Nota...';
+
+            bar.querySelector('.item-close-btn').addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                box.remove();
+            });
+
+            enableDrag(box, bar);
+
+            box.appendChild(bar);
+            box.appendChild(content);
+            notesLayer.appendChild(box);
+        }
+
+        // Piccolo Display volante
+        function addMiniDisplay(savedData = null) {
+            const disp = document.createElement('div');
+            disp.className = 'mini-display';
+            disp.dataset.type = 'mini-display';
+            const offset = (notesLayer.children.length * 24) % 160;
+            disp.style.left = savedData ? savedData.left : `${110 + offset}px`;
+            disp.style.top = savedData ? savedData.top : `${110 + offset}px`;
+
+            const bar = document.createElement('div');
+            bar.className = 'mini-display-bar';
+            bar.innerHTML = `<span>📟 Display</span><button class="item-close-btn" title="Elimina">✕</button>`;
+
+            const label = document.createElement('div');
+            label.className = 'mini-display-label';
+            label.contentEditable = 'true';
+            label.textContent = savedData ? savedData.label : 'RISULTATO';
+
+            const val = document.createElement('div');
+            val.className = 'mini-display-value';
+            val.contentEditable = 'true';
+            val.textContent = savedData ? savedData.value : '0';
+
+            bar.querySelector('.item-close-btn').addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                disp.remove();
+            });
+
+            enableDrag(disp, bar);
+
+            disp.appendChild(bar);
+            disp.appendChild(label);
+            disp.appendChild(val);
+            notesLayer.appendChild(disp);
         }
 
         // Salvataggio tavola
         function saveBoard() {
             try {
-                const notes = Array.from(notesLayer.querySelectorAll('.sticky-note')).map(n => ({
-                    left: n.style.left,
-                    top: n.style.top,
-                    html: n.querySelector('.sticky-body').innerHTML
-                }));
+                const notes = [];
+                const floatingTexts = [];
+                const miniDisplays = [];
+
+                Array.from(notesLayer.children).forEach(el => {
+                    if (el.classList.contains('sticky-note')) {
+                        notes.push({
+                            left: el.style.left,
+                            top: el.style.top,
+                            width: el.style.width,
+                            height: el.style.height,
+                            html: el.querySelector('.sticky-body').innerHTML
+                        });
+                    } else if (el.dataset.type === 'floating-text') {
+                        floatingTexts.push({
+                            left: el.style.left,
+                            top: el.style.top,
+                            html: el.querySelector('.floating-text-content').innerHTML
+                        });
+                    } else if (el.dataset.type === 'mini-display') {
+                        miniDisplays.push({
+                            left: el.style.left,
+                            top: el.style.top,
+                            label: el.querySelector('.mini-display-label').textContent,
+                            value: el.querySelector('.mini-display-value').textContent
+                        });
+                    }
+                });
+
                 const payload = {
                     html: textLayer.innerHTML,
-                    drawItems: drawItems,
-                    notes: notes,
+                    drawItems,
+                    notes,
+                    floatingTexts,
+                    miniDisplays,
                     bgColor: bgColorInput.value,
                     grid: canvasStage.classList.contains('grid-bg'),
                     savedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -832,10 +1145,10 @@
                     drawItems = data.drawItems;
                     redrawAll();
                 }
-                if (Array.isArray(data.notes)) {
-                    notesLayer.innerHTML = '';
-                    data.notes.forEach(n => addStickyNote(n));
-                }
+                notesLayer.innerHTML = '';
+                if (Array.isArray(data.notes)) data.notes.forEach(n => addStickyNote(n));
+                if (Array.isArray(data.floatingTexts)) data.floatingTexts.forEach(t => addFloatingText(t));
+                if (Array.isArray(data.miniDisplays)) data.miniDisplays.forEach(d => addMiniDisplay(d));
             } catch (e) {
                 console.error('Errore caricamento tavola:', e);
             }
@@ -877,7 +1190,6 @@
             }
         }
 
-        // Formattazione Testo (solo sulla parte selezionata)
         function changeTextSize(size) {
             textLayer.focus();
             document.execCommand('fontSize', false, size);
@@ -888,7 +1200,6 @@
             document.execCommand('foreColor', false, color);
         }
 
-        // Colore di sfondo e quadretti
         function changeBgColor(color) {
             canvasStage.style.backgroundColor = color;
         }
@@ -898,14 +1209,13 @@
             gridBtn.classList.toggle('active');
         }
 
-        // Pulizia lavagna
         function clearBoard() {
             if (boardWrapper.classList.contains('draw-mode')) {
                 drawItems = [];
                 selectedItemIndex = -1;
                 redrawAll();
             } else {
-                if (confirm("Vuoi pulire testo, foglietti e disegni?")) {
+                if (confirm("Vuoi pulire testo, elementi volanti e disegni?")) {
                     textLayer.innerHTML = '';
                     notesLayer.innerHTML = '';
                     drawItems = [];
@@ -915,7 +1225,6 @@
             }
         }
 
-        // Schermo Intero + visibilità tasto calcolatrice
         function toggleFullscreen() {
             boardWrapper.classList.toggle('fullscreen');
             document.body.classList.toggle('is-fullscreen');
