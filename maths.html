@@ -211,19 +211,19 @@
             background-size: 24px 24px;
         }
 
-        /* Barra sotto la tavola per "I miei progetti" */
+        /* Barra sotto la tavola per nome progetto, Tutorial, Regole e I miei progetti */
         .bottom-actions {
             margin-top: 14px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
         }
 
         .project-name-input {
             flex: 1;
-            min-width: 220px;
+            min-width: 200px;
             padding: 10px 14px;
             background-color: #161b22;
             border: 1px solid #30363d;
@@ -233,6 +233,38 @@
             outline: none;
         }
         .project-name-input:focus { border-color: #d97706; }
+
+        .bottom-btns {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-tutorial {
+            background-color: #1f6feb;
+            color: #ffffff;
+            border: 1px solid #388bfd;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-tutorial:hover { background-color: #388bfd; transform: translateY(-1px); }
+
+        .btn-rules {
+            background-color: #238636;
+            color: #ffffff;
+            border: 1px solid #2ea043;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-rules:hover { background-color: #2ea043; transform: translateY(-1px); }
 
         .btn-my-projects {
             background-color: #d97706;
@@ -665,6 +697,183 @@
         }
         .btn-del-proj:hover { background-color: #da3633; color: #ffffff; }
 
+        /* Pop-up Tutorial Ridimensionabile */
+        #tutorial-popup {
+            display: none;
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 460px;
+            height: 410px;
+            min-width: 320px;
+            min-height: 240px;
+            max-width: 92vw;
+            max-height: 85vh;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 14px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
+            z-index: 10002;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .popup-top-bar {
+            background-color: #21262d;
+            border-bottom: 1px solid #30363d;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: grab;
+            user-select: none;
+        }
+        .popup-top-bar:active { cursor: grabbing; }
+
+        .popup-heading {
+            font-weight: 700;
+            font-size: 0.98rem;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .popup-controls {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .popup-expand-btn {
+            background-color: #161b22;
+            color: #58a6ff;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .popup-expand-btn:hover { background-color: #30363d; }
+
+        .popup-scroll-body {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            font-size: 0.92rem;
+            line-height: 1.5;
+            color: #e6edf3;
+        }
+
+        .tutorial-section {
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #21262d;
+        }
+        .tutorial-section:last-child { border-bottom: none; margin-bottom: 0; }
+        .tutorial-section h3 {
+            color: #58a6ff;
+            font-size: 0.96rem;
+            margin-bottom: 4px;
+        }
+        .tutorial-section p {
+            color: #c9d1d9;
+            font-size: 0.88rem;
+        }
+
+        .popup-resize-corner {
+            position: absolute;
+            right: 4px;
+            bottom: 2px;
+            font-size: 0.82rem;
+            color: #8b949e;
+            cursor: nwse-resize;
+            user-select: none;
+            padding: 2px 4px;
+        }
+        .popup-resize-corner:hover { color: #ffffff; }
+
+        /* Pop-up Regole Matematiche */
+        #rules-popup {
+            display: none;
+            position: fixed;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 560px;
+            height: 460px;
+            min-width: 330px;
+            min-height: 260px;
+            max-width: 94vw;
+            max-height: 86vh;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 14px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
+            z-index: 10002;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .rules-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 10px 14px;
+            background-color: #0d1117;
+            border-bottom: 1px solid #30363d;
+        }
+
+        .rule-tab-btn {
+            background-color: #161b22;
+            color: #c9d1d9;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .rule-tab-btn:hover { border-color: #3fb950; color: #ffffff; }
+        .rule-tab-btn.active {
+            background-color: #238636;
+            border-color: #2ea043;
+            color: #ffffff;
+        }
+
+        .rule-card {
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            padding: 14px;
+        }
+        .rule-card h3 {
+            color: #3fb950;
+            font-size: 1rem;
+            margin-bottom: 8px;
+        }
+        .rule-list {
+            padding-left: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            font-size: 0.9rem;
+            color: #e6edf3;
+        }
+        .rule-example {
+            margin-top: 10px;
+            padding: 8px 12px;
+            background-color: #161b22;
+            border-left: 3px solid #d97706;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.86rem;
+            color: #f59e0b;
+        }
+
         /* Tasto Galleggiante Calcolatrice (visibile a schermo intero) */
         #calc-fab {
             display: none;
@@ -877,11 +1086,68 @@
             </div>
         </div>
 
-        <!-- Barra sotto la tavola con nome progetto e tasto I miei progetti -->
+        <!-- Barra sotto la tavola con nome progetto, Tutorial, Regole e I miei progetti -->
         <div class="bottom-actions">
             <input type="text" id="project-name-input" class="project-name-input" placeholder="Nome del progetto da salvare (es. Geometria Piana)...">
-            <button class="btn-my-projects" onclick="openProjectsModal()">📁 I miei progetti</button>
+            <div class="bottom-btns">
+                <button class="btn-tutorial" onclick="openTutorialPopup()">📖 Tutorial</button>
+                <button class="btn-rules" onclick="openRulesPopup()">📐 Regole</button>
+                <button class="btn-my-projects" onclick="openProjectsModal()">📁 I miei progetti</button>
+            </div>
         </div>
+    </div>
+
+    <!-- Pop-up Tutorial Ridimensionabile -->
+    <div id="tutorial-popup">
+        <div class="popup-top-bar" id="tutorial-drag-handle">
+            <span class="popup-heading">📖 Tutorial - Guida Rapida</span>
+            <div class="popup-controls">
+                <button class="popup-expand-btn" onclick="togglePopupSize('tutorial-popup')" title="Ingrandisci/Ripristina">⛶ Ingrandisci</button>
+                <button class="close-modal" onclick="closeTutorialPopup()" title="Chiudi">✕</button>
+            </div>
+        </div>
+        <div class="popup-scroll-body">
+            <div class="tutorial-section">
+                <h3>1. Scrivere sulla tavola</h3>
+                <p>Usa <b>✍️ Testo</b> per scrivere appunti e formule. Seleziona una parola o frase per cambiare <b>Grandezza</b>, <b>Colore</b>, grassetto (<b>B</b>) o corsivo (<b>I</b>).</p>
+            </div>
+            <div class="tutorial-section">
+                <h3>2. Disegnare, selezionare e ingrandire</h3>
+                <p>Passa a <b>🎨 Disegno</b> per tracciare linee, rettangoli, cerchi, triangoli o disegnare a mano libera. Con <b>🎯 Seleziona</b> puoi cliccare su un disegno per spostarlo, usare <b>+</b> / <b>−</b> per ingrandirlo o ridurlo, oppure <b>🗑️ Elimina</b> per cancellarlo.</p>
+            </div>
+            <div class="tutorial-section">
+                <h3>3. Foglietti, testi volanti e display</h3>
+                <p>Aggiungi <b>📝 Foglietto</b> (trascinabile, ridimensionabile dall'angolo <b>↘</b> e dotato di strumenti interni per testo e disegno), <b>💬 Testo volante</b> per note libere o <b>📟 Display</b> per tenere in vista un valore o un risultato.</p>
+            </div>
+            <div class="tutorial-section">
+                <h3>4. Calcolatrice con parentesi</h3>
+                <p>Apri la calcolatrice (icona <b>🖩</b> in basso a destra a schermo intero) e scrivi espressioni anche con parentesi, come <code>(12 + 8) * 3 - (10 / 2)</code> o <code>2 * (3 + 4)^2</code>, poi premi <b>=</b> o <b>Invio</b>.</p>
+            </div>
+            <div class="tutorial-section">
+                <h3>5. Salvare e riaprire i progetti</h3>
+                <p>Scrivi un nome nella casella in basso, clicca <b>💾 Salva</b> e riapri i tuoi lavori in qualsiasi momento dal tasto <b>📁 I miei progetti</b>.</p>
+            </div>
+        </div>
+        <div class="popup-resize-corner" id="tutorial-resize-handle" title="Trascina per ingrandire">↘</div>
+    </div>
+
+    <!-- Pop-up Regole Matematiche Ridimensionabile -->
+    <div id="rules-popup">
+        <div class="popup-top-bar" id="rules-drag-handle">
+            <span class="popup-heading">📐 Regole di Matematica</span>
+            <div class="popup-controls">
+                <button class="popup-expand-btn" onclick="togglePopupSize('rules-popup')" title="Ingrandisci/Ripristina">⛶ Ingrandisci</button>
+                <button class="close-modal" onclick="closeRulesPopup()" title="Chiudi">✕</button>
+            </div>
+        </div>
+        <div class="rules-tabs">
+            <button class="rule-tab-btn active" data-rule="divisibilita" onclick="switchRuleTab('divisibilita')">Criteri di divisibilità</button>
+            <button class="rule-tab-btn" data-rule="espressioni" onclick="switchRuleTab('espressioni')">Ordine delle espressioni</button>
+            <button class="rule-tab-btn" data-rule="relativi" onclick="switchRuleTab('relativi')">Numeri relativi</button>
+            <button class="rule-tab-btn" data-rule="potenze" onclick="switchRuleTab('potenze')">Potenze e radici quadrate</button>
+        </div>
+        <div class="popup-scroll-body" id="rules-content-body"></div>
+        <div class="popup-resize-corner" id="rules-resize-handle" title="Trascina per ingrandire">↘</div>
     </div>
 
     <!-- Pop-up / Modale I miei progetti -->
@@ -960,6 +1226,9 @@
         const projectNameInput = document.getElementById('project-name-input');
         const projectsModal = document.getElementById('projects-modal');
         const projectsListContainer = document.getElementById('projects-list-container');
+        const tutorialPopup = document.getElementById('tutorial-popup');
+        const rulesPopup = document.getElementById('rules-popup');
+        const rulesContentBody = document.getElementById('rules-content-body');
         const saveFeedback = document.getElementById('save-feedback');
         const calcPopup = document.getElementById('calc-popup');
         const calcDragHandle = document.getElementById('calc-drag-handle');
@@ -975,6 +1244,193 @@
         let dragOffsetY = 0;
         let marqueeStart = null;
         let marqueeCurrent = null;
+
+        // Dati Schede Regole
+        const RULES_DATA = {
+            divisibilita: {
+                title: 'Criteri di divisibilità',
+                points: [
+                    '<b>Per 2:</b> un numero è divisibile per 2 se termina con una cifra pari (0, 2, 4, 6, 8).',
+                    '<b>Per 3:</b> è divisibile per 3 se la somma delle sue cifre è un multiplo di 3.',
+                    '<b>Per 4:</b> è divisibile per 4 se le ultime due cifre formano un multiplo di 4 oppure sono 00.',
+                    '<b>Per 5:</b> è divisibile per 5 se termina con 0 o con 5.',
+                    '<b>Per 9:</b> è divisibile per 9 se la somma delle sue cifre è un multiplo di 9.',
+                    '<b>Per 10:</b> è divisibile per 10 se termina con 0.'
+                ],
+                example: 'Esempio: 234 → somma cifre 2+3+4 = 9 (divisibile per 3 e per 9; pari → divisibile per 2).'
+            },
+            espressioni: {
+                title: 'Ordine delle espressioni',
+                points: [
+                    '<b>1° passaggio — Parentesi:</b> si risolvono prima le espressioni dentro le parentesi tonde ( ), poi quadre [ ] e infine graffe { }.',
+                    '<b>2° passaggio — Potenze e radici:</b> si calcolano potenze e radici quadrate nell\'ordine in cui compaiono.',
+                    '<b>3° passaggio — Moltiplicazioni e divisioni:</b> si eseguono da sinistra verso destra.',
+                    '<b>4° passaggio — Addizioni e sottrazioni:</b> si eseguono per ultime, sempre da sinistra verso destra.'
+                ],
+                example: 'Esempio: 10 + (6 - 2) × 3 = 10 + 4 × 3 = 10 + 12 = 22.'
+            },
+            relativi: {
+                title: 'Numeri relativi',
+                points: [
+                    '<b>Numeri concordi:</b> hanno lo stesso segno (entrambi + oppure entrambi −).',
+                    '<b>Numeri discordi:</b> hanno segno opposto (uno + e uno −).',
+                    '<b>Somma di concordi:</b> si sommano i valori assoluti e si mantiene lo stesso segno.',
+                    '<b>Somma di discordi:</b> si fa la differenza tra il valore maggiore e quello minore, prendendo il segno del numero con valore assoluto maggiore.',
+                    '<b>Moltiplicazione e divisione:</b> stesso segno → risultato <b>+</b>; segni diversi → risultato <b>−</b>.'
+                ],
+                example: 'Esempio: (−8) + (+5) = −3   |   (−4) × (−3) = +12   |   (−6) × (+2) = −12.'
+            },
+            potenze: {
+                title: 'Potenze e radici quadrate',
+                points: [
+                    '<b>Potenza aⁿ:</b> moltiplica la base <b>a</b> per sé stessa <b>n</b> volte. Se n = 0 (con a ≠ 0), a⁰ = 1.',
+                    '<b>Prodotto di potenze con stessa base:</b> aᵐ · aⁿ = aᵐ⁺ⁿ.',
+                    '<b>Quoziente di potenze con stessa base:</b> aᵐ : aⁿ = aᵐ⁻ⁿ.',
+                    '<b>Potenza di potenza:</b> (aᵐ)ⁿ = aᵐ·ⁿ.',
+                    '<b>Radice quadrata (√):</b> è l\'operazione inversa dell\'elevamento al quadrato: √49 = 7 perché 7² = 49.'
+                ],
+                example: 'Esempio: 2³ · 2² = 2⁵ = 32   |   √81 = 9 (perché 9² = 81).'
+            }
+        };
+
+        function switchRuleTab(key) {
+            document.querySelectorAll('.rule-tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.rule === key);
+            });
+            const item = RULES_DATA[key];
+            if (!item) return;
+            rulesContentBody.innerHTML = `
+                <div class="rule-card">
+                    <h3>${item.title}</h3>
+                    <ul class="rule-list">
+                        ${item.points.map(pt => `<li>${pt}</li>`).join('')}
+                    </ul>
+                    <div class="rule-example">${item.example}</div>
+                </div>
+            `;
+        }
+
+        function openRulesPopup() {
+            switchRuleTab('divisibilita');
+            rulesPopup.style.display = 'flex';
+        }
+
+        function closeRulesPopup() {
+            rulesPopup.style.display = 'none';
+        }
+
+        function openTutorialPopup() {
+            tutorialPopup.style.display = 'flex';
+        }
+
+        function closeTutorialPopup() {
+            tutorialPopup.style.display = 'none';
+        }
+
+        function togglePopupSize(popupId) {
+            const el = document.getElementById(popupId);
+            if (!el) return;
+            if (el.dataset.expanded === 'true') {
+                el.style.width = el.dataset.prevW || '480px';
+                el.style.height = el.dataset.prevH || '420px';
+                el.dataset.expanded = 'false';
+            } else {
+                el.dataset.prevW = el.style.width || `${el.offsetWidth}px`;
+                el.dataset.prevH = el.style.height || `${el.offsetHeight}px`;
+                el.style.width = '760px';
+                el.style.height = '580px';
+                el.dataset.expanded = 'true';
+            }
+        }
+
+        function makePopupDraggableAndResizable(popupEl, dragHandleEl, resizeHandleEl, minW = 320, minH = 240) {
+            let dragging = false, dStartX = 0, dStartY = 0, dOrigL = 0, dOrigT = 0;
+
+            const onDragStart = (ev) => {
+                if (ev.target.closest('button')) return;
+                ev.preventDefault();
+                const rect = popupEl.getBoundingClientRect();
+                popupEl.style.transform = 'none';
+                popupEl.style.left = `${rect.left}px`;
+                popupEl.style.top = `${rect.top}px`;
+                dragging = true;
+                const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+                const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+                dStartX = cx;
+                dStartY = cy;
+                dOrigL = rect.left;
+                dOrigT = rect.top;
+            };
+
+            const onDragMove = (ev) => {
+                if (!dragging) return;
+                const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+                const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+                popupEl.style.left = `${dOrigL + (cx - dStartX)}px`;
+                popupEl.style.top = `${dOrigT + (cy - dStartY)}px`;
+            };
+
+            const onDragEnd = () => { dragging = false; };
+
+            dragHandleEl.addEventListener('mousedown', onDragStart);
+            window.addEventListener('mousemove', onDragMove);
+            window.addEventListener('mouseup', onDragEnd);
+            dragHandleEl.addEventListener('touchstart', onDragStart, { passive: false });
+            window.addEventListener('touchmove', onDragMove, { passive: false });
+            window.addEventListener('touchend', onDragEnd);
+
+            let resizing = false, rStartX = 0, rStartY = 0, rOrigW = 0, rOrigH = 0;
+
+            const onResizeStart = (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                const rect = popupEl.getBoundingClientRect();
+                popupEl.style.transform = 'none';
+                popupEl.style.left = `${rect.left}px`;
+                popupEl.style.top = `${rect.top}px`;
+                resizing = true;
+                const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+                const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+                rStartX = cx;
+                rStartY = cy;
+                rOrigW = rect.width;
+                rOrigH = rect.height;
+                popupEl.dataset.expanded = 'false';
+            };
+
+            const onResizeMove = (ev) => {
+                if (!resizing) return;
+                const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+                const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+                popupEl.style.width = `${Math.max(minW, rOrigW + (cx - rStartX))}px`;
+                popupEl.style.height = `${Math.max(minH, rOrigH + (cy - rStartY))}px`;
+            };
+
+            const onResizeEnd = () => { resizing = false; };
+
+            resizeHandleEl.addEventListener('mousedown', onResizeStart);
+            window.addEventListener('mousemove', onResizeMove);
+            window.addEventListener('mouseup', onResizeEnd);
+            resizeHandleEl.addEventListener('touchstart', onResizeStart, { passive: false });
+            window.addEventListener('touchmove', onResizeMove, { passive: false });
+            window.addEventListener('touchend', onResizeEnd);
+        }
+
+        makePopupDraggableAndResizable(
+            tutorialPopup,
+            document.getElementById('tutorial-drag-handle'),
+            document.getElementById('tutorial-resize-handle'),
+            320,
+            240
+        );
+
+        makePopupDraggableAndResizable(
+            rulesPopup,
+            document.getElementById('rules-drag-handle'),
+            document.getElementById('rules-resize-handle'),
+            330,
+            260
+        );
 
         function resizeCanvas() {
             const rect = canvasStage.getBoundingClientRect();
@@ -1185,7 +1641,6 @@
             window.addEventListener('touchend', onEnd);
         }
 
-        // Foglietti adesivi con strumenti interni (Testo + Grandezza + Colore + Disegna + Seleziona + Elimina)
         function addStickyNote(savedData = null) {
             const note = document.createElement('div');
             note.className = 'sticky-note';
@@ -1242,7 +1697,7 @@
 
             let noteItems = Array.isArray(savedData && savedData.drawItems) ? savedData.drawItems : [];
             let noteSelectedIdx = -1;
-            let noteMode = 'text'; // 'text' | 'draw' | 'select'
+            let noteMode = 'text';
             let nDrawing = false;
             let nDraft = null;
             let nDraggingItem = false;
