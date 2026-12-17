@@ -138,6 +138,19 @@
             padding: 1px;
         }
 
+        .btn-save {
+            background-color: #1f6feb;
+            color: #ffffff;
+            border: 1px solid #388bfd;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: background 0.15s;
+        }
+        .btn-save:hover { background-color: #388bfd; }
+
         .btn-fullscreen {
             background-color: #238636;
             color: #ffffff;
@@ -165,6 +178,13 @@
         .label-mini {
             font-size: 0.75rem;
             color: #8b949e;
+        }
+
+        .save-feedback {
+            font-size: 0.78rem;
+            color: #3fb950;
+            font-weight: 600;
+            margin-left: 4px;
         }
 
         /* Area Lavagna (Testo + Canvas sovrapposti) */
@@ -392,13 +412,15 @@
                     </select>
                 </div>
 
-                <!-- Sfondo, Pulisci e Schermo intero -->
+                <!-- Sfondo, Salva, Pulisci e Schermo intero -->
                 <div class="tool-group">
                     <span class="label-mini">Sfondo:</span>
                     <input type="color" id="bg-color" value="#ffffff" onchange="changeBgColor(this.value)" title="Colore di sfondo">
                     <button class="tool-btn" id="grid-btn" onclick="toggleGrid()" title="Attiva/Disattiva quadretti">▦</button>
+                    <button class="btn-save" id="save-btn" onclick="saveBoard()">💾 Salva</button>
                     <button class="btn-clear" onclick="clearBoard()">Pulisci</button>
                     <button class="btn-fullscreen" id="fs-btn" onclick="toggleFullscreen()">Schermo intero</button>
+                    <span class="save-feedback" id="save-feedback"></span>
                 </div>
             </div>
 
@@ -449,6 +471,7 @@
     </div>
 
     <script>
+        const STORAGE_KEY = 'pascal_maths_board_v1';
         const boardWrapper = document.getElementById('board-wrapper');
         const canvasStage = document.getElementById('canvas-stage');
         const textLayer = document.getElementById('text-layer');
@@ -460,12 +483,15 @@
         const modeDrawBtn = document.getElementById('mode-draw-btn');
         const fsBtn = document.getElementById('fs-btn');
         const gridBtn = document.getElementById('grid-btn');
+        const bgColorInput = document.getElementById('bg-color');
+        const saveFeedback = document.getElementById('save-feedback');
         const calcPopup = document.getElementById('calc-popup');
         const calcDisplay = document.getElementById('calc-display');
 
         // Ridimensionamento canvas mantenendo il disegno esistente
         function resizeCanvas() {
             const rect = canvasStage.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
             const temp = document.createElement('canvas');
             temp.width = canvas.width;
             temp.height = canvas.height;
@@ -478,8 +504,64 @@
                 ctx.drawImage(temp, 0, 0);
             }
         }
+
+        // Salvataggio tavola (testo, disegno, sfondo e quadretti)
+        function saveBoard() {
+            try {
+                const payload = {
+                    html: textLayer.innerHTML,
+                    drawing: canvas.toDataURL('image/png'),
+                    bgColor: bgColorInput.value,
+                    grid: canvasStage.classList.contains('grid-bg'),
+                    savedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+                saveFeedback.textContent = `Salvato (${payload.savedAt})`;
+                setTimeout(() => { saveFeedback.textContent = ''; }, 2500);
+            } catch (e) {
+                saveFeedback.style.color = '#f85149';
+                saveFeedback.textContent = 'Errore salvataggio';
+                setTimeout(() => {
+                    saveFeedback.style.color = '#3fb950';
+                    saveFeedback.textContent = '';
+                }, 2500);
+            }
+        }
+
+        // Ripristino tavola salvata
+        function loadBoard() {
+            resizeCanvas();
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+
+                if (data.bgColor) {
+                    bgColorInput.value = data.bgColor;
+                    canvasStage.style.backgroundColor = data.bgColor;
+                }
+                if (data.grid) {
+                    canvasStage.classList.add('grid-bg');
+                    gridBtn.classList.add('active');
+                }
+                if (typeof data.html === 'string') {
+                    textLayer.innerHTML = data.html;
+                }
+                if (data.drawing) {
+                    const img = new Image();
+                    img.onload = () => {
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        ctx.drawImage(img, 0, 0);
+                    };
+                    img.src = data.drawing;
+                }
+            } catch (e) {
+                console.error('Errore caricamento tavola:', e);
+            }
+        }
+
         window.addEventListener('resize', resizeCanvas);
-        window.addEventListener('load', resizeCanvas);
+        window.addEventListener('load', loadBoard);
 
         // Cambio modalità Testo / Disegno
         function setMode(mode) {
