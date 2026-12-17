@@ -322,7 +322,7 @@
         .shape-act-btn.del { color: #f85149; border-color: #da3633; }
         .shape-act-btn.del:hover { background-color: #da3633; color: #ffffff; }
 
-        /* Livello Elementi Flottanti (Foglietti, Testi volanti, Display) */
+        /* Livello Elementi Flottanti */
         #notes-layer {
             position: absolute;
             top: 0;
@@ -333,13 +333,13 @@
             pointer-events: none;
         }
 
-        /* Foglietti ridimensionabili */
+        /* Foglietti ridimensionabili con strumenti interni */
         .sticky-note {
             position: absolute;
-            width: 200px;
-            height: 155px;
-            min-width: 140px;
-            min-height: 100px;
+            width: 260px;
+            height: 210px;
+            min-width: 210px;
+            min-height: 150px;
             background-color: #fef08a;
             color: #1f2328;
             border: 1px solid #eab308;
@@ -365,6 +365,103 @@
         }
         .sticky-header:active { cursor: grabbing; }
 
+        .sticky-toolbar {
+            background-color: rgba(250, 204, 21, 0.35);
+            border-bottom: 1px solid rgba(202, 138, 4, 0.45);
+            padding: 4px 6px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .note-mini-btn {
+            background-color: #ffffff;
+            color: #1f2328;
+            border: 1px solid rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .note-mini-btn:hover { background-color: #f3f4f6; }
+        .note-mini-btn.active {
+            background-color: #d97706;
+            color: #ffffff;
+            border-color: #b45309;
+        }
+        .note-mini-btn.del {
+            background-color: #fee2e2;
+            color: #dc2626;
+            border-color: #fca5a5;
+        }
+
+        .note-mini-select {
+            background-color: #ffffff;
+            color: #1f2328;
+            border: 1px solid rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+            padding: 2px 4px;
+            font-size: 0.7rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .note-mini-color {
+            width: 22px;
+            height: 20px;
+            border: 1px solid rgba(0, 0, 0, 0.25);
+            border-radius: 4px;
+            padding: 0;
+            cursor: pointer;
+            background: transparent;
+        }
+
+        .sticky-stage {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .sticky-body {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 8px;
+            font-size: 0.9rem;
+            line-height: 1.35;
+            outline: none;
+            overflow-y: auto;
+            z-index: 1;
+        }
+
+        .sticky-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            touch-action: none;
+        }
+
+        .sticky-note.note-draw-mode .sticky-canvas {
+            z-index: 2;
+            pointer-events: auto;
+            cursor: crosshair;
+        }
+        .sticky-note.note-draw-mode .sticky-body {
+            pointer-events: none;
+        }
+        .sticky-note.note-draw-mode.note-select-mode .sticky-canvas {
+            cursor: default;
+        }
+
         .item-close-btn {
             background: transparent;
             border: none;
@@ -377,15 +474,6 @@
         }
         .item-close-btn:hover { opacity: 1; color: #dc2626; }
 
-        .sticky-body {
-            flex: 1;
-            padding: 8px;
-            font-size: 0.88rem;
-            line-height: 1.35;
-            outline: none;
-            overflow-y: auto;
-        }
-
         .resize-handle {
             position: absolute;
             right: 2px;
@@ -396,6 +484,7 @@
             user-select: none;
             line-height: 1;
             padding: 2px;
+            z-index: 3;
         }
 
         /* Corpo di testo volante */
@@ -851,7 +940,7 @@
     </div>
 
     <script>
-        const PROJECTS_STORAGE_KEY = 'pascal_maths_projects_v1';
+        const PROJECTS_STORAGE_KEY = 'pascal_maths_projects_v2';
         const boardWrapper = document.getElementById('board-wrapper');
         const canvasStage = document.getElementById('canvas-stage');
         const textLayer = document.getElementById('text-layer');
@@ -895,51 +984,51 @@
             redrawAll();
         }
 
-        function drawSingleItem(item, isSelected = false) {
-            ctx.save();
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            ctx.lineWidth = item.size;
-            ctx.strokeStyle = item.color;
-            ctx.globalCompositeOperation = item.shape === 'eraser' ? 'destination-out' : 'source-over';
+        function drawShapeOnContext(targetCtx, item, isSelected = false) {
+            targetCtx.save();
+            targetCtx.lineCap = 'round';
+            targetCtx.lineJoin = 'round';
+            targetCtx.lineWidth = item.size;
+            targetCtx.strokeStyle = item.color;
+            targetCtx.globalCompositeOperation = item.shape === 'eraser' ? 'destination-out' : 'source-over';
 
             if (item.shape === 'pen' || item.shape === 'eraser') {
                 if (item.points && item.points.length > 0) {
-                    ctx.beginPath();
-                    ctx.moveTo(item.points[0].x, item.points[0].y);
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(item.points[0].x, item.points[0].y);
                     for (let i = 1; i < item.points.length; i++) {
-                        ctx.lineTo(item.points[i].x, item.points[i].y);
+                        targetCtx.lineTo(item.points[i].x, item.points[i].y);
                     }
-                    ctx.stroke();
+                    targetCtx.stroke();
                 }
             } else {
-                ctx.beginPath();
+                targetCtx.beginPath();
                 if (item.shape === 'line') {
-                    ctx.moveTo(item.x1, item.y1);
-                    ctx.lineTo(item.x2, item.y2);
+                    targetCtx.moveTo(item.x1, item.y1);
+                    targetCtx.lineTo(item.x2, item.y2);
                 } else if (item.shape === 'rect') {
-                    ctx.rect(item.x1, item.y1, item.x2 - item.x1, item.y2 - item.y1);
+                    targetCtx.rect(item.x1, item.y1, item.x2 - item.x1, item.y2 - item.y1);
                 } else if (item.shape === 'circle') {
                     const radius = Math.hypot(item.x2 - item.x1, item.y2 - item.y1);
-                    ctx.arc(item.x1, item.y1, radius, 0, Math.PI * 2);
+                    targetCtx.arc(item.x1, item.y1, radius, 0, Math.PI * 2);
                 } else if (item.shape === 'triangle') {
-                    ctx.moveTo(item.x1 + (item.x2 - item.x1) / 2, item.y1);
-                    ctx.lineTo(item.x1, item.y2);
-                    ctx.lineTo(item.x2, item.y2);
-                    ctx.closePath();
+                    targetCtx.moveTo(item.x1 + (item.x2 - item.x1) / 2, item.y1);
+                    targetCtx.lineTo(item.x1, item.y2);
+                    targetCtx.lineTo(item.x2, item.y2);
+                    targetCtx.closePath();
                 }
-                ctx.stroke();
+                targetCtx.stroke();
             }
 
             if (isSelected) {
                 const b = getItemBounds(item);
-                ctx.globalCompositeOperation = 'source-over';
-                ctx.strokeStyle = '#2563eb';
-                ctx.lineWidth = 1.5;
-                ctx.setLineDash([5, 4]);
-                ctx.strokeRect(b.x - 6, b.y - 6, b.w + 12, b.h + 12);
+                targetCtx.globalCompositeOperation = 'source-over';
+                targetCtx.strokeStyle = '#2563eb';
+                targetCtx.lineWidth = 1.5;
+                targetCtx.setLineDash([5, 4]);
+                targetCtx.strokeRect(b.x - 6, b.y - 6, b.w + 12, b.h + 12);
             }
-            ctx.restore();
+            targetCtx.restore();
         }
 
         function getItemBounds(item) {
@@ -979,10 +1068,10 @@
         function redrawAll(previewItem = null) {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             drawItems.forEach((item, idx) => {
-                drawSingleItem(item, idx === selectedItemIndex);
+                drawShapeOnContext(ctx, item, idx === selectedItemIndex);
             });
             if (previewItem) {
-                drawSingleItem(previewItem, false);
+                drawShapeOnContext(ctx, previewItem, false);
             }
             if (isMarqueeSelecting && marqueeStart && marqueeCurrent) {
                 ctx.save();
@@ -1096,6 +1185,7 @@
             window.addEventListener('touchend', onEnd);
         }
 
+        // Foglietti adesivi con strumenti interni (Testo + Grandezza + Colore + Disegna + Seleziona + Elimina)
         function addStickyNote(savedData = null) {
             const note = document.createElement('div');
             note.className = 'sticky-note';
@@ -1109,15 +1199,208 @@
             header.className = 'sticky-header';
             header.innerHTML = `<span>📝 Foglietto</span><button class="item-close-btn" title="Elimina foglietto">✕</button>`;
 
+            const subBar = document.createElement('div');
+            subBar.className = 'sticky-toolbar';
+            subBar.innerHTML = `
+                <button class="note-mini-btn active" data-act="mode-text" title="Scrivi testo">✍️ Testo</button>
+                <button class="note-mini-btn" data-act="mode-draw" title="Disegna nel foglietto">🎨 Disegna</button>
+                <button class="note-mini-btn" data-act="mode-select" title="Seleziona disegno">🎯 Seleziona</button>
+                <button class="note-mini-btn del" data-act="del-shape" style="display:none;" title="Elimina disegno selezionato">🗑️ Elimina</button>
+                <select class="note-mini-select" data-act="font-size" title="Grandezza testo">
+                    <option value="" disabled selected>Grandezza</option>
+                    <option value="2">Piccolo</option>
+                    <option value="3">Normale</option>
+                    <option value="5">Grande</option>
+                    <option value="6">Molto grande</option>
+                </select>
+                <select class="note-mini-select" data-act="shape-type" style="display:none;" title="Figura">
+                    <option value="pen">Penna</option>
+                    <option value="line">Linea</option>
+                    <option value="rect">Rettangolo</option>
+                    <option value="circle">Cerchio</option>
+                    <option value="triangle">Triangolo</option>
+                </select>
+                <input type="color" class="note-mini-color" data-act="color-picker" value="#1f2328" title="Colore testo o disegno">
+            `;
+
+            const stage = document.createElement('div');
+            stage.className = 'sticky-stage';
+
             const body = document.createElement('div');
             body.className = 'sticky-body';
             body.contentEditable = 'true';
             body.innerHTML = savedData ? savedData.html : '';
 
+            const nCanvas = document.createElement('canvas');
+            nCanvas.className = 'sticky-canvas';
+            const nCtx = nCanvas.getContext('2d');
+
             const handle = document.createElement('div');
             handle.className = 'resize-handle';
             handle.title = 'Trascina per ingrandire/ridurre';
             handle.textContent = '↘';
+
+            let noteItems = Array.isArray(savedData && savedData.drawItems) ? savedData.drawItems : [];
+            let noteSelectedIdx = -1;
+            let noteMode = 'text'; // 'text' | 'draw' | 'select'
+            let nDrawing = false;
+            let nDraft = null;
+            let nDraggingItem = false;
+            let nLastX = 0, nLastY = 0;
+
+            const btnText = subBar.querySelector('[data-act="mode-text"]');
+            const btnDraw = subBar.querySelector('[data-act="mode-draw"]');
+            const btnSelect = subBar.querySelector('[data-act="mode-select"]');
+            const btnDelShape = subBar.querySelector('[data-act="del-shape"]');
+            const sizeSelect = subBar.querySelector('[data-act="font-size"]');
+            const shapeSelect = subBar.querySelector('[data-act="shape-type"]');
+            const colorPicker = subBar.querySelector('[data-act="color-picker"]');
+
+            function resizeNoteCanvas() {
+                const r = stage.getBoundingClientRect();
+                if (r.width === 0 || r.height === 0) return;
+                nCanvas.width = r.width;
+                nCanvas.height = r.height;
+                redrawNoteCanvas();
+            }
+
+            function redrawNoteCanvas(preview = null) {
+                nCtx.clearRect(0, 0, nCanvas.width, nCanvas.height);
+                noteItems.forEach((it, idx) => drawShapeOnContext(nCtx, it, idx === noteSelectedIdx));
+                if (preview) drawShapeOnContext(nCtx, preview, false);
+                btnDelShape.style.display = noteSelectedIdx !== -1 ? 'inline-block' : 'none';
+            }
+
+            function setNoteMode(m) {
+                noteMode = m;
+                note.classList.toggle('note-draw-mode', m === 'draw' || m === 'select');
+                note.classList.toggle('note-select-mode', m === 'select');
+                btnText.classList.toggle('active', m === 'text');
+                btnDraw.classList.toggle('active', m === 'draw');
+                btnSelect.classList.toggle('active', m === 'select');
+                sizeSelect.style.display = m === 'text' ? 'inline-block' : 'none';
+                shapeSelect.style.display = m === 'draw' ? 'inline-block' : 'none';
+                if (m !== 'select') {
+                    noteSelectedIdx = -1;
+                    redrawNoteCanvas();
+                }
+                if (m === 'text') body.focus();
+                resizeNoteCanvas();
+            }
+
+            btnText.addEventListener('click', () => setNoteMode('text'));
+            btnDraw.addEventListener('click', () => setNoteMode('draw'));
+            btnSelect.addEventListener('click', () => setNoteMode('select'));
+
+            btnDelShape.addEventListener('click', () => {
+                if (noteSelectedIdx !== -1) {
+                    noteItems.splice(noteSelectedIdx, 1);
+                    noteSelectedIdx = -1;
+                    redrawNoteCanvas();
+                }
+            });
+
+            sizeSelect.addEventListener('change', () => {
+                body.focus();
+                document.execCommand('fontSize', false, sizeSelect.value);
+            });
+
+            colorPicker.addEventListener('input', () => {
+                if (noteMode === 'text') {
+                    body.focus();
+                    document.execCommand('foreColor', false, colorPicker.value);
+                }
+            });
+
+            function getNotePos(ev) {
+                const r = nCanvas.getBoundingClientRect();
+                const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+                const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+                return { x: cx - r.left, y: cy - r.top };
+            }
+
+            const onNoteCanvasDown = (ev) => {
+                if (noteMode !== 'draw' && noteMode !== 'select') return;
+                ev.preventDefault();
+                const p = getNotePos(ev);
+
+                if (noteMode === 'select') {
+                    let hit = -1;
+                    for (let i = noteItems.length - 1; i >= 0; i--) {
+                        const b = getItemBounds(noteItems[i]);
+                        if (p.x >= b.x - 8 && p.x <= b.x + b.w + 8 && p.y >= b.y - 8 && p.y <= b.y + b.h + 8) {
+                            hit = i;
+                            break;
+                        }
+                    }
+                    noteSelectedIdx = hit;
+                    nDraggingItem = hit !== -1;
+                    nLastX = p.x;
+                    nLastY = p.y;
+                    redrawNoteCanvas();
+                    return;
+                }
+
+                nDrawing = true;
+                const sh = shapeSelect.value;
+                const col = colorPicker.value;
+                if (sh === 'pen') {
+                    nDraft = { shape: 'pen', size: 2.5, color: col, points: [{ x: p.x, y: p.y }] };
+                } else {
+                    nDraft = { shape: sh, size: 2.5, color: col, x1: p.x, y1: p.y, x2: p.x, y2: p.y };
+                }
+            };
+
+            const onNoteCanvasMove = (ev) => {
+                const p = getNotePos(ev);
+                if (noteMode === 'select' && nDraggingItem && noteSelectedIdx !== -1) {
+                    ev.preventDefault();
+                    moveItemBy(noteItems[noteSelectedIdx], p.x - nLastX, p.y - nLastY);
+                    nLastX = p.x;
+                    nLastY = p.y;
+                    redrawNoteCanvas();
+                    return;
+                }
+                if (!nDrawing || !nDraft) return;
+                ev.preventDefault();
+                if (nDraft.shape === 'pen') {
+                    nDraft.points.push({ x: p.x, y: p.y });
+                } else {
+                    nDraft.x2 = p.x;
+                    nDraft.y2 = p.y;
+                }
+                redrawNoteCanvas(nDraft);
+            };
+
+            const onNoteCanvasUp = () => {
+                if (nDraggingItem) {
+                    nDraggingItem = false;
+                    return;
+                }
+                if (!nDrawing) return;
+                nDrawing = false;
+                if (nDraft) {
+                    noteItems.push(nDraft);
+                    nDraft = null;
+                    redrawNoteCanvas();
+                }
+            };
+
+            nCanvas.addEventListener('mousedown', onNoteCanvasDown);
+            window.addEventListener('mousemove', onNoteCanvasMove);
+            window.addEventListener('mouseup', onNoteCanvasUp);
+            nCanvas.addEventListener('touchstart', onNoteCanvasDown, { passive: false });
+            window.addEventListener('touchmove', onNoteCanvasMove, { passive: false });
+            window.addEventListener('touchend', onNoteCanvasUp);
+
+            note._getNoteSnapshot = () => ({
+                left: note.style.left,
+                top: note.style.top,
+                width: note.style.width,
+                height: note.style.height,
+                html: body.innerHTML,
+                drawItems: noteItems
+            });
 
             header.querySelector('.item-close-btn').addEventListener('click', (ev) => {
                 ev.stopPropagation();
@@ -1146,10 +1429,11 @@
                 if (!resizing) return;
                 const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
                 const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
-                const newW = Math.max(140, rOrigW + (clientX - rStartX));
-                const newH = Math.max(100, rOrigH + (clientY - rStartY));
+                const newW = Math.max(210, rOrigW + (clientX - rStartX));
+                const newH = Math.max(150, rOrigH + (clientY - rStartY));
                 note.style.width = `${newW}px`;
                 note.style.height = `${newH}px`;
+                resizeNoteCanvas();
             };
 
             const stopResize = () => { resizing = false; };
@@ -1161,10 +1445,15 @@
             window.addEventListener('touchmove', onResizeMove, { passive: false });
             window.addEventListener('touchend', stopResize);
 
+            stage.appendChild(nCanvas);
+            stage.appendChild(body);
             note.appendChild(header);
-            note.appendChild(body);
+            note.appendChild(subBar);
+            note.appendChild(stage);
             note.appendChild(handle);
             notesLayer.appendChild(note);
+
+            setTimeout(resizeNoteCanvas, 10);
         }
 
         function addFloatingText(savedData = null) {
@@ -1238,12 +1527,13 @@
 
             Array.from(notesLayer.children).forEach(el => {
                 if (el.classList.contains('sticky-note')) {
-                    notes.push({
+                    notes.push(el._getNoteSnapshot ? el._getNoteSnapshot() : {
                         left: el.style.left,
                         top: el.style.top,
                         width: el.style.width,
                         height: el.style.height,
-                        html: el.querySelector('.sticky-body').innerHTML
+                        html: el.querySelector('.sticky-body').innerHTML,
+                        drawItems: []
                     });
                 } else if (el.dataset.type === 'floating-text') {
                     floatingTexts.push({
@@ -1702,4 +1992,4 @@
         }
     </script>
 </body>
-</html><!--  -->
+</html>
