@@ -75,6 +75,12 @@
             color: #c9d1d9;
         }
 
+        .optional-tag {
+            color: #8b949e;
+            font-size: 0.78rem;
+            font-weight: 400;
+        }
+
         input {
             width: 100%;
             padding: 10px;
@@ -102,6 +108,23 @@
 
         button.btn-main:hover { background-color: #2ea043; }
 
+        button.btn-secondary {
+            background-color: #21262d;
+            color: #58a6ff;
+            border: 1px solid #30363d;
+            padding: 9px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        button.btn-secondary:hover {
+            background-color: #30363d;
+            border-color: #58a6ff;
+        }
+
         button.btn-danger {
             background-color: #da3633;
             color: white;
@@ -114,6 +137,13 @@
         }
 
         button.btn-danger:hover { background-color: #f85149; }
+
+        .reset-box {
+            display: none;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid #30363d;
+        }
 
         .status-msg {
             text-align: center;
@@ -142,14 +172,14 @@
             </div>
         </header>
 
-        <!-- Sezione Login e Registrazione -->
+        <!-- Sezione Login, Registrazione e Reset Password -->
 
         <div id="login-section" class="card">
 
-            <h3>Accedi</h3>
+            <h3>Accedi o Registrati</h3>
 
             <div class="input-group">
-                <label>Nickname</label>
+                <label>Nickname (obbligatorio)</label>
                 <input
                     type="text"
                     id="login-nickname"
@@ -160,12 +190,22 @@
             </div>
 
             <div class="input-group">
-                <label>Password</label>
+                <label>Password (obbligatoria)</label>
                 <input
                     type="password"
                     id="login-password"
                     placeholder="••••••••"
                     autocomplete="current-password"
+                >
+            </div>
+
+            <div class="input-group">
+                <label>Email <span class="optional-tag">(facoltativa — utile per recuperare la password)</span></label>
+                <input
+                    type="email"
+                    id="register-email"
+                    placeholder="nome@esempio.it"
+                    autocomplete="email"
                 >
             </div>
 
@@ -180,6 +220,26 @@
             >
                 Crea account
             </button>
+
+            <button id="toggle-reset-btn" type="button" class="btn-secondary">
+                Password dimenticata? Resetta password
+            </button>
+
+            <div id="reset-box" class="reset-box">
+                <div class="input-group">
+                    <label>Inserisci l'email collegata all'account</label>
+                    <input
+                        type="email"
+                        id="reset-email-input"
+                        placeholder="nome@esempio.it"
+                        autocomplete="email"
+                    >
+                </div>
+                <button id="send-reset-btn" type="button" class="btn-main" style="background-color: #d97706;">
+                    Invia email di reset password
+                </button>
+                <p id="reset-status" class="status-msg"></p>
+            </div>
 
             <p id="login-status" class="status-msg"></p>
 
@@ -234,6 +294,8 @@
             getAuth,
             signInWithEmailAndPassword,
             createUserWithEmailAndPassword,
+            updateEmail,
+            sendPasswordResetEmail,
             signOut,
             onAuthStateChanged
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -265,12 +327,19 @@
         const loginSection = document.getElementById('login-section');
         const userInfo = document.getElementById('user-info');
         const userEmailDisplay = document.getElementById('user-email-display');
+        const resetBox = document.getElementById('reset-box');
+        const resetEmailInput = document.getElementById('reset-email-input');
+        const resetStatus = document.getElementById('reset-status');
 
 
         // CONVERSIONE NICKNAME IN EMAIL TECNICA
 
         function nicknameToEmail(nickname) {
             return "nick_" + nickname.toLowerCase() + "@pascal-b0d51.firebaseapp.com";
+        }
+
+        function isValidEmail(val) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
         }
 
 
@@ -280,18 +349,22 @@
 
             if (user) {
 
+                localStorage.setItem('user_uid', user.uid);
                 loginSection.style.display = 'none';
                 userInfo.style.display = 'block';
 
-                const nickname = user.email
-                    .replace("@pascal-b0d51.firebaseapp.com", "")
-                    .replace(/^nick_/, "");
+                const isTechEmail = user.email && user.email.endsWith("@pascal-b0d51.firebaseapp.com") && user.email.startsWith("nick_");
+                const nickname = isTechEmail
+                    ? user.email.replace("@pascal-b0d51.firebaseapp.com", "").replace(/^nick_/, "")
+                    : user.email;
 
-                userEmailDisplay.textContent =
-                    `Accesso effettuato come: ${nickname}`;
+                userEmailDisplay.textContent = isTechEmail
+                    ? `Accesso effettuato come: ${nickname}`
+                    : `Accesso effettuato (${user.email})`;
 
             } else {
 
+                localStorage.removeItem('user_uid');
                 loginSection.style.display = 'block';
                 userInfo.style.display = 'none';
 
@@ -300,16 +373,16 @@
         });
 
 
-        // LOGIN
+        // LOGIN (CON NICKNAME O EMAIL)
 
         document.getElementById('login-btn').addEventListener('click', async () => {
 
-            const nickname = document.getElementById('login-nickname').value.trim();
+            const identifier = document.getElementById('login-nickname').value.trim();
             const password = document.getElementById('login-password').value;
 
             const statusEl = document.getElementById('login-status');
 
-            if (!nickname || !password) {
+            if (!identifier || !password) {
 
                 statusEl.textContent = "Inserisci nickname e password.";
                 statusEl.className = "status-msg error";
@@ -317,7 +390,9 @@
                 return;
             }
 
-            if (!/^[a-zA-Z0-9_-]{3,20}$/.test(nickname)) {
+            const isEmailLogin = isValidEmail(identifier);
+
+            if (!isEmailLogin && !/^[a-zA-Z0-9_-]{3,20}$/.test(identifier)) {
 
                 statusEl.textContent = "Nickname non valido.";
                 statusEl.className = "status-msg error";
@@ -330,15 +405,18 @@
                 statusEl.textContent = "Accesso in corso...";
                 statusEl.className = "status-msg";
 
-                const email = nicknameToEmail(nickname);
+                const authEmail = isEmailLogin ? identifier : nicknameToEmail(identifier);
 
-                await signInWithEmailAndPassword(auth, email, password);
+                const cred = await signInWithEmailAndPassword(auth, authEmail, password);
+                if (cred && cred.user) {
+                    localStorage.setItem('user_uid', cred.user.uid);
+                }
 
                 statusEl.textContent = "";
 
             } catch (err) {
 
-                statusEl.textContent = "Nickname o password errati.";
+                statusEl.textContent = "Credenziali non valide.";
                 statusEl.className = "status-msg error";
 
             }
@@ -346,18 +424,19 @@
         });
 
 
-        // REGISTRAZIONE
+        // REGISTRAZIONE (NICKNAME E PASSWORD OBBLIGATORI, EMAIL FACOLTATIVA)
 
         document.getElementById('register-btn').addEventListener('click', async () => {
 
             const nickname = document.getElementById('login-nickname').value.trim();
             const password = document.getElementById('login-password').value;
+            const optionalEmail = document.getElementById('register-email').value.trim();
 
             const statusEl = document.getElementById('login-status');
 
             if (!nickname || !password) {
 
-                statusEl.textContent = "Inserisci nickname e password.";
+                statusEl.textContent = "Nickname e password sono obbligatori.";
                 statusEl.className = "status-msg error";
 
                 return;
@@ -379,14 +458,33 @@
                 return;
             }
 
+            if (optionalEmail && !isValidEmail(optionalEmail)) {
+
+                statusEl.textContent = "Inserisci un indirizzo email valido oppure lascialo vuoto.";
+                statusEl.className = "status-msg error";
+
+                return;
+            }
+
             try {
 
                 statusEl.textContent = "Creazione account in corso...";
                 statusEl.className = "status-msg";
 
-                const email = nicknameToEmail(nickname);
+                const techEmail = nicknameToEmail(nickname);
+                const cred = await createUserWithEmailAndPassword(auth, techEmail, password);
 
-                await createUserWithEmailAndPassword(auth, email, password);
+                if (cred && cred.user) {
+                    localStorage.setItem('user_uid', cred.user.uid);
+
+                    if (optionalEmail) {
+                        try {
+                            await updateEmail(cred.user, optionalEmail);
+                        } catch (emailErr) {
+                            console.warn("Email facoltativa non collegata subito:", emailErr);
+                        }
+                    }
+                }
 
                 statusEl.textContent = "Account creato con successo!";
                 statusEl.className = "status-msg success";
@@ -409,12 +507,69 @@
 
                 } else if (err.code === "auth/invalid-email") {
 
-                    message = "Nickname non valido.";
+                    message = "Nickname o email non validi.";
 
                 }
 
                 statusEl.textContent = message;
                 statusEl.className = "status-msg error";
+
+            }
+
+        });
+
+
+        // APRI / CHIUDI BOX RESET PASSWORD
+
+        document.getElementById('toggle-reset-btn').addEventListener('click', () => {
+
+            const isOpen = resetBox.style.display === 'block';
+            resetBox.style.display = isOpen ? 'none' : 'block';
+            resetStatus.textContent = '';
+
+            const typedEmail = document.getElementById('register-email').value.trim();
+            if (!isOpen && typedEmail && !resetEmailInput.value) {
+                resetEmailInput.value = typedEmail;
+            }
+
+        });
+
+
+        // INVIA EMAIL DI RESET PASSWORD
+
+        document.getElementById('send-reset-btn').addEventListener('click', async () => {
+
+            const targetEmail = resetEmailInput.value.trim();
+
+            if (!targetEmail || !isValidEmail(targetEmail)) {
+
+                resetStatus.textContent = "Inserisci un indirizzo email valido.";
+                resetStatus.className = "status-msg error";
+
+                return;
+            }
+
+            try {
+
+                resetStatus.textContent = "Invio email di reset in corso...";
+                resetStatus.className = "status-msg";
+
+                await sendPasswordResetEmail(auth, targetEmail);
+
+                resetStatus.textContent = "Email di reset inviata! Controlla la tua casella di posta.";
+                resetStatus.className = "status-msg success";
+
+            } catch (err) {
+
+                let msg = "Impossibile inviare l'email di reset.";
+                if (err.code === "auth/user-not-found") {
+                    msg = "Nessun account trovato con questa email.";
+                } else if (err.code === "auth/invalid-email") {
+                    msg = "Indirizzo email non valido.";
+                }
+
+                resetStatus.textContent = msg;
+                resetStatus.className = "status-msg error";
 
             }
 
@@ -428,6 +583,7 @@
             try {
 
                 await signOut(auth);
+                localStorage.removeItem('user_uid');
 
             } catch (err) {
 
@@ -456,8 +612,6 @@
 
                 statusEl.textContent = "Richiesta permessi in corso...";
                 statusEl.className = "status-msg";
-
-                // Rilevamento automatico percorso GitHub Pages
 
                 const pathSegments = window.location.pathname.split('/').filter(Boolean);
 
