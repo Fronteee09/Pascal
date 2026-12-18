@@ -26,7 +26,7 @@
         }
 
         .container {
-            max-width: 700px;
+            max-width: 820px;
             width: 100%;
         }
 
@@ -49,7 +49,6 @@
         }
         .nav-links a:hover { text-decoration: underline; }
 
-        /* Box Editor Principale */
         .editor-container {
             background-color: #161b22;
             border: 1px solid #30363d;
@@ -59,11 +58,28 @@
             box-shadow: 0 4px 12px rgba(0,0,0,0.3);
         }
 
+        .editor-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
         .editor-title {
             font-size: 1.1rem;
             font-weight: 600;
             color: #ffffff;
-            margin-bottom: 14px;
+        }
+
+        .owner-badge {
+            font-size: 0.78rem;
+            color: #8b949e;
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            padding: 4px 10px;
+            border-radius: 999px;
         }
 
         .input-group {
@@ -82,10 +98,9 @@
         }
         input[type="text"]:focus { border-color: #58a6ff; }
 
-        /* Barra degli Strumenti di Formattazione */
         .toolbar {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             align-items: center;
             flex-wrap: wrap;
             background-color: #21262d;
@@ -99,53 +114,152 @@
             background-color: #161b22;
             color: #e6edf3;
             border: 1px solid #30363d;
-            padding: 6px 12px;
+            padding: 6px 10px;
             border-radius: 4px;
             cursor: pointer;
             font-weight: 600;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
         }
         .tool-btn:hover { background-color: #30363d; border-color: #58a6ff; }
+        .tool-btn.active {
+            background-color: #d97706;
+            border-color: #f59e0b;
+            color: #ffffff;
+        }
 
         .toolbar select {
             background-color: #161b22;
             color: #e6edf3;
             border: 1px solid #30363d;
-            padding: 6px 10px;
+            padding: 6px 8px;
             border-radius: 4px;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             outline: none;
             cursor: pointer;
         }
 
         .toolbar input[type="color"] {
             border: none;
-            width: 32px;
-            height: 32px;
+            width: 30px;
+            height: 30px;
             border-radius: 4px;
             cursor: pointer;
             background: transparent;
         }
 
-        /* Box Editor Contenuto (contenteditable per supportare HTML e stili mirati) */
-        .white-editor {
+        .doc-stage {
+            position: relative;
             width: 100%;
-            height: 250px;
+            height: 340px;
             background-color: #ffffff;
-            color: #24292f;
             border: 1px solid #30363d;
             border-radius: 0 0 6px 6px;
+            overflow: hidden;
+        }
+
+        .white-editor {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            color: #24292f;
             padding: 14px;
             font-size: 1rem;
             line-height: 1.5;
             overflow-y: auto;
             outline: none;
+            z-index: 2;
+        }
+
+        .white-editor:empty::before {
+            content: attr(data-placeholder);
+            color: #8b949e;
+            pointer-events: none;
+        }
+
+        #doc-draw-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            touch-action: none;
+        }
+
+        .doc-stage.draw-active #doc-draw-layer {
+            z-index: 3;
+            pointer-events: auto;
+            cursor: crosshair;
+        }
+
+        .doc-stage.draw-active .white-editor {
+            pointer-events: none;
+        }
+
+        #doc-floating-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .floating-text-box {
+            position: absolute;
+            min-width: 150px;
+            min-height: 54px;
+            background-color: rgba(255, 255, 255, 0.95);
+            color: #1f2328;
+            border: 1.5px dashed #58a6ff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            pointer-events: auto;
+            overflow: hidden;
+        }
+
+        .floating-text-bar {
+            background-color: #eef4ff;
+            padding: 3px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: grab;
+            user-select: none;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #1f6feb;
+            border-bottom: 1px solid #d0e2ff;
+        }
+        .floating-text-bar:active { cursor: grabbing; }
+
+        .floating-text-content {
+            padding: 6px 10px;
+            font-size: 0.95rem;
+            line-height: 1.35;
+            outline: none;
+            min-height: 28px;
+        }
+
+        .item-close-btn {
+            background: transparent;
+            border: none;
+            color: #dc2626;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.85rem;
+            line-height: 1;
         }
 
         .action-bar {
             display: flex;
             gap: 12px;
             margin-top: 14px;
+            flex-wrap: wrap;
         }
 
         .btn-main {
@@ -174,7 +288,6 @@
         }
         .btn-projects:hover { background-color: #30363d; border-color: #58a6ff; color: #fff; }
 
-        /* Finestra Pop-up (Modale) per i Progetti */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -209,7 +322,7 @@
         }
 
         .modal-title { font-size: 1.2rem; font-weight: bold; color: #fff; }
-        
+
         .close-modal {
             background: transparent;
             border: none;
@@ -235,6 +348,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
         }
 
         .project-info {
@@ -283,34 +397,58 @@
             </div>
         </header>
 
-        <!-- Editor Box -->
         <div class="editor-container">
-            <div class="editor-title">Crea o Modifica Documento</div>
-            
+            <div class="editor-top">
+                <div class="editor-title">Crea o Modifica Documento</div>
+                <span class="owner-badge" id="owner-badge">Spazio personale</span>
+            </div>
+
             <div class="input-group">
                 <input type="text" id="file-name" placeholder="Nome del file (es. Appunti di Matematica)">
             </div>
 
-            <!-- Toolbar di formattazione -->
             <div class="toolbar">
-                <button class="tool-btn" type="button" onclick="document.execCommand('bold', false, null)"><b>B</b> (Grassetto)</button>
-                <button class="tool-btn" type="button" onclick="document.execCommand('italic', false, null)"><i>I</i> (Corsivo)</button>
-                
-                <select id="size-select" onchange="changeFontSize(this.value)">
-                    <option value="" disabled selected>Dimensione</option>
-                    <option value="3">Piccolo</option>
-                    <option value="4">Normale</option>
+                <button class="tool-btn active" id="btn-mode-text" type="button" onclick="setDocMode('text')">✍️ Testo</button>
+                <button class="tool-btn" id="btn-mode-draw" type="button" onclick="setDocMode('draw')">🎨 Disegno</button>
+                <button class="tool-btn" type="button" onclick="addFloatingText()">💬 Testo volante</button>
+
+                <button class="tool-btn" type="button" onmousedown="event.preventDefault(); document.execCommand('bold', false, null)"><b>B</b></button>
+                <button class="tool-btn" type="button" onmousedown="event.preventDefault(); document.execCommand('italic', false, null)"><i>I</i></button>
+
+                <select id="size-select" onchange="changeFontSize(this.value)" title="Grandezza testo">
+                    <option value="" disabled selected>Grandezza</option>
+                    <option value="2">Piccolo</option>
+                    <option value="3">Normale</option>
                     <option value="5">Grande</option>
-                    <option value="6">Titolo</option>
+                    <option value="6">Molto grande</option>
                 </select>
 
+                <select id="doc-shape-select" style="display:none;" title="Strumento disegno">
+                    <option value="pen">✏️ Penna</option>
+                    <option value="line">／ Linea</option>
+                    <option value="rect">▭ Rettangolo</option>
+                    <option value="circle">◯ Cerchio</option>
+                    <option value="eraser">🧽 Gomma</option>
+                </select>
+
+                <select id="doc-draw-size" style="display:none;" title="Spessore disegno">
+                    <option value="2">Sottile</option>
+                    <option value="4" selected>Medio</option>
+                    <option value="7">Spesso</option>
+                </select>
+
+                <button class="tool-btn" id="btn-clear-draw" type="button" style="display:none;" onclick="clearDocDrawing()">Pulisci disegno</button>
+
                 <div style="display: flex; align-items: center; gap: 6px; color: #c9d1d9; font-size: 0.85rem;">
-                    Colore: <input type="color" id="color-picker" onchange="changeFontColor(this.value)" value="#24292f">
+                    Colore: <input type="color" id="color-picker" onchange="handleColorChange(this.value)" value="#24292f">
                 </div>
             </div>
 
-            <!-- Box bianco modificabile con supporto stili mirati -->
-            <div id="file-content" class="white-editor" contenteditable="true" placeholder="Scrivi qui il contenuto del tuo file..."></div>
+            <div class="doc-stage" id="doc-stage">
+                <canvas id="doc-draw-layer"></canvas>
+                <div id="file-content" class="white-editor" contenteditable="true" data-placeholder="Scrivi qui il contenuto del tuo file..."></div>
+                <div id="doc-floating-layer"></div>
+            </div>
 
             <div class="action-bar">
                 <button class="btn-main" onclick="saveFile()">Salva File</button>
@@ -320,16 +458,13 @@
         </div>
     </div>
 
-    <!-- Modale / Pop-up Progetti -->
     <div class="modal-overlay" id="projects-modal">
         <div class="modal-box">
             <div class="modal-header">
                 <span class="modal-title">📁 I tuoi Progetti / File Salvati</span>
                 <button class="close-modal" onclick="closeProjectsModal()">×</button>
             </div>
-            <div class="projects-list" id="projects-list-container">
-                <!-- Verranno caricati dinamicamente -->
-            </div>
+            <div class="projects-list" id="projects-list-container"></div>
         </div>
     </div>
 
@@ -339,20 +474,262 @@
         const saveStatus = document.getElementById('save-status');
         const modal = document.getElementById('projects-modal');
         const projectsListContainer = document.getElementById('projects-list-container');
+        const docStage = document.getElementById('doc-stage');
+        const docCanvas = document.getElementById('doc-draw-layer');
+        const docCtx = docCanvas.getContext('2d');
+        const floatingLayer = document.getElementById('doc-floating-layer');
+        const ownerBadge = document.getElementById('owner-badge');
+        const btnModeText = document.getElementById('btn-mode-text');
+        const btnModeDraw = document.getElementById('btn-mode-draw');
+        const docShapeSelect = document.getElementById('doc-shape-select');
+        const docDrawSize = document.getElementById('doc-draw-size');
+        const btnClearDraw = document.getElementById('btn-clear-draw');
+        const colorPicker = document.getElementById('color-picker');
 
-        // Funzioni di formattazione native per applicare lo stile solo alla selezione
+        let currentUserId = 'guest_local';
+        let docDrawItems = [];
+        let isDocDrawing = false;
+        let currentDocDraft = null;
+
+        function resolveCurrentUserId() {
+            if (window.firebase && typeof firebase.auth === 'function' && firebase.auth().currentUser) {
+                return firebase.auth().currentUser.uid;
+            }
+            const storedUid = localStorage.getItem('user_uid') || localStorage.getItem('uid');
+            if (storedUid) return storedUid;
+
+            let anonId = localStorage.getItem('pascal_private_client_id');
+            if (!anonId) {
+                anonId = 'priv_' + Math.random().toString(36).slice(2, 12);
+                localStorage.setItem('pascal_private_client_id', anonId);
+            }
+            return anonId;
+        }
+
+        function refreshOwnerBadge() {
+            currentUserId = resolveCurrentUserId();
+            ownerBadge.textContent = `Visibile solo al tuo account (${currentUserId.slice(0, 8)}…)`;
+        }
+
+        function getStorageKey() {
+            return `pascal_saved_files_v2_${currentUserId}`;
+        }
+
+        if (window.firebase && typeof firebase.auth === 'function') {
+            firebase.auth().onAuthStateChanged(() => {
+                refreshOwnerBadge();
+                if (modal.style.display === 'flex') renderProjectsList();
+            });
+        }
+
+        function resizeDocCanvas() {
+            const rect = docStage.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+            docCanvas.width = rect.width;
+            docCanvas.height = rect.height;
+            redrawDocCanvas();
+        }
+
+        function drawDocShape(ctxTarget, item) {
+            ctxTarget.save();
+            ctxTarget.lineCap = 'round';
+            ctxTarget.lineJoin = 'round';
+            ctxTarget.lineWidth = item.size;
+            ctxTarget.strokeStyle = item.color;
+            ctxTarget.globalCompositeOperation = item.shape === 'eraser' ? 'destination-out' : 'source-over';
+
+            if (item.shape === 'pen' || item.shape === 'eraser') {
+                if (item.points && item.points.length > 0) {
+                    ctxTarget.beginPath();
+                    ctxTarget.moveTo(item.points[0].x, item.points[0].y);
+                    for (let i = 1; i < item.points.length; i++) {
+                        ctxTarget.lineTo(item.points[i].x, item.points[i].y);
+                    }
+                    ctxTarget.stroke();
+                }
+            } else {
+                ctxTarget.beginPath();
+                if (item.shape === 'line') {
+                    ctxTarget.moveTo(item.x1, item.y1);
+                    ctxTarget.lineTo(item.x2, item.y2);
+                } else if (item.shape === 'rect') {
+                    ctxTarget.rect(item.x1, item.y1, item.x2 - item.x1, item.y2 - item.y1);
+                } else if (item.shape === 'circle') {
+                    const r = Math.hypot(item.x2 - item.x1, item.y2 - item.y1);
+                    ctxTarget.arc(item.x1, item.y1, r, 0, Math.PI * 2);
+                }
+                ctxTarget.stroke();
+            }
+            ctxTarget.restore();
+        }
+
+        function redrawDocCanvas(preview = null) {
+            docCtx.clearRect(0, 0, docCanvas.width, docCanvas.height);
+            docDrawItems.forEach(item => drawDocShape(docCtx, item));
+            if (preview) drawDocShape(docCtx, preview);
+        }
+
+        function clearDocDrawing() {
+            docDrawItems = [];
+            redrawDocCanvas();
+        }
+
+        function setDocMode(mode) {
+            const drawOn = mode === 'draw';
+            docStage.classList.toggle('draw-active', drawOn);
+            btnModeText.classList.toggle('active', !drawOn);
+            btnModeDraw.classList.toggle('active', drawOn);
+            docShapeSelect.style.display = drawOn ? 'inline-block' : 'none';
+            docDrawSize.style.display = drawOn ? 'inline-block' : 'none';
+            btnClearDraw.style.display = drawOn ? 'inline-block' : 'none';
+            if (drawOn) {
+                resizeDocCanvas();
+            } else {
+                fileContent.focus();
+            }
+        }
+
         function changeFontSize(size) {
+            fileContent.focus();
             document.execCommand('fontSize', false, size);
         }
 
-        function changeFontColor(color) {
-            document.execCommand('foreColor', false, color);
+        function handleColorChange(color) {
+            if (!docStage.classList.contains('draw-active')) {
+                fileContent.focus();
+                document.execCommand('foreColor', false, color);
+            }
         }
 
-        // Salvataggio dei file in localStorage (salva l'HTML formattato senza asterischi)
+        function enableBoxDrag(box, handle) {
+            let dragging = false, startX = 0, startY = 0, origX = 0, origY = 0;
+
+            const onStart = (ev) => {
+                if (ev.target.classList.contains('item-close-btn')) return;
+                ev.preventDefault();
+                dragging = true;
+                const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+                const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+                startX = cx;
+                startY = cy;
+                origX = parseFloat(box.style.left) || 0;
+                origY = parseFloat(box.style.top) || 0;
+            };
+
+            const onMove = (ev) => {
+                if (!dragging) return;
+                const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+                const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+                box.style.left = `${origX + (cx - startX)}px`;
+                box.style.top = `${origY + (cy - startY)}px`;
+            };
+
+            const onEnd = () => { dragging = false; };
+
+            handle.addEventListener('mousedown', onStart);
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onEnd);
+            handle.addEventListener('touchstart', onStart, { passive: false });
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onEnd);
+        }
+
+        function addFloatingText(savedData = null) {
+            const box = document.createElement('div');
+            box.className = 'floating-text-box';
+            const offset = (floatingLayer.children.length * 22) % 140;
+            box.style.left = savedData ? savedData.left : `${36 + offset}px`;
+            box.style.top = savedData ? savedData.top : `${36 + offset}px`;
+
+            const bar = document.createElement('div');
+            bar.className = 'floating-text-bar';
+            bar.innerHTML = `<span>💬 Testo volante</span><button class="item-close-btn" type="button" title="Elimina">✕</button>`;
+
+            const body = document.createElement('div');
+            body.className = 'floating-text-content';
+            body.contentEditable = 'true';
+            body.innerHTML = savedData ? savedData.html : 'Nota volante...';
+
+            bar.querySelector('.item-close-btn').addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                box.remove();
+            });
+
+            enableBoxDrag(box, bar);
+
+            box.appendChild(bar);
+            box.appendChild(body);
+            floatingLayer.appendChild(box);
+        }
+
+        function getFloatingTextsSnapshot() {
+            return Array.from(floatingLayer.children).map(box => ({
+                left: box.style.left,
+                top: box.style.top,
+                html: box.querySelector('.floating-text-content').innerHTML
+            }));
+        }
+
+        function getDocPos(ev) {
+            const rect = docCanvas.getBoundingClientRect();
+            const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+            const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+            return { x: cx - rect.left, y: cy - rect.top };
+        }
+
+        function onDocDrawStart(ev) {
+            if (!docStage.classList.contains('draw-active')) return;
+            ev.preventDefault();
+            const pos = getDocPos(ev);
+            const shape = docShapeSelect.value;
+            const size = parseInt(docDrawSize.value, 10);
+            const color = colorPicker.value;
+            isDocDrawing = true;
+
+            if (shape === 'pen' || shape === 'eraser') {
+                currentDocDraft = { shape, size, color, points: [{ x: pos.x, y: pos.y }] };
+            } else {
+                currentDocDraft = { shape, size, color, x1: pos.x, y1: pos.y, x2: pos.x, y2: pos.y };
+            }
+        }
+
+        function onDocDrawMove(ev) {
+            if (!isDocDrawing || !currentDocDraft) return;
+            ev.preventDefault();
+            const pos = getDocPos(ev);
+            if (currentDocDraft.shape === 'pen' || currentDocDraft.shape === 'eraser') {
+                currentDocDraft.points.push({ x: pos.x, y: pos.y });
+            } else {
+                currentDocDraft.x2 = pos.x;
+                currentDocDraft.y2 = pos.y;
+            }
+            redrawDocCanvas(currentDocDraft);
+        }
+
+        function onDocDrawEnd() {
+            if (!isDocDrawing) return;
+            isDocDrawing = false;
+            if (currentDocDraft) {
+                docDrawItems.push(currentDocDraft);
+                currentDocDraft = null;
+                redrawDocCanvas();
+            }
+        }
+
+        docCanvas.addEventListener('mousedown', onDocDrawStart);
+        window.addEventListener('mousemove', onDocDrawMove);
+        window.addEventListener('mouseup', onDocDrawEnd);
+        docCanvas.addEventListener('touchstart', onDocDrawStart, { passive: false });
+        window.addEventListener('touchmove', onDocDrawMove, { passive: false });
+        window.addEventListener('touchend', onDocDrawEnd);
+
         function saveFile() {
+            refreshOwnerBadge();
             const name = fileNameInput.value.trim();
             const content = fileContent.innerHTML.trim();
+            const floatingTexts = getFloatingTextsSnapshot();
+            const hasDrawing = docDrawItems.length > 0;
+            const hasFloating = floatingTexts.length > 0;
 
             if (!name) {
                 saveStatus.style.color = '#f85149';
@@ -360,28 +737,32 @@
                 return;
             }
 
-            if (!fileContent.innerText.trim()) {
+            if (!fileContent.innerText.trim() && !hasDrawing && !hasFloating) {
                 saveStatus.style.color = '#f85149';
                 saveStatus.textContent = "Il file è vuoto.";
                 return;
             }
 
-            let savedFiles = JSON.parse(localStorage.getItem('pascal_saved_files')) || {};
+            const key = getStorageKey();
+            let savedFiles = JSON.parse(localStorage.getItem(key)) || {};
             savedFiles[name] = {
+                ownerId: currentUserId,
                 content: content,
-                date: new Date().toLocaleDateString()
+                drawItems: docDrawItems,
+                floatingTexts: floatingTexts,
+                date: new Date().toLocaleDateString('it-IT')
             };
 
-            localStorage.setItem('pascal_saved_files', JSON.stringify(savedFiles));
+            localStorage.setItem(key, JSON.stringify(savedFiles));
 
             saveStatus.style.color = '#3fb950';
-            saveStatus.textContent = `File "${name}" salvato con successo!`;
+            saveStatus.textContent = `File "${name}" salvato nel tuo spazio privato!`;
 
             setTimeout(() => { saveStatus.textContent = ''; }, 3000);
         }
 
-        // Apertura e chiusura modale progetti
         function openProjectsModal() {
+            refreshOwnerBadge();
             renderProjectsList();
             modal.style.display = 'flex';
         }
@@ -390,29 +771,30 @@
             modal.style.display = 'none';
         }
 
-        // Caricamento dei file salvati nel pop-up
         function renderProjectsList() {
-            let savedFiles = JSON.parse(localStorage.getItem('pascal_saved_files')) || {};
+            const key = getStorageKey();
+            let savedFiles = JSON.parse(localStorage.getItem(key)) || {};
             const keys = Object.keys(savedFiles);
 
             if (keys.length === 0) {
-                projectsListContainer.innerHTML = `<p style="text-align:center; color:#8b949e; padding: 20px;">Nessun progetto salvato al momento.</p>`;
+                projectsListContainer.innerHTML = `<p style="text-align:center; color:#8b949e; padding: 20px;">Nessun file salvato nel tuo account al momento.</p>`;
                 return;
             }
 
             let html = '';
             keys.forEach(fileName => {
                 const fileData = savedFiles[fileName];
-                // Crea un'anteprima testuale pulita
+                if (fileData.ownerId && fileData.ownerId !== currentUserId) return;
+
                 const tempDiv = document.createElement('div');
-                tempDiv.innerHTML = fileData.content;
-                const previewText = tempDiv.textContent || tempDiv.innerText || "";
+                tempDiv.innerHTML = fileData.content || '';
+                const previewText = (tempDiv.textContent || tempDiv.innerText || "").trim() || "Documento con disegni/note";
 
                 html += `
                     <div class="project-item">
                         <div class="project-info" onclick="loadFile('${fileName.replace(/'/g, "\\'")}')">
-                            <div class="project-name">${fileName}</div>
-                            <div class="project-preview">${previewText}</div>
+                            <div class="project-name">${escapeHtml(fileName)}</div>
+                            <div class="project-preview">${escapeHtml(previewText)}</div>
                         </div>
                         <div class="project-actions">
                             <button class="btn-load" onclick="loadFile('${fileName.replace(/'/g, "\\'")}')">Apri</button>
@@ -422,36 +804,56 @@
                 `;
             });
 
-            projectsListContainer.innerHTML = html;
+            projectsListContainer.innerHTML = html || `<p style="text-align:center; color:#8b949e; padding: 20px;">Nessun file salvato nel tuo account al momento.</p>`;
         }
 
-        // Carica un file salvato nell'editor
         function loadFile(fileName) {
-            let savedFiles = JSON.parse(localStorage.getItem('pascal_saved_files')) || {};
-            if (savedFiles[fileName]) {
-                fileNameInput.value = fileName;
-                fileContent.innerHTML = savedFiles[fileName].content;
-                closeProjectsModal();
+            const key = getStorageKey();
+            let savedFiles = JSON.parse(localStorage.getItem(key)) || {};
+            const data = savedFiles[fileName];
+            if (!data || (data.ownerId && data.ownerId !== currentUserId)) return;
+
+            fileNameInput.value = fileName;
+            fileContent.innerHTML = data.content || '';
+            docDrawItems = Array.isArray(data.drawItems) ? data.drawItems : [];
+            redrawDocCanvas();
+
+            floatingLayer.innerHTML = '';
+            if (Array.isArray(data.floatingTexts)) {
+                data.floatingTexts.forEach(ft => addFloatingText(ft));
             }
+            closeProjectsModal();
         }
 
-        // Elimina un file salvato
         function deleteFile(fileName) {
             if (!confirm(`Vuoi davvero eliminare il file "${fileName}"?`)) return;
-
-            let savedFiles = JSON.parse(localStorage.getItem('pascal_saved_files')) || {};
+            const key = getStorageKey();
+            let savedFiles = JSON.parse(localStorage.getItem(key)) || {};
             delete savedFiles[fileName];
-            localStorage.setItem('pascal_saved_files', JSON.stringify(savedFiles));
-
+            localStorage.setItem(key, JSON.stringify(savedFiles));
             renderProjectsList();
         }
 
-        // Chiude la modale cliccando fuori dal box
+        function escapeHtml(text) {
+            return String(text || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        window.addEventListener('resize', resizeDocCanvas);
+        window.addEventListener('load', () => {
+            refreshOwnerBadge();
+            resizeDocCanvas();
+        });
+
         window.onclick = function(event) {
             if (event.target == modal) {
                 closeProjectsModal();
             }
-        }
+        };
     </script>
 </body>
 </html>
