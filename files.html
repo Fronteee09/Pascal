@@ -26,7 +26,7 @@
         }
 
         .container {
-            max-width: 880px;
+            max-width: 920px;
             width: 100%;
         }
 
@@ -41,13 +41,71 @@
 
         h1 { font-size: 1.8rem; color: #ffffff; }
 
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
         .nav-links a {
             color: #58a6ff;
             text-decoration: none;
             font-size: 0.95rem;
-            margin-left: 15px;
         }
         .nav-links a:hover { text-decoration: underline; }
+
+        .more-menu-wrap {
+            position: relative;
+        }
+
+        .more-menu-btn {
+            background-color: #21262d;
+            color: #e6edf3;
+            border: 1px solid #30363d;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .more-menu-btn:hover {
+            background-color: #30363d;
+            border-color: #58a6ff;
+        }
+
+        .more-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 6px);
+            min-width: 190px;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            overflow: hidden;
+        }
+        .more-dropdown.open { display: block; }
+
+        .more-dropdown button {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            color: #e6edf3;
+            padding: 10px 14px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .more-dropdown button:hover {
+            background-color: #21262d;
+            color: #58a6ff;
+        }
 
         .editor-container {
             background-color: #161b22;
@@ -170,7 +228,7 @@
         .doc-stage {
             position: relative;
             width: 100%;
-            height: 380px;
+            height: 390px;
             background-color: #ffffff;
             border: 1px solid #30363d;
             border-radius: 0 0 6px 6px;
@@ -190,7 +248,6 @@
             z-index: 2;
         }
 
-        /* Opzioni di impaginazione */
         .doc-stage.layout-a4 .white-editor {
             max-width: 620px;
             margin: 0 auto;
@@ -273,7 +330,7 @@
         }
 
         .floating-image-box {
-            width: 210px;
+            width: 220px;
             min-height: 120px;
             resize: both;
         }
@@ -310,11 +367,14 @@
             flex-direction: column;
             gap: 6px;
             flex: 1;
+            justify-content: center;
+            align-items: center;
         }
 
         .img-url-row {
             display: flex;
             gap: 4px;
+            width: 100%;
         }
 
         .img-url-input {
@@ -340,10 +400,53 @@
 
         .floating-image-preview {
             max-width: 100%;
-            max-height: 160px;
+            max-height: 170px;
             object-fit: contain;
             border-radius: 4px;
             display: none;
+        }
+
+        /* Modalità Anteprima: mostra solo l'immagine senza box */
+        .doc-stage.preview-only .white-editor {
+            pointer-events: none;
+        }
+        .doc-stage.preview-only .white-editor:empty::before {
+            content: none;
+        }
+        .doc-stage.preview-only .floating-image-box {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+            resize: none !important;
+            min-width: 0 !important;
+            min-height: 0 !important;
+            width: auto !important;
+            height: auto !important;
+            pointer-events: none !important;
+            overflow: visible !important;
+        }
+        .doc-stage.preview-only .floating-image-bar,
+        .doc-stage.preview-only .img-url-row {
+            display: none !important;
+        }
+        .doc-stage.preview-only .floating-image-body {
+            padding: 0 !important;
+        }
+        .doc-stage.preview-only .floating-image-preview {
+            max-width: 280px !important;
+            max-height: 240px !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+        .doc-stage.preview-only .floating-text-box {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            pointer-events: none !important;
+        }
+        .doc-stage.preview-only .floating-text-bar {
+            display: none !important;
         }
 
         .item-close-btn {
@@ -407,10 +510,10 @@
             display: none;
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background-color: rgba(0, 0, 0, 0.7);
+            background-color: rgba(0, 0, 0, 0.72);
             justify-content: center;
             align-items: center;
-            z-index: 1000;
+            z-index: 3000;
             padding: 20px;
         }
 
@@ -418,13 +521,18 @@
             background-color: #161b22;
             border: 1px solid #30363d;
             border-radius: 12px;
-            max-width: 520px;
+            max-width: 540px;
             width: 100%;
             padding: 24px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            max-height: 80vh;
+            max-height: 82vh;
             display: flex;
             flex-direction: column;
+        }
+
+        .modal-box.ppt-modal-box {
+            max-width: 900px;
+            max-height: 92vh;
         }
 
         .modal-header {
@@ -442,7 +550,7 @@
             background: transparent;
             border: none;
             color: #8b949e;
-            font-size: 1.2rem;
+            font-size: 1.3rem;
             cursor: pointer;
         }
         .close-modal:hover { color: #fff; }
@@ -466,10 +574,7 @@
             gap: 10px;
         }
 
-        .project-info {
-            cursor: pointer;
-            flex: 1;
-        }
+        .project-info { cursor: pointer; flex: 1; }
         .project-name { font-weight: bold; color: #58a6ff; font-size: 1rem; margin-bottom: 4px; }
         .project-preview { font-size: 0.85rem; color: #8b949e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 280px; }
 
@@ -498,6 +603,184 @@
         .btn-delete:hover { background-color: #da3633; color: #fff; }
 
         .status-msg { text-align: center; font-size: 0.85rem; margin-top: 8px; color: #3fb950; }
+
+        /* Stili Editor PowerPoint */
+        .ppt-toolbar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            background-color: #21262d;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #30363d;
+            margin-bottom: 12px;
+        }
+
+        .ppt-slide-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .ppt-thumbnails {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            flex: 1;
+        }
+
+        .ppt-thumb-btn {
+            background-color: #0d1117;
+            color: #c9d1d9;
+            border: 1px solid #30363d;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .ppt-thumb-btn.active {
+            background-color: #1f6feb;
+            border-color: #58a6ff;
+            color: #ffffff;
+        }
+
+        .ppt-stage {
+            position: relative;
+            width: 100%;
+            height: 410px;
+            background-color: #ffffff;
+            border: 2px solid #30363d;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .ppt-stage.present-mode {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            border: none;
+            border-radius: 0;
+            z-index: 5000;
+        }
+
+        #ppt-draw-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+            touch-action: none;
+        }
+
+        .ppt-stage.draw-mode #ppt-draw-canvas {
+            z-index: 4;
+            pointer-events: auto;
+            cursor: crosshair;
+        }
+
+        #ppt-items-layer {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .ppt-item {
+            position: absolute;
+            pointer-events: auto;
+            border: 1.5px dashed rgba(31, 111, 235, 0.7);
+            border-radius: 6px;
+        }
+
+        .ppt-item-header {
+            background-color: rgba(238, 244, 255, 0.95);
+            color: #1f6feb;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: grab;
+            user-select: none;
+        }
+        .ppt-item-header:active { cursor: grabbing; }
+
+        .ppt-text-box {
+            min-width: 180px;
+            background-color: rgba(255, 255, 255, 0.85);
+            color: #111827;
+        }
+
+        .ppt-text-body {
+            padding: 8px 10px;
+            font-size: 1.05rem;
+            outline: none;
+            min-height: 36px;
+        }
+
+        .ppt-img-box {
+            width: 210px;
+            background-color: #ffffff;
+            overflow: hidden;
+        }
+
+        .ppt-img-box img {
+            width: 100%;
+            max-height: 190px;
+            object-fit: contain;
+            display: block;
+            padding: 4px;
+        }
+
+        .ppt-shape-box {
+            width: 140px;
+            height: 90px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ppt-shape-canvas {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+        }
+
+        .ppt-stage.present-mode .ppt-item {
+            border: none !important;
+            background: transparent !important;
+            pointer-events: none !important;
+        }
+        .ppt-stage.present-mode .ppt-item-header {
+            display: none !important;
+        }
+
+        .ppt-present-bar {
+            display: none;
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5100;
+            background-color: rgba(22, 27, 34, 0.92);
+            border: 1px solid #30363d;
+            border-radius: 999px;
+            padding: 8px 16px;
+            gap: 10px;
+            align-items: center;
+        }
+        .ppt-present-bar.active { display: flex; }
     </style>
 </head>
 <body>
@@ -509,6 +792,12 @@
                 <a href="index.html">Home</a>
                 <a href="altro.html">Altro</a>
                 <a href="account.html">Account</a>
+                <div class="more-menu-wrap" id="more-menu-wrap">
+                    <button type="button" class="more-menu-btn" id="more-menu-btn">Altre opzioni ▾</button>
+                    <div class="more-dropdown" id="more-dropdown">
+                        <button type="button" id="open-ppt-btn">📊 PowerPoint</button>
+                    </div>
+                </div>
             </div>
         </header>
 
@@ -525,6 +814,7 @@
             <div class="toolbar">
                 <button class="tool-btn active" id="btn-mode-text" type="button" onclick="setDocMode('text')">✍️ Testo</button>
                 <button class="tool-btn" id="btn-mode-draw" type="button" onclick="setDocMode('draw')">🎨 Disegno</button>
+                <button class="tool-btn" id="btn-preview-doc" type="button" onclick="togglePreviewMode()">👁️ Anteprima</button>
                 <button class="tool-btn" type="button" onclick="addFloatingText()">💬 Testo volante</button>
                 <button class="tool-btn" type="button" onclick="addFloatingImageBox()">🖼️ Box Immagine</button>
 
@@ -588,6 +878,7 @@
         </div>
     </div>
 
+    <!-- Modale Documenti Salvati -->
     <div class="modal-overlay" id="projects-modal">
         <div class="modal-box">
             <div class="modal-header">
@@ -596,6 +887,62 @@
             </div>
             <div class="projects-list" id="projects-list-container"></div>
         </div>
+    </div>
+
+    <!-- Modale Editor PowerPoint -->
+    <div class="modal-overlay" id="ppt-modal">
+        <div class="modal-box ppt-modal-box">
+            <div class="modal-header">
+                <span class="modal-title">📊 Pascal PowerPoint</span>
+                <button class="close-modal" id="close-ppt-modal">×</button>
+            </div>
+
+            <div class="ppt-slide-bar">
+                <div class="ppt-thumbnails" id="ppt-thumbnails"></div>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="tool-btn" id="ppt-add-slide">+ Nuova slide</button>
+                    <button type="button" class="tool-btn" id="ppt-del-slide">Elimina slide</button>
+                </div>
+            </div>
+
+            <div class="ppt-toolbar">
+                <button type="button" class="tool-btn active" id="ppt-mode-edit">✋ Sposta / Testo</button>
+                <button type="button" class="tool-btn" id="ppt-mode-draw">🎨 Disegna slide</button>
+                <button type="button" class="tool-btn" id="ppt-add-text">+ Casella testo</button>
+                <button type="button" class="tool-btn" id="ppt-add-img">+ Immagine link</button>
+
+                <select id="ppt-shape-type" title="Aggiungi forma">
+                    <option value="rect">+ Rettangolo</option>
+                    <option value="circle">+ Cerchio</option>
+                    <option value="line">+ Linea</option>
+                </select>
+                <button type="button" class="tool-btn" id="ppt-add-shape-btn">Inserisci forma</button>
+
+                <label style="display:flex; align-items:center; gap:5px; font-size:0.8rem; color:#c9d1d9;">
+                    Sfondo slide: <input type="color" id="ppt-bg-color" value="#ffffff">
+                </label>
+
+                <label style="display:flex; align-items:center; gap:5px; font-size:0.8rem; color:#c9d1d9;">
+                    Colore: <input type="color" id="ppt-accent-color" value="#1f6feb">
+                </label>
+
+                <button type="button" class="tool-btn" id="ppt-eraser-btn">🧽 Gomma disegno</button>
+                <button type="button" class="tool-btn" id="ppt-clear-draw">Pulisci disegno</button>
+                <button type="button" class="btn-export" id="ppt-present-btn" style="padding:6px 12px; font-size:0.82rem;">▶ Presenta</button>
+            </div>
+
+            <div class="ppt-stage" id="ppt-stage">
+                <canvas id="ppt-draw-canvas"></canvas>
+                <div id="ppt-items-layer"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="ppt-present-bar" id="ppt-present-bar">
+        <button type="button" class="tool-btn" id="ppt-prev-slide">◀ Precedente</button>
+        <span id="ppt-slide-indicator" style="font-size:0.85rem; font-weight:700;">Slide 1 / 1</span>
+        <button type="button" class="tool-btn" id="ppt-next-slide">Successiva ▶</button>
+        <button type="button" class="btn-delete" id="ppt-exit-present">Esci</button>
     </div>
 
     <script type="module">
@@ -624,8 +971,20 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
+        // Menu "Altre opzioni"
+        const moreMenuBtn = document.getElementById('more-menu-btn');
+        const moreDropdown = document.getElementById('more-dropdown');
+        moreMenuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            moreDropdown.classList.toggle('open');
+        });
+        window.addEventListener('click', () => {
+            moreDropdown.classList.remove('open');
+        });
+
         const editorContainer = document.getElementById('editor-container');
         const btnFullscreen = document.getElementById('btn-fullscreen');
+        const btnPreviewDoc = document.getElementById('btn-preview-doc');
         const fileContent = document.getElementById('file-content');
         const fileNameInput = document.getElementById('file-name');
         const saveStatus = document.getElementById('save-status');
@@ -647,6 +1006,7 @@
         let currentAuthUser = null;
         let currentUserId = 'guest_local';
         let currentLayout = 'standard';
+        let isPreviewOnly = false;
         let docDrawItems = [];
         let isDocDrawing = false;
         let currentDocDraft = null;
@@ -700,6 +1060,24 @@
             const isFs = editorContainer.classList.toggle('fullscreen');
             btnFullscreen.textContent = isFs ? '✕ Esci schermo intero' : '⛶ Schermo intero';
             setTimeout(resizeDocCanvas, 60);
+        };
+
+        window.togglePreviewMode = function () {
+            isPreviewOnly = !isPreviewOnly;
+            docStage.classList.toggle('preview-only', isPreviewOnly);
+            btnPreviewDoc.classList.toggle('active', isPreviewOnly);
+            btnPreviewDoc.textContent = isPreviewOnly ? '✏️ Modifica' : '👁️ Anteprima';
+            fileContent.contentEditable = isPreviewOnly ? 'false' : 'true';
+            floatingLayer.querySelectorAll('.floating-text-content').forEach(el => {
+                el.contentEditable = isPreviewOnly ? 'false' : 'true';
+            });
+            if (isPreviewOnly) {
+                docStage.classList.remove('draw-active');
+                btnModeDraw.classList.remove('active');
+                btnModeText.classList.remove('active');
+            } else {
+                setDocMode('text');
+            }
         };
 
         window.changePageLayout = function (layout) {
@@ -765,6 +1143,7 @@
         };
 
         window.setDocMode = function (mode) {
+            if (isPreviewOnly) return;
             const drawOn = mode === 'draw';
             docStage.classList.toggle('draw-active', drawOn);
             btnModeText.classList.toggle('active', !drawOn);
@@ -791,7 +1170,7 @@
             }
         };
 
-        function enableBoxDrag(box, handle) {
+        function enableBoxDrag(box, handle, stageEl) {
             let dragging = false, startX = 0, startY = 0, origX = 0, origY = 0;
 
             const onStart = (ev) => {
@@ -810,8 +1189,12 @@
                 if (!dragging) return;
                 const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
                 const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
-                box.style.left = `${origX + (cx - startX)}px`;
-                box.style.top = `${origY + (cy - startY)}px`;
+                const maxX = Math.max(0, (stageEl?.clientWidth || 800) - 60);
+                const maxY = Math.max(0, (stageEl?.clientHeight || 380) - 36);
+                const nextX = Math.min(maxX, Math.max(0, origX + (cx - startX)));
+                const nextY = Math.min(maxY, Math.max(0, origY + (cy - startY)));
+                box.style.left = `${nextX}px`;
+                box.style.top = `${nextY}px`;
             };
 
             const onEnd = () => { dragging = false; };
@@ -838,7 +1221,7 @@
 
             const body = document.createElement('div');
             body.className = 'floating-text-content';
-            body.contentEditable = 'true';
+            body.contentEditable = isPreviewOnly ? 'false' : 'true';
             body.innerHTML = savedData ? savedData.html : 'Nota volante...';
 
             bar.querySelector('.item-close-btn').addEventListener('click', (ev) => {
@@ -846,7 +1229,7 @@
                 box.remove();
             });
 
-            enableBoxDrag(box, bar);
+            enableBoxDrag(box, bar, docStage);
 
             box.appendChild(bar);
             box.appendChild(body);
@@ -915,7 +1298,7 @@
                 box.remove();
             });
 
-            enableBoxDrag(box, bar);
+            enableBoxDrag(box, bar, docStage);
 
             row.appendChild(urlInput);
             row.appendChild(applyBtn);
@@ -1049,7 +1432,6 @@
             const payload = buildDocumentPayload(name);
             const docId = docSlugId(name) || ('doc_' + Date.now());
 
-            // Salva anche in locale come copia di emergenza
             const localKey = getLocalStorageKey();
             const localFiles = JSON.parse(localStorage.getItem(localKey)) || {};
             localFiles[docId] = { id: docId, ...payload };
@@ -1188,8 +1570,6 @@
         function buildPrintableHtml() {
             const title = fileNameInput.value.trim() || 'Documento Pascal';
             const { floatingTexts, floatingImages } = getFloatingElementsSnapshot();
-
-            // Combina il canvas di disegno come immagine se presente
             const drawDataUrl = docDrawItems.length > 0 ? docCanvas.toDataURL('image/png') : '';
 
             const extraBlocks = [];
@@ -1260,6 +1640,343 @@
             URL.revokeObjectURL(url);
         };
 
+        // --- POWERPOINT INTEGRATO ---
+        const pptModal = document.getElementById('ppt-modal');
+        const pptThumbnails = document.getElementById('ppt-thumbnails');
+        const pptStage = document.getElementById('ppt-stage');
+        const pptDrawCanvas = document.getElementById('ppt-draw-canvas');
+        const pptCtx = pptDrawCanvas.getContext('2d');
+        const pptItemsLayer = document.getElementById('ppt-items-layer');
+        const pptBgColor = document.getElementById('ppt-bg-color');
+        const pptAccentColor = document.getElementById('ppt-accent-color');
+        const pptPresentBar = document.getElementById('ppt-present-bar');
+        const pptSlideIndicator = document.getElementById('ppt-slide-indicator');
+
+        let pptSlides = [
+            { bg: '#ffffff', drawings: [], items: [] }
+        ];
+        let currentSlideIdx = 0;
+        let pptDrawMode = false;
+        let pptEraser = false;
+        let pptDrawing = false;
+        let pptDraftStroke = null;
+        let isPresenting = false;
+
+        function getCurrentSlide() {
+            return pptSlides[currentSlideIdx];
+        }
+
+        function resizePptCanvas() {
+            const rect = pptStage.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+            pptDrawCanvas.width = rect.width;
+            pptDrawCanvas.height = rect.height;
+            redrawPptCanvas();
+        }
+
+        function drawPptStroke(ctxTarget, st) {
+            ctxTarget.save();
+            ctxTarget.lineCap = 'round';
+            ctxTarget.lineJoin = 'round';
+            ctxTarget.lineWidth = st.size || 4;
+            ctxTarget.strokeStyle = st.color || '#1f6feb';
+            ctxTarget.globalCompositeOperation = st.eraser ? 'destination-out' : 'source-over';
+            if (st.points && st.points.length > 0) {
+                ctxTarget.beginPath();
+                ctxTarget.moveTo(st.points[0].x, st.points[0].y);
+                for (let i = 1; i < st.points.length; i++) {
+                    ctxTarget.lineTo(st.points[i].x, st.points[i].y);
+                }
+                ctxTarget.stroke();
+            }
+            ctxTarget.restore();
+        }
+
+        function redrawPptCanvas(preview = null) {
+            pptCtx.clearRect(0, 0, pptDrawCanvas.width, pptDrawCanvas.height);
+            const slide = getCurrentSlide();
+            (slide.drawings || []).forEach(st => drawPptStroke(pptCtx, st));
+            if (preview) drawPptStroke(pptCtx, preview);
+        }
+
+        function renderShapeGraphic(canvasEl, shapeType, color) {
+            const c = canvasEl.getContext('2d');
+            const w = canvasEl.width = 136;
+            const h = canvasEl.height = 60;
+            c.clearRect(0, 0, w, h);
+            c.strokeStyle = color || '#1f6feb';
+            c.fillStyle = color || '#1f6feb';
+            c.lineWidth = 4;
+            if (shapeType === 'rect') {
+                c.strokeRect(12, 10, w - 24, h - 20);
+            } else if (shapeType === 'circle') {
+                c.beginPath();
+                c.arc(w / 2, h / 2, 22, 0, Math.PI * 2);
+                c.stroke();
+            } else {
+                c.beginPath();
+                c.moveTo(12, h - 12);
+                c.lineTo(w - 12, 12);
+                c.stroke();
+            }
+        }
+
+        function createPptItemDom(item) {
+            const el = document.createElement('div');
+            el.className = 'ppt-item';
+            el.style.left = item.left || '40px';
+            el.style.top = item.top || '40px';
+
+            const head = document.createElement('div');
+            head.className = 'ppt-item-header';
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'item-close-btn';
+            delBtn.textContent = '✕';
+            delBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const slide = getCurrentSlide();
+                slide.items = slide.items.filter(x => x.id !== item.id);
+                el.remove();
+            });
+
+            enableBoxDrag(el, head, pptStage);
+
+            if (item.type === 'text') {
+                el.classList.add('ppt-text-box');
+                head.innerHTML = '<span>Testo</span>';
+                head.appendChild(delBtn);
+                const body = document.createElement('div');
+                body.className = 'ppt-text-body';
+                body.contentEditable = isPresenting ? 'false' : 'true';
+                body.textContent = item.text || 'Testo slide...';
+                body.addEventListener('input', () => { item.text = body.textContent; });
+                el.appendChild(head);
+                el.appendChild(body);
+            } else if (item.type === 'image') {
+                el.classList.add('ppt-img-box');
+                head.innerHTML = '<span>Immagine</span>';
+                head.appendChild(delBtn);
+                const img = document.createElement('img');
+                img.src = item.src || '';
+                img.alt = 'Immagine slide';
+                el.appendChild(head);
+                el.appendChild(img);
+            } else if (item.type === 'shape') {
+                el.classList.add('ppt-shape-box');
+                head.innerHTML = `<span>Forma</span>`;
+                head.appendChild(delBtn);
+                const sc = document.createElement('canvas');
+                sc.className = 'ppt-shape-canvas';
+                renderShapeGraphic(sc, item.shapeType, item.color);
+                el.appendChild(head);
+                el.appendChild(sc);
+            }
+
+            // Aggiorna posizione nell'oggetto dati al rilascio
+            const syncPos = () => {
+                item.left = el.style.left;
+                item.top = el.style.top;
+            };
+            head.addEventListener('mouseup', syncPos);
+            head.addEventListener('touchend', syncPos);
+
+            pptItemsLayer.appendChild(el);
+        }
+
+        function renderCurrentSlide() {
+            const slide = getCurrentSlide();
+            pptStage.style.backgroundColor = slide.bg || '#ffffff';
+            pptBgColor.value = slide.bg || '#ffffff';
+            pptItemsLayer.innerHTML = '';
+            (slide.items || []).forEach(createPptItemDom);
+            resizePptCanvas();
+            renderSlideThumbnails();
+            pptSlideIndicator.textContent = `Slide ${currentSlideIdx + 1} / ${pptSlides.length}`;
+        }
+
+        function renderSlideThumbnails() {
+            pptThumbnails.innerHTML = '';
+            pptSlides.forEach((s, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'ppt-thumb-btn' + (idx === currentSlideIdx ? ' active' : '');
+                btn.textContent = `Slide ${idx + 1}`;
+                btn.addEventListener('click', () => {
+                    currentSlideIdx = idx;
+                    renderCurrentSlide();
+                });
+                pptThumbnails.appendChild(btn);
+            });
+        }
+
+        document.getElementById('open-ppt-btn').addEventListener('click', () => {
+            moreDropdown.classList.remove('open');
+            pptModal.style.display = 'flex';
+            setTimeout(renderCurrentSlide, 40);
+        });
+
+        document.getElementById('close-ppt-modal').addEventListener('click', () => {
+            pptModal.style.display = 'none';
+        });
+
+        document.getElementById('ppt-add-slide').addEventListener('click', () => {
+            pptSlides.push({ bg: '#ffffff', drawings: [], items: [] });
+            currentSlideIdx = pptSlides.length - 1;
+            renderCurrentSlide();
+        });
+
+        document.getElementById('ppt-del-slide').addEventListener('click', () => {
+            if (pptSlides.length <= 1) return;
+            pptSlides.splice(currentSlideIdx, 1);
+            currentSlideIdx = Math.max(0, currentSlideIdx - 1);
+            renderCurrentSlide();
+        });
+
+        pptBgColor.addEventListener('input', (e) => {
+            getCurrentSlide().bg = e.target.value;
+            pptStage.style.backgroundColor = e.target.value;
+        });
+
+        document.getElementById('ppt-mode-edit').addEventListener('click', () => {
+            pptDrawMode = false;
+            pptEraser = false;
+            pptStage.classList.remove('draw-mode');
+            document.getElementById('ppt-mode-edit').classList.add('active');
+            document.getElementById('ppt-mode-draw').classList.remove('active');
+            document.getElementById('ppt-eraser-btn').classList.remove('active');
+        });
+
+        document.getElementById('ppt-mode-draw').addEventListener('click', () => {
+            pptDrawMode = true;
+            pptStage.classList.add('draw-mode');
+            document.getElementById('ppt-mode-draw').classList.add('active');
+            document.getElementById('ppt-mode-edit').classList.remove('active');
+        });
+
+        document.getElementById('ppt-eraser-btn').addEventListener('click', () => {
+            pptDrawMode = true;
+            pptEraser = !pptEraser;
+            pptStage.classList.add('draw-mode');
+            document.getElementById('ppt-mode-draw').classList.add('active');
+            document.getElementById('ppt-mode-edit').classList.remove('active');
+            document.getElementById('ppt-eraser-btn').classList.toggle('active', pptEraser);
+        });
+
+        document.getElementById('ppt-clear-draw').addEventListener('click', () => {
+            getCurrentSlide().drawings = [];
+            redrawPptCanvas();
+        });
+
+        document.getElementById('ppt-add-text').addEventListener('click', () => {
+            const slide = getCurrentSlide();
+            const item = {
+                id: 'ppt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                type: 'text',
+                text: 'Nuovo testo',
+                left: '50px',
+                top: '50px'
+            };
+            slide.items.push(item);
+            createPptItemDom(item);
+        });
+
+        document.getElementById('ppt-add-img').addEventListener('click', () => {
+            const url = prompt("Incolla il link dell'immagine (https://...):");
+            if (!url || !url.trim()) return;
+            const slide = getCurrentSlide();
+            const item = {
+                id: 'ppt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                type: 'image',
+                src: url.trim(),
+                left: '90px',
+                top: '60px'
+            };
+            slide.items.push(item);
+            createPptItemDom(item);
+        });
+
+        document.getElementById('ppt-add-shape-btn').addEventListener('click', () => {
+            const shapeType = document.getElementById('ppt-shape-type').value;
+            const slide = getCurrentSlide();
+            const item = {
+                id: 'ppt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                type: 'shape',
+                shapeType,
+                color: pptAccentColor.value,
+                left: '120px',
+                top: '90px'
+            };
+            slide.items.push(item);
+            createPptItemDom(item);
+        });
+
+        function getPptPos(ev) {
+            const rect = pptDrawCanvas.getBoundingClientRect();
+            const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+            const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+            return { x: cx - rect.left, y: cy - rect.top };
+        }
+
+        pptDrawCanvas.addEventListener('mousedown', (ev) => {
+            if (!pptDrawMode || isPresenting) return;
+            ev.preventDefault();
+            const pos = getPptPos(ev);
+            pptDrawing = true;
+            pptDraftStroke = {
+                color: pptAccentColor.value,
+                size: pptEraser ? 16 : 4,
+                eraser: pptEraser,
+                points: [pos]
+            };
+        });
+
+        window.addEventListener('mousemove', (ev) => {
+            if (!pptDrawing || !pptDraftStroke) return;
+            ev.preventDefault();
+            pptDraftStroke.points.push(getPptPos(ev));
+            redrawPptCanvas(pptDraftStroke);
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (!pptDrawing) return;
+            pptDrawing = false;
+            if (pptDraftStroke) {
+                getCurrentSlide().drawings.push(pptDraftStroke);
+                pptDraftStroke = null;
+                redrawPptCanvas();
+            }
+        });
+
+        document.getElementById('ppt-present-btn').addEventListener('click', () => {
+            isPresenting = true;
+            pptStage.classList.add('present-mode');
+            pptPresentBar.classList.add('active');
+            renderCurrentSlide();
+        });
+
+        document.getElementById('ppt-exit-present').addEventListener('click', () => {
+            isPresenting = false;
+            pptStage.classList.remove('present-mode');
+            pptPresentBar.classList.remove('active');
+            renderCurrentSlide();
+        });
+
+        document.getElementById('ppt-prev-slide').addEventListener('click', () => {
+            if (currentSlideIdx > 0) {
+                currentSlideIdx--;
+                renderCurrentSlide();
+            }
+        });
+
+        document.getElementById('ppt-next-slide').addEventListener('click', () => {
+            if (currentSlideIdx < pptSlides.length - 1) {
+                currentSlideIdx++;
+                renderCurrentSlide();
+            }
+        });
+
         function escapeHtml(text) {
             return String(text || '')
                 .replace(/&/g, '&amp;')
@@ -1269,7 +1986,10 @@
                 .replace(/'/g, '&#039;');
         }
 
-        window.addEventListener('resize', resizeDocCanvas);
+        window.addEventListener('resize', () => {
+            resizeDocCanvas();
+            if (pptModal.style.display === 'flex') resizePptCanvas();
+        });
         window.addEventListener('load', () => {
             refreshOwnerBadge();
             resizeDocCanvas();
@@ -1278,6 +1998,9 @@
         window.onclick = function(event) {
             if (event.target == modal) {
                 closeProjectsModal();
+            }
+            if (event.target == pptModal) {
+                pptModal.style.display = 'none';
             }
         };
     </script>
