@@ -26,7 +26,7 @@
         }
 
         .container {
-            max-width: 920px;
+            max-width: 960px;
             width: 100%;
         }
 
@@ -127,13 +127,12 @@
             z-index: 9990;
             display: flex;
             flex-direction: column;
-            overflow-y: auto;
+            overflow: hidden;
         }
 
-        .editor-container.fullscreen .doc-stage {
+        .editor-container.fullscreen .doc-workspace {
             flex: 1;
-            min-height: 360px;
-            height: auto;
+            min-height: 0;
         }
 
         .editor-top {
@@ -225,44 +224,166 @@
             background: transparent;
         }
 
-        .doc-stage {
-            position: relative;
-            width: 100%;
-            height: 410px;
-            background-color: #ffffff;
+        /* Controlli Zoom visibili in schermo intero */
+        .fullscreen-zoom-bar {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            color: #c9d1d9;
+        }
+        .editor-container.fullscreen .fullscreen-zoom-bar {
+            display: inline-flex;
+        }
+        .fullscreen-zoom-bar input[type="range"] {
+            width: 105px;
+            accent-color: #58a6ff;
+            cursor: pointer;
+        }
+
+        /* Workspace con indice laterale pagine + area fogli */
+        .doc-workspace {
+            display: flex;
             border: 1px solid #30363d;
             border-radius: 0 0 6px 6px;
+            background-color: #262c36;
+            height: 490px;
             overflow: hidden;
+        }
+
+        .page-sidebar {
+            width: 122px;
+            min-width: 122px;
+            background-color: #161b22;
+            border-right: 1px solid #30363d;
+            padding: 10px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+        }
+
+        .page-sidebar-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #8b949e;
+            padding: 0 4px;
+        }
+
+        .page-list-col {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .page-index-btn {
+            width: 100%;
+            text-align: left;
+            background-color: #0d1117;
+            color: #c9d1d9;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 7px 9px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .page-index-btn:hover {
+            border-color: #58a6ff;
+            color: #ffffff;
+        }
+        .page-index-btn.active {
+            background-color: #1f6feb;
+            border-color: #58a6ff;
+            color: #ffffff;
+        }
+
+        .doc-scroll-area {
+            flex: 1;
+            overflow: auto;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .doc-pages-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 22px;
+            transform-origin: top center;
+            transition: transform 0.12s ease-out;
+        }
+
+        .doc-page {
+            position: relative;
+            background-color: #ffffff;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            border-radius: 4px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        /* Formati pagina (default A4) */
+        .doc-page.format-a4 {
+            width: 595px;
+            min-height: 780px;
+        }
+        .doc-page.format-letter {
+            width: 612px;
+            min-height: 740px;
+        }
+        .doc-page.format-a5 {
+            width: 440px;
+            min-height: 620px;
+        }
+        .doc-page.format-free {
+            width: 760px;
+            min-height: 440px;
+        }
+
+        .page-badge {
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #64748b;
+            background: rgba(241, 245, 249, 0.9);
+            border: 1px solid #e2e8f0;
+            padding: 2px 7px;
+            border-radius: 999px;
+            z-index: 5;
+            pointer-events: none;
         }
 
         .white-editor {
             position: relative;
             width: 100%;
+            min-height: 400px;
             height: 100%;
             color: #24292f;
-            padding: 18px 22px;
+            padding: 28px 34px;
             font-size: 1rem;
             line-height: 1.55;
-            overflow-y: auto;
             outline: none;
             z-index: 2;
         }
 
-        .doc-stage.layout-a4 .white-editor {
-            max-width: 620px;
-            margin: 0 auto;
-            padding: 28px 36px;
-            border-left: 1px dashed #cbd5e1;
-            border-right: 1px dashed #cbd5e1;
-        }
-
-        .doc-stage.layout-columns .white-editor {
+        .doc-page.layout-columns .white-editor {
             column-count: 2;
             column-gap: 28px;
             column-rule: 1px solid #cbd5e1;
         }
 
-        .doc-stage.layout-lined .white-editor {
+        .doc-page.layout-lined .white-editor {
             background-image: repeating-linear-gradient(
                 to bottom,
                 transparent 0px,
@@ -278,7 +399,7 @@
             pointer-events: none;
         }
 
-        #doc-draw-layer {
+        .page-draw-layer {
             position: absolute;
             top: 0;
             left: 0;
@@ -289,17 +410,17 @@
             touch-action: none;
         }
 
-        .doc-stage.draw-active #doc-draw-layer {
+        .doc-page.draw-active .page-draw-layer {
             z-index: 3;
             pointer-events: auto;
             cursor: crosshair;
         }
 
-        .doc-stage.draw-active .white-editor {
+        .doc-page.draw-active .white-editor {
             pointer-events: none;
         }
 
-        #doc-floating-layer {
+        .page-floating-layer {
             position: absolute;
             top: 0;
             left: 0;
@@ -461,13 +582,13 @@
             transition: transform 0.08s linear, opacity 0.08s linear, clip-path 0.08s linear;
         }
 
-        .doc-stage.preview-only .white-editor {
+        .doc-page.preview-only .white-editor {
             pointer-events: none;
         }
-        .doc-stage.preview-only .white-editor:empty::before {
+        .doc-page.preview-only .white-editor:empty::before {
             content: none;
         }
-        .doc-stage.preview-only .floating-image-box {
+        .doc-page.preview-only .floating-image-box {
             background: transparent !important;
             border: none !important;
             box-shadow: none !important;
@@ -480,28 +601,28 @@
             pointer-events: none !important;
             overflow: visible !important;
         }
-        .doc-stage.preview-only .floating-image-bar,
-        .doc-stage.preview-only .img-url-row,
-        .doc-stage.preview-only .img-controls-panel {
+        .doc-page.preview-only .floating-image-bar,
+        .doc-page.preview-only .img-url-row,
+        .doc-page.preview-only .img-controls-panel {
             display: none !important;
         }
-        .doc-stage.preview-only .floating-image-body,
-        .doc-stage.preview-only .floating-image-frame {
+        .doc-page.preview-only .floating-image-body,
+        .doc-page.preview-only .floating-image-frame {
             padding: 0 !important;
         }
-        .doc-stage.preview-only .floating-image-preview {
+        .doc-page.preview-only .floating-image-preview {
             max-width: 280px !important;
             max-height: 240px !important;
             border-radius: 0 !important;
             box-shadow: none !important;
         }
-        .doc-stage.preview-only .floating-text-box {
+        .doc-page.preview-only .floating-text-box {
             background: transparent !important;
             border: none !important;
             box-shadow: none !important;
             pointer-events: none !important;
         }
-        .doc-stage.preview-only .floating-text-bar {
+        .doc-page.preview-only .floating-text-bar {
             display: none !important;
         }
 
@@ -873,6 +994,8 @@
                 <button class="tool-btn active" id="btn-mode-text" type="button" onclick="setDocMode('text')">✍️ Testo</button>
                 <button class="tool-btn" id="btn-mode-draw" type="button" onclick="setDocMode('draw')">🎨 Disegno</button>
                 <button class="tool-btn" id="btn-preview-doc" type="button" onclick="togglePreviewMode()">👁️ Anteprima</button>
+                <button class="tool-btn" type="button" onclick="addPage()">+ Nuova pagina</button>
+                <button class="tool-btn" type="button" onclick="removeLastPage()">- Pagina</button>
                 <button class="tool-btn" type="button" onclick="addFloatingText()">💬 Testo volante</button>
                 <button class="tool-btn" type="button" onclick="addFloatingImageBox()">🖼️ Box Immagine</button>
 
@@ -898,11 +1021,17 @@
                     <option value="6">Molto grande</option>
                 </select>
 
-                <select id="layout-select" onchange="changePageLayout(this.value)" title="Impaginazione">
-                    <option value="standard" selected>Impaginazione: Standard</option>
-                    <option value="a4">Impaginazione: Foglio A4</option>
-                    <option value="columns">Impaginazione: 2 Colonne</option>
-                    <option value="lined">Impaginazione: A righe</option>
+                <select id="format-select" onchange="changePageFormat(this.value)" title="Formato foglio">
+                    <option value="a4" selected>Formato: A4</option>
+                    <option value="letter">Formato: Letter</option>
+                    <option value="a5">Formato: A5</option>
+                    <option value="free">Formato: Libero</option>
+                </select>
+
+                <select id="layout-select" onchange="changePageLayout(this.value)" title="Stile foglio">
+                    <option value="standard" selected>Stile: Standard</option>
+                    <option value="columns">Stile: 2 Colonne</option>
+                    <option value="lined">Stile: A righe</option>
                 </select>
 
                 <button class="tool-btn" type="button" onmousedown="event.preventDefault(); document.execCommand('justifyLeft', false, null)" title="Allinea a sinistra">≡</button>
@@ -928,13 +1057,27 @@
                     Colore: <input type="color" id="color-picker" onchange="handleColorChange(this.value)" value="#24292f">
                 </div>
 
+                <div class="fullscreen-zoom-bar" id="fullscreen-zoom-bar">
+                    <span>Zoom:</span>
+                    <button type="button" class="tool-btn" onclick="stepZoom(-0.1)">−</button>
+                    <input type="range" id="zoom-slider" min="0.4" max="1.8" step="0.05" value="1" oninput="setDocZoom(parseFloat(this.value))">
+                    <span id="zoom-label">100%</span>
+                    <button type="button" class="tool-btn" onclick="stepZoom(0.1)">+</button>
+                    <button type="button" class="tool-btn" onclick="setDocZoom(1)">100%</button>
+                </div>
+
                 <button class="tool-btn" id="btn-fullscreen" type="button" onclick="toggleDocFullscreen()">⛶ Schermo intero</button>
             </div>
 
-            <div class="doc-stage" id="doc-stage">
-                <canvas id="doc-draw-layer"></canvas>
-                <div id="file-content" class="white-editor" contenteditable="true" data-placeholder="Scrivi qui il contenuto del tuo file..."></div>
-                <div id="doc-floating-layer"></div>
+            <div class="doc-workspace" id="doc-workspace">
+                <aside class="page-sidebar" id="page-sidebar">
+                    <div class="page-sidebar-title">Pagine</div>
+                    <div class="page-list-col" id="page-list-col"></div>
+                </aside>
+
+                <div class="doc-scroll-area" id="doc-scroll-area">
+                    <div class="doc-pages-stack" id="doc-pages-stack"></div>
+                </div>
             </div>
 
             <div class="action-bar">
@@ -1051,15 +1194,12 @@
         const editorContainer = document.getElementById('editor-container');
         const btnFullscreen = document.getElementById('btn-fullscreen');
         const btnPreviewDoc = document.getElementById('btn-preview-doc');
-        const fileContent = document.getElementById('file-content');
         const fileNameInput = document.getElementById('file-name');
         const saveStatus = document.getElementById('save-status');
         const modal = document.getElementById('projects-modal');
         const projectsListContainer = document.getElementById('projects-list-container');
-        const docStage = document.getElementById('doc-stage');
-        const docCanvas = document.getElementById('doc-draw-layer');
-        const docCtx = docCanvas.getContext('2d');
-        const floatingLayer = document.getElementById('doc-floating-layer');
+        const docPagesStack = document.getElementById('doc-pages-stack');
+        const pageListCol = document.getElementById('page-list-col');
         const ownerBadge = document.getElementById('owner-badge');
         const btnModeText = document.getElementById('btn-mode-text');
         const btnModeDraw = document.getElementById('btn-mode-draw');
@@ -1068,16 +1208,24 @@
         const btnClearDraw = document.getElementById('btn-clear-draw');
         const colorPicker = document.getElementById('color-picker');
         const layoutSelect = document.getElementById('layout-select');
+        const formatSelect = document.getElementById('format-select');
         const fontSelect = document.getElementById('font-select');
+        const zoomSlider = document.getElementById('zoom-slider');
+        const zoomLabel = document.getElementById('zoom-label');
 
         let currentAuthUser = null;
         let currentUserId = 'guest_local';
+        let currentFormat = 'a4';
         let currentLayout = 'standard';
         let currentFont = '';
+        let currentZoom = 1;
         let isPreviewOnly = false;
-        let docDrawItems = [];
-        let isDocDrawing = false;
-        let currentDocDraft = null;
+        let isDrawMode = false;
+        let activePageIndex = 0;
+
+        let pagesData = [
+            { content: '', drawItems: [], floatingTexts: [], floatingImages: [] }
+        ];
 
         function applyImageTransforms(imgEl, transformState) {
             const scale = Number(transformState.scale ?? 1);
@@ -1277,56 +1425,133 @@
             }
         });
 
+        window.setDocZoom = function (val) {
+            currentZoom = Math.min(1.8, Math.max(0.4, Number(val) || 1));
+            docPagesStack.style.transform = `scale(${currentZoom})`;
+            zoomSlider.value = String(currentZoom);
+            zoomLabel.textContent = `${Math.round(currentZoom * 100)}%`;
+        };
+
+        window.stepZoom = function (delta) {
+            setDocZoom(Number((currentZoom + delta).toFixed(2)));
+        };
+
         window.toggleDocFullscreen = function () {
             const isFs = editorContainer.classList.toggle('fullscreen');
             btnFullscreen.textContent = isFs ? '✕ Esci schermo intero' : '⛶ Schermo intero';
-            setTimeout(resizeDocCanvas, 60);
+            if (!isFs) {
+                setDocZoom(1);
+            }
+            setTimeout(resizeAllPageCanvases, 60);
         };
 
         window.togglePreviewMode = function () {
+            syncDomToPagesData();
             isPreviewOnly = !isPreviewOnly;
-            docStage.classList.toggle('preview-only', isPreviewOnly);
             btnPreviewDoc.classList.toggle('active', isPreviewOnly);
             btnPreviewDoc.textContent = isPreviewOnly ? '✏️ Modifica' : '👁️ Anteprima';
-            fileContent.contentEditable = isPreviewOnly ? 'false' : 'true';
-            floatingLayer.querySelectorAll('.floating-text-content').forEach(el => {
-                el.contentEditable = isPreviewOnly ? 'false' : 'true';
-            });
             if (isPreviewOnly) {
-                docStage.classList.remove('draw-active');
+                isDrawMode = false;
                 btnModeDraw.classList.remove('active');
                 btnModeText.classList.remove('active');
             } else {
-                setDocMode('text');
+                isDrawMode = false;
+                btnModeText.classList.add('active');
+                btnModeDraw.classList.remove('active');
             }
+            renderAllPages();
+        };
+
+        window.changePageFormat = function (fmt) {
+            syncDomToPagesData();
+            currentFormat = fmt || 'a4';
+            formatSelect.value = currentFormat;
+            renderAllPages();
         };
 
         window.changePageLayout = function (layout) {
+            syncDomToPagesData();
             currentLayout = layout || 'standard';
-            docStage.classList.remove('layout-a4', 'layout-columns', 'layout-lined');
-            if (currentLayout === 'a4') docStage.classList.add('layout-a4');
-            if (currentLayout === 'columns') docStage.classList.add('layout-columns');
-            if (currentLayout === 'lined') docStage.classList.add('layout-lined');
             layoutSelect.value = currentLayout;
-            resizeDocCanvas();
+            renderAllPages();
         };
 
         window.changeFontFamily = function (fontVal) {
             if (!fontVal) return;
             currentFont = fontVal;
-            fileContent.focus();
-            document.execCommand('fontName', false, fontVal);
-            fileContent.style.fontFamily = fontVal;
             fontSelect.value = fontVal;
+            const activeEd = docPagesStack.querySelectorAll('.white-editor')[activePageIndex];
+            if (activeEd) {
+                activeEd.focus();
+                document.execCommand('fontName', false, fontVal);
+            }
+            docPagesStack.querySelectorAll('.white-editor').forEach(ed => {
+                ed.style.fontFamily = fontVal;
+            });
         };
 
-        function resizeDocCanvas() {
-            const rect = docStage.getBoundingClientRect();
-            if (rect.width === 0 || rect.height === 0) return;
-            docCanvas.width = rect.width;
-            docCanvas.height = rect.height;
-            redrawDocCanvas();
-        }
+        window.changeFontSize = function (size) {
+            const activeEd = docPagesStack.querySelectorAll('.white-editor')[activePageIndex];
+            if (activeEd) {
+                activeEd.focus();
+                document.execCommand('fontSize', false, size);
+            }
+        };
+
+        window.handleColorChange = function (color) {
+            if (!isDrawMode) {
+                const activeEd = docPagesStack.querySelectorAll('.white-editor')[activePageIndex];
+                if (activeEd) {
+                    activeEd.focus();
+                    document.execCommand('foreColor', false, color);
+                }
+            }
+        };
+
+        window.setDocMode = function (mode) {
+            if (isPreviewOnly) return;
+            syncDomToPagesData();
+            isDrawMode = mode === 'draw';
+            btnModeText.classList.toggle('active', !isDrawMode);
+            btnModeDraw.classList.toggle('active', isDrawMode);
+            docShapeSelect.style.display = isDrawMode ? 'inline-block' : 'none';
+            docDrawSize.style.display = isDrawMode ? 'inline-block' : 'none';
+            btnClearDraw.style.display = isDrawMode ? 'inline-block' : 'none';
+            renderAllPages();
+        };
+
+        window.clearDocDrawing = function () {
+            syncDomToPagesData();
+            pagesData[activePageIndex].drawItems = [];
+            renderAllPages();
+        };
+
+        window.addPage = function () {
+            syncDomToPagesData();
+            pagesData.push({ content: '', drawItems: [], floatingTexts: [], floatingImages: [] });
+            activePageIndex = pagesData.length - 1;
+            renderAllPages();
+            scrollToPage(activePageIndex);
+        };
+
+        window.removeLastPage = function () {
+            if (pagesData.length <= 1) return;
+            syncDomToPagesData();
+            pagesData.pop();
+            if (activePageIndex >= pagesData.length) {
+                activePageIndex = pagesData.length - 1;
+            }
+            renderAllPages();
+        };
+
+        window.scrollToPage = function (idx) {
+            activePageIndex = idx;
+            renderPageSidebar();
+            const pageEls = docPagesStack.querySelectorAll('.doc-page');
+            if (pageEls[idx]) {
+                pageEls[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        };
 
         function drawDocShape(ctxTarget, item) {
             ctxTarget.save();
@@ -1361,44 +1586,27 @@
             ctxTarget.restore();
         }
 
-        function redrawDocCanvas(preview = null) {
-            docCtx.clearRect(0, 0, docCanvas.width, docCanvas.height);
-            docDrawItems.forEach(item => drawDocShape(docCtx, item));
-            if (preview) drawDocShape(docCtx, preview);
+        function redrawPageCanvas(canvasEl, drawItems, preview = null) {
+            const ctx = canvasEl.getContext('2d');
+            ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+            (drawItems || []).forEach(item => drawDocShape(ctx, item));
+            if (preview) drawDocShape(ctx, preview);
         }
 
-        window.clearDocDrawing = function () {
-            docDrawItems = [];
-            redrawDocCanvas();
-        };
-
-        window.setDocMode = function (mode) {
-            if (isPreviewOnly) return;
-            const drawOn = mode === 'draw';
-            docStage.classList.toggle('draw-active', drawOn);
-            btnModeText.classList.toggle('active', !drawOn);
-            btnModeDraw.classList.toggle('active', drawOn);
-            docShapeSelect.style.display = drawOn ? 'inline-block' : 'none';
-            docDrawSize.style.display = drawOn ? 'inline-block' : 'none';
-            btnClearDraw.style.display = drawOn ? 'inline-block' : 'none';
-            if (drawOn) {
-                resizeDocCanvas();
-            } else {
-                fileContent.focus();
-            }
-        };
-
-        window.changeFontSize = function (size) {
-            fileContent.focus();
-            document.execCommand('fontSize', false, size);
-        };
-
-        window.handleColorChange = function (color) {
-            if (!docStage.classList.contains('draw-active')) {
-                fileContent.focus();
-                document.execCommand('foreColor', false, color);
-            }
-        };
+        function resizeAllPageCanvases() {
+            const pageEls = docPagesStack.querySelectorAll('.doc-page');
+            pageEls.forEach((pEl, idx) => {
+                const cv = pEl.querySelector('.page-draw-layer');
+                if (!cv) return;
+                const w = pEl.clientWidth;
+                const h = pEl.clientHeight;
+                if (w > 0 && h > 0) {
+                    cv.width = w;
+                    cv.height = h;
+                    redrawPageCanvas(cv, pagesData[idx]?.drawItems || []);
+                }
+            });
+        }
 
         function enableBoxDrag(box, handle, stageEl) {
             let dragging = false, startX = 0, startY = 0, origX = 0, origY = 0;
@@ -1424,10 +1632,11 @@
                 if (!dragging) return;
                 const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
                 const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
-                const maxX = Math.max(0, (stageEl?.clientWidth || 800) - 60);
-                const maxY = Math.max(0, (stageEl?.clientHeight || 380) - 36);
-                const nextX = Math.min(maxX, Math.max(0, origX + (cx - startX)));
-                const nextY = Math.min(maxY, Math.max(0, origY + (cy - startY)));
+                const z = (stageEl === docPagesStack) ? currentZoom : 1;
+                const maxX = Math.max(0, (stageEl?.clientWidth || 580) - 60);
+                const maxY = Math.max(0, (stageEl?.clientHeight || 500) - 36);
+                const nextX = Math.min(maxX, Math.max(0, origX + (cx - startX) / z));
+                const nextY = Math.min(maxY, Math.max(0, origY + (cy - startY) / z));
                 box.style.left = `${nextX}px`;
                 box.style.top = `${nextY}px`;
             };
@@ -1442,7 +1651,7 @@
             window.addEventListener('touchend', onEnd);
         }
 
-        window.addFloatingText = function (savedData = null) {
+        function createFloatingTextDom(floatingLayer, pageEl, savedData = null) {
             const box = document.createElement('div');
             box.className = 'floating-text-box';
             box.dataset.kind = 'text';
@@ -1465,14 +1674,14 @@
                 box.remove();
             });
 
-            enableBoxDrag(box, bar, docStage);
+            enableBoxDrag(box, bar, pageEl);
 
             box.appendChild(bar);
             box.appendChild(body);
             floatingLayer.appendChild(box);
-        };
+        }
 
-        window.addFloatingImageBox = function (savedData = null) {
+        function createFloatingImageDom(floatingLayer, pageEl, savedData = null) {
             const imgState = {
                 scale: savedData?.scale ?? 1,
                 rotate: savedData?.rotate ?? 0,
@@ -1547,7 +1756,7 @@
                 box.remove();
             });
 
-            enableBoxDrag(box, bar, docStage);
+            enableBoxDrag(box, bar, pageEl);
 
             row.appendChild(urlInput);
             row.appendChild(applyBtn);
@@ -1562,101 +1771,217 @@
             if (savedData && savedData.src) {
                 updateImagePreview(savedData.src);
             }
+        }
+
+        window.addFloatingText = function (savedData = null) {
+            syncDomToPagesData();
+            const targetIdx = activePageIndex;
+            pagesData[targetIdx].floatingTexts.push(savedData || {
+                left: `${36 + ((pagesData[targetIdx].floatingTexts.length * 22) % 140)}px`,
+                top: `${36 + ((pagesData[targetIdx].floatingTexts.length * 22) % 140)}px`,
+                html: 'Nota volante...'
+            });
+            renderAllPages();
         };
 
-        function getFloatingElementsSnapshot() {
-            const floatingTexts = [];
-            const floatingImages = [];
+        window.addFloatingImageBox = function (savedData = null) {
+            syncDomToPagesData();
+            const targetIdx = activePageIndex;
+            pagesData[targetIdx].floatingImages.push(savedData || {
+                left: `${60 + ((pagesData[targetIdx].floatingImages.length * 24) % 140)}px`,
+                top: `${50 + ((pagesData[targetIdx].floatingImages.length * 24) % 140)}px`,
+                src: '',
+                scale: 1,
+                rotate: 0,
+                crop: 0,
+                opacity: 1
+            });
+            renderAllPages();
+        };
 
-            Array.from(floatingLayer.children).forEach(el => {
-                if (el.dataset.kind === 'image') {
-                    const urlVal = el.querySelector('.img-url-input')?.value.trim() || '';
-                    const st = el._imgState || { scale: 1, rotate: 0, crop: 0, opacity: 1 };
-                    floatingImages.push({
-                        left: el.style.left,
-                        top: el.style.top,
-                        src: urlVal,
-                        scale: st.scale,
-                        rotate: st.rotate,
-                        crop: st.crop,
-                        opacity: st.opacity
-                    });
-                } else {
-                    floatingTexts.push({
-                        left: el.style.left,
-                        top: el.style.top,
-                        html: el.querySelector('.floating-text-content')?.innerHTML || ''
+        function syncDomToPagesData() {
+            const pageEls = docPagesStack.querySelectorAll('.doc-page');
+            if (!pageEls.length) return;
+
+            pageEls.forEach((pEl, idx) => {
+                if (!pagesData[idx]) return;
+                const ed = pEl.querySelector('.white-editor');
+                const fLayer = pEl.querySelector('.page-floating-layer');
+                pagesData[idx].content = ed ? ed.innerHTML.trim() : '';
+
+                const floatingTexts = [];
+                const floatingImages = [];
+                if (fLayer) {
+                    Array.from(fLayer.children).forEach(el => {
+                        if (el.dataset.kind === 'image') {
+                            const urlVal = el.querySelector('.img-url-input')?.value.trim() || '';
+                            const st = el._imgState || { scale: 1, rotate: 0, crop: 0, opacity: 1 };
+                            floatingImages.push({
+                                left: el.style.left,
+                                top: el.style.top,
+                                src: urlVal,
+                                scale: st.scale,
+                                rotate: st.rotate,
+                                crop: st.crop,
+                                opacity: st.opacity
+                            });
+                        } else {
+                            floatingTexts.push({
+                                left: el.style.left,
+                                top: el.style.top,
+                                html: el.querySelector('.floating-text-content')?.innerHTML || ''
+                            });
+                        }
                     });
                 }
+                pagesData[idx].floatingTexts = floatingTexts;
+                pagesData[idx].floatingImages = floatingImages;
+            });
+        }
+
+        function renderPageSidebar() {
+            pageListCol.innerHTML = '';
+            pagesData.forEach((_, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'page-index-btn' + (idx === activePageIndex ? ' active' : '');
+                btn.textContent = `Pagina ${idx + 1}`;
+                btn.addEventListener('click', () => window.scrollToPage(idx));
+                pageListCol.appendChild(btn);
+            });
+        }
+
+        function renderAllPages() {
+            renderPageSidebar();
+            docPagesStack.innerHTML = '';
+
+            pagesData.forEach((pData, idx) => {
+                const pageEl = document.createElement('div');
+                pageEl.className = `doc-page format-${currentFormat}`;
+                if (currentLayout === 'columns') pageEl.classList.add('layout-columns');
+                if (currentLayout === 'lined') pageEl.classList.add('layout-lined');
+                if (isDrawMode) pageEl.classList.add('draw-active');
+                if (isPreviewOnly) pageEl.classList.add('preview-only');
+
+                pageEl.addEventListener('mousedown', () => {
+                    if (activePageIndex !== idx) {
+                        activePageIndex = idx;
+                        renderPageSidebar();
+                    }
+                });
+
+                const badge = document.createElement('span');
+                badge.className = 'page-badge';
+                badge.textContent = `Pag. ${idx + 1} • ${currentFormat.toUpperCase()}`;
+
+                const drawCanvas = document.createElement('canvas');
+                drawCanvas.className = 'page-draw-layer';
+
+                const editorDiv = document.createElement('div');
+                editorDiv.className = 'white-editor';
+                editorDiv.contentEditable = isPreviewOnly ? 'false' : 'true';
+                editorDiv.dataset.placeholder = idx === 0 ? 'Scrivi qui il contenuto del tuo file...' : `Continua su Pagina ${idx + 1}...`;
+                if (currentFont) editorDiv.style.fontFamily = currentFont;
+                editorDiv.innerHTML = pData.content || '';
+                editorDiv.addEventListener('input', () => {
+                    pagesData[idx].content = editorDiv.innerHTML;
+                });
+
+                const fLayer = document.createElement('div');
+                fLayer.className = 'page-floating-layer';
+
+                pageEl.appendChild(badge);
+                pageEl.appendChild(drawCanvas);
+                pageEl.appendChild(editorDiv);
+                pageEl.appendChild(fLayer);
+                docPagesStack.appendChild(pageEl);
+
+                (pData.floatingTexts || []).forEach(ft => createFloatingTextDom(fLayer, pageEl, ft));
+                (pData.floatingImages || []).forEach(fi => createFloatingImageDom(fLayer, pageEl, fi));
+
+                attachPageDrawEvents(drawCanvas, pageEl, idx);
             });
 
-            return { floatingTexts, floatingImages };
+            setTimeout(resizeAllPageCanvases, 20);
         }
 
-        function getDocPos(ev) {
-            const rect = docCanvas.getBoundingClientRect();
-            const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
-            const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
-            return { x: cx - rect.left, y: cy - rect.top };
+        function attachPageDrawEvents(canvasEl, pageEl, pageIdx) {
+            let isDrawing = false;
+            let draft = null;
+
+            const getPos = (ev) => {
+                const rect = canvasEl.getBoundingClientRect();
+                const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+                const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+                return {
+                    x: (cx - rect.left) / currentZoom,
+                    y: (cy - rect.top) / currentZoom
+                };
+            };
+
+            const onStart = (ev) => {
+                if (!pageEl.classList.contains('draw-active')) return;
+                ev.preventDefault();
+                activePageIndex = pageIdx;
+                renderPageSidebar();
+                const pos = getPos(ev);
+                const shape = docShapeSelect.value;
+                const size = parseInt(docDrawSize.value, 10);
+                const color = colorPicker.value;
+                isDrawing = true;
+
+                if (shape === 'pen' || shape === 'eraser') {
+                    draft = { shape, size, color, points: [{ x: pos.x, y: pos.y }] };
+                } else {
+                    draft = { shape, size, color, x1: pos.x, y1: pos.y, x2: pos.x, y2: pos.y };
+                }
+            };
+
+            const onMove = (ev) => {
+                if (!isDrawing || !draft) return;
+                ev.preventDefault();
+                const pos = getPos(ev);
+                if (draft.shape === 'pen' || draft.shape === 'eraser') {
+                    draft.points.push({ x: pos.x, y: pos.y });
+                } else {
+                    draft.x2 = pos.x;
+                    draft.y2 = pos.y;
+                }
+                redrawPageCanvas(canvasEl, pagesData[pageIdx].drawItems, draft);
+            };
+
+            const onEnd = () => {
+                if (!isDrawing) return;
+                isDrawing = false;
+                if (draft) {
+                    pagesData[pageIdx].drawItems.push(draft);
+                    draft = null;
+                    redrawPageCanvas(canvasEl, pagesData[pageIdx].drawItems);
+                }
+            };
+
+            canvasEl.addEventListener('mousedown', onStart);
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onEnd);
+            canvasEl.addEventListener('touchstart', onStart, { passive: false });
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onEnd);
         }
-
-        function onDocDrawStart(ev) {
-            if (!docStage.classList.contains('draw-active')) return;
-            ev.preventDefault();
-            const pos = getDocPos(ev);
-            const shape = docShapeSelect.value;
-            const size = parseInt(docDrawSize.value, 10);
-            const color = colorPicker.value;
-            isDocDrawing = true;
-
-            if (shape === 'pen' || shape === 'eraser') {
-                currentDocDraft = { shape, size, color, points: [{ x: pos.x, y: pos.y }] };
-            } else {
-                currentDocDraft = { shape, size, color, x1: pos.x, y1: pos.y, x2: pos.x, y2: pos.y };
-            }
-        }
-
-        function onDocDrawMove(ev) {
-            if (!isDocDrawing || !currentDocDraft) return;
-            ev.preventDefault();
-            const pos = getDocPos(ev);
-            if (currentDocDraft.shape === 'pen' || currentDocDraft.shape === 'eraser') {
-                currentDocDraft.points.push({ x: pos.x, y: pos.y });
-            } else {
-                currentDocDraft.x2 = pos.x;
-                currentDocDraft.y2 = pos.y;
-            }
-            redrawDocCanvas(currentDocDraft);
-        }
-
-        function onDocDrawEnd() {
-            if (!isDocDrawing) return;
-            isDocDrawing = false;
-            if (currentDocDraft) {
-                docDrawItems.push(currentDocDraft);
-                currentDocDraft = null;
-                redrawDocCanvas();
-            }
-        }
-
-        docCanvas.addEventListener('mousedown', onDocDrawStart);
-        window.addEventListener('mousemove', onDocDrawMove);
-        window.addEventListener('mouseup', onDocDrawEnd);
-        docCanvas.addEventListener('touchstart', onDocDrawStart, { passive: false });
-        window.addEventListener('touchmove', onDocDrawMove, { passive: false });
-        window.addEventListener('touchend', onDocDrawEnd);
 
         function buildDocumentPayload(name) {
-            const { floatingTexts, floatingImages } = getFloatingElementsSnapshot();
+            syncDomToPagesData();
+            const firstPage = pagesData[0] || { content: '', drawItems: [], floatingTexts: [], floatingImages: [] };
             return {
                 title: name,
                 ownerId: currentUserId,
+                format: currentFormat,
                 layout: currentLayout,
                 fontFamily: currentFont,
-                content: fileContent.innerHTML.trim(),
-                drawItems: docDrawItems,
-                floatingTexts,
-                floatingImages,
+                pages: pagesData,
+                content: firstPage.content,
+                drawItems: firstPage.drawItems,
+                floatingTexts: firstPage.floatingTexts,
+                floatingImages: firstPage.floatingImages,
                 updatedAt: new Date().toISOString(),
                 date: new Date().toLocaleDateString('it-IT')
             };
@@ -1664,14 +1989,18 @@
 
         window.saveFile = async function () {
             refreshOwnerBadge();
+            syncDomToPagesData();
             const name = fileNameInput.value.trim();
-            const { floatingTexts, floatingImages } = getFloatingElementsSnapshot();
-            const hasContent = Boolean(
-                fileContent.innerText.trim() ||
-                docDrawItems.length > 0 ||
-                floatingTexts.length > 0 ||
-                floatingImages.length > 0
-            );
+            const hasContent = pagesData.some(p => {
+                const tmp = document.createElement('div');
+                tmp.innerHTML = p.content || '';
+                return Boolean(
+                    (tmp.textContent || '').trim() ||
+                    (p.drawItems && p.drawItems.length > 0) ||
+                    (p.floatingTexts && p.floatingTexts.length > 0) ||
+                    (p.floatingImages && p.floatingImages.length > 0)
+                );
+            });
 
             if (!name) {
                 saveStatus.style.color = '#f85149';
@@ -1761,9 +2090,12 @@
             });
 
             projectsListContainer.innerHTML = list.map(fileData => {
+                const rawHtml = Array.isArray(fileData.pages) && fileData.pages[0]
+                    ? (fileData.pages[0].content || '')
+                    : (fileData.content || '');
                 const tempDiv = document.createElement('div');
-                tempDiv.innerHTML = fileData.content || '';
-                const previewText = (tempDiv.textContent || tempDiv.innerText || "").trim() || "Documento con disegni/immagini/note";
+                tempDiv.innerHTML = rawHtml;
+                const previewText = (tempDiv.textContent || tempDiv.innerText || "").trim() || "Documento con pagine/disegni/immagini";
                 const safeId = escapeHtml(fileData.id);
                 const title = escapeHtml(fileData.title || fileData.id);
 
@@ -1787,27 +2119,37 @@
             if (!data) return;
 
             fileNameInput.value = data.title || '';
-            changePageLayout(data.layout || 'standard');
+            currentFormat = data.format || 'a4';
+            formatSelect.value = currentFormat;
+            currentLayout = data.layout || 'standard';
+            layoutSelect.value = currentLayout;
+
             if (data.fontFamily) {
                 currentFont = data.fontFamily;
-                fileContent.style.fontFamily = data.fontFamily;
                 fontSelect.value = data.fontFamily;
             } else {
                 currentFont = '';
-                fileContent.style.fontFamily = '';
                 fontSelect.selectedIndex = 0;
             }
-            fileContent.innerHTML = data.content || '';
-            docDrawItems = Array.isArray(data.drawItems) ? data.drawItems : [];
-            redrawDocCanvas();
 
-            floatingLayer.innerHTML = '';
-            if (Array.isArray(data.floatingTexts)) {
-                data.floatingTexts.forEach(ft => addFloatingText(ft));
+            if (Array.isArray(data.pages) && data.pages.length > 0) {
+                pagesData = data.pages.map(p => ({
+                    content: p.content || '',
+                    drawItems: Array.isArray(p.drawItems) ? p.drawItems : [],
+                    floatingTexts: Array.isArray(p.floatingTexts) ? p.floatingTexts : [],
+                    floatingImages: Array.isArray(p.floatingImages) ? p.floatingImages : []
+                }));
+            } else {
+                pagesData = [{
+                    content: data.content || '',
+                    drawItems: Array.isArray(data.drawItems) ? data.drawItems : [],
+                    floatingTexts: Array.isArray(data.floatingTexts) ? data.floatingTexts : [],
+                    floatingImages: Array.isArray(data.floatingImages) ? data.floatingImages : []
+                }];
             }
-            if (Array.isArray(data.floatingImages)) {
-                data.floatingImages.forEach(fi => addFloatingImageBox(fi));
-            }
+
+            activePageIndex = 0;
+            renderAllPages();
             closeProjectsModal();
         };
 
@@ -1833,27 +2175,32 @@
         };
 
         function buildPrintableHtml() {
+            syncDomToPagesData();
             const title = fileNameInput.value.trim() || 'Documento Pascal';
-            const { floatingTexts, floatingImages } = getFloatingElementsSnapshot();
-            const drawDataUrl = docDrawItems.length > 0 ? docCanvas.toDataURL('image/png') : '';
-
-            const extraBlocks = [];
-            if (drawDataUrl) {
-                extraBlocks.push(`<div style="margin-top:16px;"><img src="${drawDataUrl}" style="max-width:100%;border:1px solid #cbd5e1;border-radius:6px;" alt="Disegno"></div>`);
-            }
-            floatingTexts.forEach(ft => {
-                extraBlocks.push(`<div style="margin-top:12px;padding:10px;border:1px dashed #2563eb;border-radius:6px;background:#f8fafc;">${ft.html}</div>`);
-            });
-            floatingImages.forEach(fi => {
-                if (fi.src) {
-                    const st = `transform:scale(${fi.scale ?? 1}) rotate(${fi.rotate ?? 0}deg);opacity:${fi.opacity ?? 1};clip-path:${(fi.crop ?? 0) > 0 ? `inset(${fi.crop}% ${fi.crop}% ${fi.crop}% ${fi.crop}%)` : 'none'};max-width:320px;`;
-                    extraBlocks.push(`<div style="margin-top:16px;padding:12px;"><img src="${escapeHtml(fi.src)}" style="${st}" alt="Immagine"></div>`);
-                }
-            });
-
             const colStyle = currentLayout === 'columns' ? 'column-count:2;column-gap:24px;' : '';
-            const maxWStyle = currentLayout === 'a4' ? 'max-width:680px;margin:0 auto;' : '';
+            const maxWStyle = currentFormat === 'a5' ? 'max-width:520px;' : (currentFormat === 'free' ? 'max-width:860px;' : 'max-width:680px;');
             const bodyFont = currentFont || 'Arial, Helvetica, sans-serif';
+
+            const renderedPages = pagesData.map((p, idx) => {
+                const extraBlocks = [];
+                (p.floatingTexts || []).forEach(ft => {
+                    extraBlocks.push(`<div style="margin-top:10px;padding:10px;border:1px dashed #2563eb;border-radius:6px;background:#f8fafc;">${ft.html}</div>`);
+                });
+                (p.floatingImages || []).forEach(fi => {
+                    if (fi.src) {
+                        const st = `transform:scale(${fi.scale ?? 1}) rotate(${fi.rotate ?? 0}deg);opacity:${fi.opacity ?? 1};clip-path:${(fi.crop ?? 0) > 0 ? `inset(${fi.crop}% ${fi.crop}% ${fi.crop}% ${fi.crop}%)` : 'none'};max-width:320px;`;
+                        extraBlocks.push(`<div style="margin-top:14px;padding:10px;"><img src="${escapeHtml(fi.src)}" style="${st}" alt="Immagine"></div>`);
+                    }
+                });
+
+                return `
+                    <section style="${maxWStyle} margin: 0 auto 24px auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 6px; page-break-after: always;">
+                        <div style="font-size:12px;color:#6b7280;margin-bottom:8px;">Pagina ${idx + 1}</div>
+                        <div style="${colStyle}">${p.content || ''}</div>
+                        ${extraBlocks.join('')}
+                    </section>
+                `;
+            }).join('');
 
             return `<!DOCTYPE html>
 <html lang="it">
@@ -1861,17 +2208,13 @@
 <meta charset="UTF-8">
 <title>${escapeHtml(title)}</title>
 <style>
-  body { font-family: ${bodyFont}; color: #111827; padding: 28px; line-height: 1.55; }
-  .doc-wrap { ${maxWStyle} ${colStyle} }
+  body { font-family: ${bodyFont}; color: #111827; padding: 20px; line-height: 1.55; }
   h1 { font-size: 22px; margin-bottom: 16px; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
 </style>
 </head>
 <body>
-  <div class="doc-wrap">
-    <h1>${escapeHtml(title)}</h1>
-    <div>${fileContent.innerHTML}</div>
-    ${extraBlocks.join('')}
-  </div>
+  <h1>${escapeHtml(title)}</h1>
+  ${renderedPages}
 </body>
 </html>`;
         }
@@ -2266,12 +2609,12 @@
         }
 
         window.addEventListener('resize', () => {
-            resizeDocCanvas();
+            resizeAllPageCanvases();
             if (pptModal.style.display === 'flex') resizePptCanvas();
         });
         window.addEventListener('load', () => {
             refreshOwnerBadge();
-            resizeDocCanvas();
+            renderAllPages();
         });
 
         window.onclick = function(event) {
