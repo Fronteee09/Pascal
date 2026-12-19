@@ -224,7 +224,6 @@
             background: transparent;
         }
 
-        /* Controlli Zoom visibili in schermo intero */
         .fullscreen-zoom-bar {
             display: none;
             align-items: center;
@@ -245,19 +244,18 @@
             cursor: pointer;
         }
 
-        /* Workspace con indice laterale pagine + area fogli */
         .doc-workspace {
             display: flex;
             border: 1px solid #30363d;
             border-radius: 0 0 6px 6px;
             background-color: #262c36;
-            height: 490px;
+            height: 510px;
             overflow: hidden;
         }
 
         .page-sidebar {
-            width: 122px;
-            min-width: 122px;
+            width: 126px;
+            min-width: 126px;
             background-color: #161b22;
             border-right: 1px solid #30363d;
             padding: 10px 8px;
@@ -304,6 +302,24 @@
             color: #ffffff;
         }
 
+        .page-add-inline-btn {
+            width: 100%;
+            text-align: center;
+            background-color: #21262d;
+            color: #58a6ff;
+            border: 1px dashed #388bfd;
+            border-radius: 6px;
+            padding: 6px 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .page-add-inline-btn:hover {
+            background-color: #1f6feb;
+            color: #ffffff;
+            border-style: solid;
+        }
+
         .doc-scroll-area {
             flex: 1;
             overflow: auto;
@@ -322,6 +338,7 @@
             transition: transform 0.12s ease-out;
         }
 
+        /* Altezza fissa del foglio: non si scrolla all'infinito sullo stesso foglio */
         .doc-page {
             position: relative;
             background-color: #ffffff;
@@ -331,22 +348,21 @@
             flex-shrink: 0;
         }
 
-        /* Formati pagina (default A4) */
         .doc-page.format-a4 {
             width: 595px;
-            min-height: 780px;
+            height: 760px;
         }
         .doc-page.format-letter {
             width: 612px;
-            min-height: 740px;
+            height: 720px;
         }
         .doc-page.format-a5 {
             width: 440px;
-            min-height: 620px;
+            height: 600px;
         }
         .doc-page.format-free {
             width: 760px;
-            min-height: 440px;
+            height: 460px;
         }
 
         .page-badge {
@@ -367,12 +383,12 @@
         .white-editor {
             position: relative;
             width: 100%;
-            min-height: 400px;
             height: 100%;
             color: #24292f;
             padding: 28px 34px;
             font-size: 1rem;
             line-height: 1.55;
+            overflow: hidden;
             outline: none;
             z-index: 2;
         }
@@ -1222,6 +1238,7 @@
         let isPreviewOnly = false;
         let isDrawMode = false;
         let activePageIndex = 0;
+        let isAutoPaginating = false;
 
         let pagesData = [
             { content: '', drawItems: [], floatingTexts: [], floatingImages: [] }
@@ -1553,6 +1570,71 @@
             }
         };
 
+        // Crea automaticamente una nuova pagina quando il contenuto supera l'altezza del foglio
+        function handlePageOverflow(editorDiv, pageIdx) {
+            if (isAutoPaginating || isPreviewOnly) return;
+            if (editorDiv.scrollHeight <= editorDiv.clientHeight + 2) return;
+
+            isAutoPaginating = true;
+            try {
+                const fullHtml = editorDiv.innerHTML;
+                const plainText = editorDiv.innerText || '';
+                if (!plainText.trim()) {
+                    isAutoPaginating = false;
+                    return;
+                }
+
+                // Sposta l'ultimo blocco/parola eccedente nella pagina successiva
+                let keptHtml = fullHtml;
+                let overflowHtml = '';
+
+                const brSplitIdx = fullHtml.lastIndexOf('<br');
+                const divSplitIdx = fullHtml.lastIndexOf('<div');
+                const splitPos = Math.max(brSplitIdx, divSplitIdx);
+
+                if (splitPos > 0) {
+                    keptHtml = fullHtml.slice(0, splitPos);
+                    overflowHtml = fullHtml.slice(splitPos);
+                } else {
+                    const words = plainText.trim().split(/\s+/);
+                    const movedWord = words.pop() || '';
+                    keptHtml = escapeHtml(words.join(' '));
+                    overflowHtml = escapeHtml(movedWord);
+                }
+
+                editorDiv.innerHTML = keptHtml;
+                pagesData[pageIdx].content = keptHtml;
+
+                const nextIdx = pageIdx + 1;
+                if (!pagesData[nextIdx]) {
+                    pagesData.push({ content: '', drawItems: [], floatingTexts: [], floatingImages: [] });
+                }
+                const existingNext = pagesData[nextIdx].content || '';
+                pagesData[nextIdx].content = overflowHtml + (existingNext ? ' ' + existingNext : '');
+
+                activePageIndex = nextIdx;
+                renderAllPages();
+
+                setTimeout(() => {
+                    const nextEditors = docPagesStack.querySelectorAll('.white-editor');
+                    const nextEd = nextEditors[nextIdx];
+                    if (nextEd) {
+                        nextEd.focus();
+                        const range = document.createRange();
+                        range.selectNodeContents(nextEd);
+                        range.collapse(false);
+                        const sel = window.getSelection();
+                        sel.removeAllRanges();
+                        sel.addRange(range);
+                    }
+                    scrollToPage(nextIdx);
+                    isAutoPaginating = false;
+                }, 20);
+            } catch (e) {
+                isAutoPaginating = false;
+            }
+        }
+
         function drawDocShape(ctxTarget, item) {
             ctxTarget.save();
             ctxTarget.lineCap = 'round';
@@ -1632,7 +1714,7 @@
                 if (!dragging) return;
                 const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
                 const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
-                const z = (stageEl === docPagesStack) ? currentZoom : 1;
+                const z = (stageEl && stageEl.classList && stageEl.classList.contains('doc-page')) ? currentZoom : 1;
                 const maxX = Math.max(0, (stageEl?.clientWidth || 580) - 60);
                 const maxY = Math.max(0, (stageEl?.clientHeight || 500) - 36);
                 const nextX = Math.min(maxX, Math.max(0, origX + (cx - startX) / z));
@@ -1839,6 +1921,7 @@
             });
         }
 
+        // Lista pagine in fila sul lato con "+" subito sotto l'ultima pagina
         function renderPageSidebar() {
             pageListCol.innerHTML = '';
             pagesData.forEach((_, idx) => {
@@ -1849,6 +1932,14 @@
                 btn.addEventListener('click', () => window.scrollToPage(idx));
                 pageListCol.appendChild(btn);
             });
+
+            const plusBtn = document.createElement('button');
+            plusBtn.type = 'button';
+            plusBtn.className = 'page-add-inline-btn';
+            plusBtn.title = 'Aggiungi una nuova pagina';
+            plusBtn.textContent = '+';
+            plusBtn.addEventListener('click', () => window.addPage());
+            pageListCol.appendChild(plusBtn);
         }
 
         function renderAllPages() {
@@ -1885,6 +1976,7 @@
                 editorDiv.innerHTML = pData.content || '';
                 editorDiv.addEventListener('input', () => {
                     pagesData[idx].content = editorDiv.innerHTML;
+                    handlePageOverflow(editorDiv, idx);
                 });
 
                 const fLayer = document.createElement('div');
