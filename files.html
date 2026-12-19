@@ -228,7 +228,7 @@
         .doc-stage {
             position: relative;
             width: 100%;
-            height: 390px;
+            height: 410px;
             background-color: #ffffff;
             border: 1px solid #30363d;
             border-radius: 0 0 6px 6px;
@@ -312,8 +312,8 @@
         .floating-text-box,
         .floating-image-box {
             position: absolute;
-            min-width: 160px;
-            background-color: rgba(255, 255, 255, 0.96);
+            min-width: 170px;
+            background-color: rgba(255, 255, 255, 0.97);
             color: #1f2328;
             border: 1.5px solid #58a6ff;
             border-radius: 8px;
@@ -330,9 +330,8 @@
         }
 
         .floating-image-box {
-            width: 220px;
-            min-height: 120px;
-            resize: both;
+            width: 245px;
+            min-height: 130px;
         }
 
         .floating-text-bar,
@@ -398,12 +397,68 @@
             cursor: pointer;
         }
 
+        .img-controls-panel {
+            width: 100%;
+            background-color: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 5px 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 0.68rem;
+            color: #1e293b;
+        }
+
+        .img-ctrl-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .img-ctrl-row input[type="range"] {
+            width: 105px;
+            accent-color: #1f6feb;
+            cursor: pointer;
+        }
+
+        .img-ctrl-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 4px;
+            margin-top: 2px;
+        }
+
+        .img-mini-btn {
+            flex: 1;
+            background-color: #ffffff;
+            color: #1f2328;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            padding: 2px 5px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .img-mini-btn:hover { background-color: #e2e8f0; }
+
+        .floating-image-frame {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 6px 0;
+        }
+
         .floating-image-preview {
-            max-width: 100%;
-            max-height: 170px;
+            max-width: 170px;
+            max-height: 150px;
             object-fit: contain;
             border-radius: 4px;
             display: none;
+            transform-origin: center center;
+            transition: transform 0.08s linear, opacity 0.08s linear, clip-path 0.08s linear;
         }
 
         /* Modalità Anteprima: mostra solo l'immagine senza box */
@@ -427,10 +482,12 @@
             overflow: visible !important;
         }
         .doc-stage.preview-only .floating-image-bar,
-        .doc-stage.preview-only .img-url-row {
+        .doc-stage.preview-only .img-url-row,
+        .doc-stage.preview-only .img-controls-panel {
             display: none !important;
         }
-        .doc-stage.preview-only .floating-image-body {
+        .doc-stage.preview-only .floating-image-body,
+        .doc-stage.preview-only .floating-image-frame {
             padding: 0 !important;
         }
         .doc-stage.preview-only .floating-image-preview {
@@ -531,7 +588,7 @@
         }
 
         .modal-box.ppt-modal-box {
-            max-width: 900px;
+            max-width: 920px;
             max-height: 92vh;
         }
 
@@ -654,7 +711,7 @@
         .ppt-stage {
             position: relative;
             width: 100%;
-            height: 410px;
+            height: 420px;
             background-color: #ffffff;
             border: 2px solid #30363d;
             border-radius: 10px;
@@ -731,17 +788,19 @@
         }
 
         .ppt-img-box {
-            width: 210px;
-            background-color: #ffffff;
+            width: 225px;
+            background-color: rgba(255, 255, 255, 0.96);
+            color: #111827;
             overflow: hidden;
         }
 
         .ppt-img-box img {
-            width: 100%;
-            max-height: 190px;
+            max-width: 165px;
+            max-height: 145px;
             object-fit: contain;
             display: block;
             padding: 4px;
+            transform-origin: center center;
         }
 
         .ppt-shape-box {
@@ -762,7 +821,8 @@
             background: transparent !important;
             pointer-events: none !important;
         }
-        .ppt-stage.present-mode .ppt-item-header {
+        .ppt-stage.present-mode .ppt-item-header,
+        .ppt-stage.present-mode .img-controls-panel {
             display: none !important;
         }
 
@@ -971,7 +1031,6 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // Menu "Altre opzioni"
         const moreMenuBtn = document.getElementById('more-menu-btn');
         const moreDropdown = document.getElementById('more-dropdown');
         moreMenuBtn.addEventListener('click', (e) => {
@@ -1010,6 +1069,159 @@
         let docDrawItems = [];
         let isDocDrawing = false;
         let currentDocDraft = null;
+
+        function applyImageTransforms(imgEl, transformState) {
+            const scale = Number(transformState.scale ?? 1);
+            const rotate = Number(transformState.rotate ?? 0);
+            const opacity = Number(transformState.opacity ?? 1);
+            const crop = Number(transformState.crop ?? 0);
+
+            imgEl.style.transform = `scale(${scale}) rotate(${rotate}deg)`;
+            imgEl.style.opacity = String(opacity);
+            imgEl.style.clipPath = crop > 0 ? `inset(${crop}% ${crop}% ${crop}% ${crop}%)` : 'none';
+        }
+
+        function buildImageControlsPanel(stateObj, imgEl) {
+            const panel = document.createElement('div');
+            panel.className = 'img-controls-panel';
+
+            const scaleRow = document.createElement('div');
+            scaleRow.className = 'img-ctrl-row';
+            const scaleLabel = document.createElement('span');
+            const scaleInput = document.createElement('input');
+            scaleInput.type = 'range';
+            scaleInput.min = '0.3';
+            scaleInput.max = '2.2';
+            scaleInput.step = '0.05';
+            scaleInput.value = String(stateObj.scale ?? 1);
+
+            const updateScaleLabel = () => {
+                scaleLabel.textContent = `Scala: ${Math.round(Number(stateObj.scale) * 100)}%`;
+            };
+            updateScaleLabel();
+            scaleInput.addEventListener('input', () => {
+                stateObj.scale = parseFloat(scaleInput.value);
+                updateScaleLabel();
+                applyImageTransforms(imgEl, stateObj);
+            });
+            scaleRow.appendChild(scaleLabel);
+            scaleRow.appendChild(scaleInput);
+
+            const rotRow = document.createElement('div');
+            rotRow.className = 'img-ctrl-row';
+            const rotLabel = document.createElement('span');
+            const rotInput = document.createElement('input');
+            rotInput.type = 'range';
+            rotInput.min = '-180';
+            rotInput.max = '180';
+            rotInput.step = '1';
+            rotInput.value = String(stateObj.rotate ?? 0);
+
+            const updateRotLabel = () => {
+                rotLabel.textContent = `Ruota: ${Math.round(Number(stateObj.rotate))}°`;
+            };
+            updateRotLabel();
+            rotInput.addEventListener('input', () => {
+                stateObj.rotate = parseFloat(rotInput.value);
+                updateRotLabel();
+                applyImageTransforms(imgEl, stateObj);
+            });
+            rotRow.appendChild(rotLabel);
+            rotRow.appendChild(rotInput);
+
+            const cropRow = document.createElement('div');
+            cropRow.className = 'img-ctrl-row';
+            const cropLabel = document.createElement('span');
+            const cropInput = document.createElement('input');
+            cropInput.type = 'range';
+            cropInput.min = '0';
+            cropInput.max = '40';
+            cropInput.step = '1';
+            cropInput.value = String(stateObj.crop ?? 0);
+
+            const updateCropLabel = () => {
+                cropLabel.textContent = `Taglio: ${Math.round(Number(stateObj.crop))}%`;
+            };
+            updateCropLabel();
+            cropInput.addEventListener('input', () => {
+                stateObj.crop = parseFloat(cropInput.value);
+                updateCropLabel();
+                applyImageTransforms(imgEl, stateObj);
+            });
+            cropRow.appendChild(cropLabel);
+            cropRow.appendChild(cropInput);
+
+            const opRow = document.createElement('div');
+            opRow.className = 'img-ctrl-row';
+            const opLabel = document.createElement('span');
+            const opInput = document.createElement('input');
+            opInput.type = 'range';
+            opInput.min = '0.1';
+            opInput.max = '1';
+            opInput.step = '0.05';
+            opInput.value = String(stateObj.opacity ?? 1);
+
+            const updateOpLabel = () => {
+                opLabel.textContent = `Trasparenza: ${Math.round(Number(stateObj.opacity) * 100)}%`;
+            };
+            updateOpLabel();
+            opInput.addEventListener('input', () => {
+                stateObj.opacity = parseFloat(opInput.value);
+                updateOpLabel();
+                applyImageTransforms(imgEl, stateObj);
+            });
+            opRow.appendChild(opLabel);
+            opRow.appendChild(opInput);
+
+            const actionsRow = document.createElement('div');
+            actionsRow.className = 'img-ctrl-actions';
+
+            const rot90Btn = document.createElement('button');
+            rot90Btn.type = 'button';
+            rot90Btn.className = 'img-mini-btn';
+            rot90Btn.textContent = '↻ +90°';
+            rot90Btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                let nextDeg = (Number(stateObj.rotate || 0) + 90);
+                if (nextDeg > 180) nextDeg -= 360;
+                stateObj.rotate = nextDeg;
+                rotInput.value = String(nextDeg);
+                updateRotLabel();
+                applyImageTransforms(imgEl, stateObj);
+            });
+
+            const resetBtn = document.createElement('button');
+            resetBtn.type = 'button';
+            resetBtn.className = 'img-mini-btn';
+            resetBtn.textContent = 'Reset';
+            resetBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                stateObj.scale = 1;
+                stateObj.rotate = 0;
+                stateObj.crop = 0;
+                stateObj.opacity = 1;
+                scaleInput.value = '1';
+                rotInput.value = '0';
+                cropInput.value = '0';
+                opInput.value = '1';
+                updateScaleLabel();
+                updateRotLabel();
+                updateCropLabel();
+                updateOpLabel();
+                applyImageTransforms(imgEl, stateObj);
+            });
+
+            actionsRow.appendChild(rot90Btn);
+            actionsRow.appendChild(resetBtn);
+
+            panel.appendChild(scaleRow);
+            panel.appendChild(rotRow);
+            panel.appendChild(cropRow);
+            panel.appendChild(opRow);
+            panel.appendChild(actionsRow);
+
+            return panel;
+        }
 
         function resolveFallbackUserId() {
             const storedUid = localStorage.getItem('user_uid') || localStorage.getItem('uid');
@@ -1174,7 +1386,12 @@
             let dragging = false, startX = 0, startY = 0, origX = 0, origY = 0;
 
             const onStart = (ev) => {
-                if (ev.target.classList.contains('item-close-btn') || ev.target.tagName === 'INPUT' || ev.target.tagName === 'BUTTON') return;
+                if (
+                    ev.target.classList.contains('item-close-btn') ||
+                    ev.target.tagName === 'INPUT' ||
+                    ev.target.tagName === 'BUTTON' ||
+                    ev.target.tagName === 'SELECT'
+                ) return;
                 ev.preventDefault();
                 dragging = true;
                 const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
@@ -1237,13 +1454,19 @@
         };
 
         window.addFloatingImageBox = function (savedData = null) {
+            const imgState = {
+                scale: savedData?.scale ?? 1,
+                rotate: savedData?.rotate ?? 0,
+                crop: savedData?.crop ?? 0,
+                opacity: savedData?.opacity ?? 1
+            };
+
             const box = document.createElement('div');
             box.className = 'floating-image-box';
             box.dataset.kind = 'image';
             const offset = (floatingLayer.children.length * 24) % 140;
             box.style.left = savedData ? savedData.left : `${60 + offset}px`;
             box.style.top = savedData ? savedData.top : `${50 + offset}px`;
-            if (savedData && savedData.width) box.style.width = savedData.width;
 
             const bar = document.createElement('div');
             bar.className = 'floating-image-bar';
@@ -1266,9 +1489,15 @@
             applyBtn.className = 'img-apply-btn';
             applyBtn.textContent = 'Mostra';
 
+            const frame = document.createElement('div');
+            frame.className = 'floating-image-frame';
+
             const imgEl = document.createElement('img');
             imgEl.className = 'floating-image-preview';
             imgEl.alt = 'Immagine allegata';
+
+            const controlsPanel = buildImageControlsPanel(imgState, imgEl);
+            box._imgState = imgState;
 
             function updateImagePreview(src) {
                 const clean = (src || '').trim();
@@ -1279,6 +1508,7 @@
                 }
                 imgEl.src = clean;
                 imgEl.style.display = 'block';
+                applyImageTransforms(imgEl, imgState);
             }
 
             imgEl.onerror = () => {
@@ -1302,8 +1532,10 @@
 
             row.appendChild(urlInput);
             row.appendChild(applyBtn);
+            frame.appendChild(imgEl);
             body.appendChild(row);
-            body.appendChild(imgEl);
+            body.appendChild(controlsPanel);
+            body.appendChild(frame);
             box.appendChild(bar);
             box.appendChild(body);
             floatingLayer.appendChild(box);
@@ -1320,11 +1552,15 @@
             Array.from(floatingLayer.children).forEach(el => {
                 if (el.dataset.kind === 'image') {
                     const urlVal = el.querySelector('.img-url-input')?.value.trim() || '';
+                    const st = el._imgState || { scale: 1, rotate: 0, crop: 0, opacity: 1 };
                     floatingImages.push({
                         left: el.style.left,
                         top: el.style.top,
-                        width: el.style.width,
-                        src: urlVal
+                        src: urlVal,
+                        scale: st.scale,
+                        rotate: st.rotate,
+                        crop: st.crop,
+                        opacity: st.opacity
                     });
                 } else {
                     floatingTexts.push({
@@ -1581,7 +1817,8 @@
             });
             floatingImages.forEach(fi => {
                 if (fi.src) {
-                    extraBlocks.push(`<div style="margin-top:12px;"><img src="${escapeHtml(fi.src)}" style="max-width:320px;border-radius:6px;" alt="Immagine"></div>`);
+                    const st = `transform:scale(${fi.scale ?? 1}) rotate(${fi.rotate ?? 0}deg);opacity:${fi.opacity ?? 1};clip-path:${(fi.crop ?? 0) > 0 ? `inset(${fi.crop}% ${fi.crop}% ${fi.crop}% ${fi.crop}%)` : 'none'};max-width:320px;`;
+                    extraBlocks.push(`<div style="margin-top:16px;padding:12px;"><img src="${escapeHtml(fi.src)}" style="${st}" alt="Immagine"></div>`);
                 }
             });
 
@@ -1758,11 +1995,20 @@
                 el.classList.add('ppt-img-box');
                 head.innerHTML = '<span>Immagine</span>';
                 head.appendChild(delBtn);
+
+                const frame = document.createElement('div');
+                frame.className = 'floating-image-frame';
+
                 const img = document.createElement('img');
                 img.src = item.src || '';
                 img.alt = 'Immagine slide';
+                applyImageTransforms(img, item);
+
+                const panel = buildImageControlsPanel(item, img);
+                frame.appendChild(img);
                 el.appendChild(head);
-                el.appendChild(img);
+                el.appendChild(panel);
+                el.appendChild(frame);
             } else if (item.type === 'shape') {
                 el.classList.add('ppt-shape-box');
                 head.innerHTML = `<span>Forma</span>`;
@@ -1774,7 +2020,6 @@
                 el.appendChild(sc);
             }
 
-            // Aggiorna posizione nell'oggetto dati al rilascio
             const syncPos = () => {
                 item.left = el.style.left;
                 item.top = el.style.top;
@@ -1891,7 +2136,11 @@
                 type: 'image',
                 src: url.trim(),
                 left: '90px',
-                top: '60px'
+                top: '60px',
+                scale: 1,
+                rotate: 0,
+                crop: 0,
+                opacity: 1
             };
             slide.items.push(item);
             createPptItemDom(item);
