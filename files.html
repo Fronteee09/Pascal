@@ -26,7 +26,7 @@
         }
 
         .container {
-            max-width: 820px;
+            max-width: 880px;
             width: 100%;
         }
 
@@ -58,6 +58,26 @@
             box-shadow: 0 4px 12px rgba(0,0,0,0.3);
         }
 
+        .editor-container.fullscreen {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            max-width: none;
+            margin: 0;
+            border-radius: 0;
+            z-index: 9990;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .editor-container.fullscreen .doc-stage {
+            flex: 1;
+            min-height: 360px;
+            height: auto;
+        }
+
         .editor-top {
             display: flex;
             justify-content: space-between;
@@ -75,7 +95,7 @@
 
         .owner-badge {
             font-size: 0.78rem;
-            color: #8b949e;
+            color: #3fb950;
             background-color: #0d1117;
             border: 1px solid #30363d;
             padding: 4px 10px;
@@ -150,7 +170,7 @@
         .doc-stage {
             position: relative;
             width: 100%;
-            height: 340px;
+            height: 380px;
             background-color: #ffffff;
             border: 1px solid #30363d;
             border-radius: 0 0 6px 6px;
@@ -162,12 +182,37 @@
             width: 100%;
             height: 100%;
             color: #24292f;
-            padding: 14px;
+            padding: 18px 22px;
             font-size: 1rem;
-            line-height: 1.5;
+            line-height: 1.55;
             overflow-y: auto;
             outline: none;
             z-index: 2;
+        }
+
+        /* Opzioni di impaginazione */
+        .doc-stage.layout-a4 .white-editor {
+            max-width: 620px;
+            margin: 0 auto;
+            padding: 28px 36px;
+            border-left: 1px dashed #cbd5e1;
+            border-right: 1px dashed #cbd5e1;
+        }
+
+        .doc-stage.layout-columns .white-editor {
+            column-count: 2;
+            column-gap: 28px;
+            column-rule: 1px solid #cbd5e1;
+        }
+
+        .doc-stage.layout-lined .white-editor {
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 27px,
+                rgba(59, 130, 246, 0.22) 28px
+            );
+            line-height: 28px;
         }
 
         .white-editor:empty::before {
@@ -207,27 +252,40 @@
             pointer-events: none;
         }
 
-        .floating-text-box {
+        .floating-text-box,
+        .floating-image-box {
             position: absolute;
-            min-width: 150px;
-            min-height: 54px;
-            background-color: rgba(255, 255, 255, 0.95);
+            min-width: 160px;
+            background-color: rgba(255, 255, 255, 0.96);
             color: #1f2328;
-            border: 1.5px dashed #58a6ff;
+            border: 1.5px solid #58a6ff;
             border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
             display: flex;
             flex-direction: column;
             pointer-events: auto;
             overflow: hidden;
         }
 
-        .floating-text-bar {
+        .floating-text-box {
+            min-height: 54px;
+            border-style: dashed;
+        }
+
+        .floating-image-box {
+            width: 210px;
+            min-height: 120px;
+            resize: both;
+        }
+
+        .floating-text-bar,
+        .floating-image-bar {
             background-color: #eef4ff;
-            padding: 3px 8px;
+            padding: 4px 8px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 6px;
             cursor: grab;
             user-select: none;
             font-size: 0.72rem;
@@ -235,7 +293,8 @@
             color: #1f6feb;
             border-bottom: 1px solid #d0e2ff;
         }
-        .floating-text-bar:active { cursor: grabbing; }
+        .floating-text-bar:active,
+        .floating-image-bar:active { cursor: grabbing; }
 
         .floating-text-content {
             padding: 6px 10px;
@@ -243,6 +302,48 @@
             line-height: 1.35;
             outline: none;
             min-height: 28px;
+        }
+
+        .floating-image-body {
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+        }
+
+        .img-url-row {
+            display: flex;
+            gap: 4px;
+        }
+
+        .img-url-input {
+            flex: 1;
+            padding: 4px 6px !important;
+            font-size: 0.75rem !important;
+            background-color: #f8fafc !important;
+            color: #1f2328 !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 4px !important;
+        }
+
+        .img-apply-btn {
+            background-color: #1f6feb;
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .floating-image-preview {
+            max-width: 100%;
+            max-height: 160px;
+            object-fit: contain;
+            border-radius: 4px;
+            display: none;
         }
 
         .item-close-btn {
@@ -257,17 +358,18 @@
 
         .action-bar {
             display: flex;
-            gap: 12px;
+            gap: 10px;
             margin-top: 14px;
             flex-wrap: wrap;
         }
 
         .btn-main {
             flex: 1;
+            min-width: 140px;
             background-color: #238636;
             color: white;
             border: 1px solid #2ea043;
-            padding: 10px;
+            padding: 10px 14px;
             border-radius: 6px;
             font-weight: 600;
             cursor: pointer;
@@ -277,16 +379,29 @@
 
         .btn-projects {
             flex: 1;
+            min-width: 140px;
             background-color: #21262d;
             color: #58a6ff;
             border: 1px solid #30363d;
-            padding: 10px;
+            padding: 10px 14px;
             border-radius: 6px;
             font-weight: 600;
             cursor: pointer;
             text-align: center;
         }
         .btn-projects:hover { background-color: #30363d; border-color: #58a6ff; color: #fff; }
+
+        .btn-export {
+            background-color: #1f6feb;
+            color: #ffffff;
+            border: 1px solid #388bfd;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+        .btn-export:hover { background-color: #388bfd; }
 
         .modal-overlay {
             display: none;
@@ -303,7 +418,7 @@
             background-color: #161b22;
             border: 1px solid #30363d;
             border-radius: 12px;
-            max-width: 500px;
+            max-width: 520px;
             width: 100%;
             padding: 24px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
@@ -334,7 +449,7 @@
 
         .projects-list {
             overflow-y: auto;
-            max-height: 300px;
+            max-height: 320px;
             display: flex;
             flex-direction: column;
             gap: 10px;
@@ -397,10 +512,10 @@
             </div>
         </header>
 
-        <div class="editor-container">
+        <div class="editor-container" id="editor-container">
             <div class="editor-top">
                 <div class="editor-title">Crea o Modifica Documento</div>
-                <span class="owner-badge" id="owner-badge">Spazio personale</span>
+                <span class="owner-badge" id="owner-badge">Sincronizzazione account</span>
             </div>
 
             <div class="input-group">
@@ -411,6 +526,7 @@
                 <button class="tool-btn active" id="btn-mode-text" type="button" onclick="setDocMode('text')">✍️ Testo</button>
                 <button class="tool-btn" id="btn-mode-draw" type="button" onclick="setDocMode('draw')">🎨 Disegno</button>
                 <button class="tool-btn" type="button" onclick="addFloatingText()">💬 Testo volante</button>
+                <button class="tool-btn" type="button" onclick="addFloatingImageBox()">🖼️ Box Immagine</button>
 
                 <button class="tool-btn" type="button" onmousedown="event.preventDefault(); document.execCommand('bold', false, null)"><b>B</b></button>
                 <button class="tool-btn" type="button" onmousedown="event.preventDefault(); document.execCommand('italic', false, null)"><i>I</i></button>
@@ -422,6 +538,16 @@
                     <option value="5">Grande</option>
                     <option value="6">Molto grande</option>
                 </select>
+
+                <select id="layout-select" onchange="changePageLayout(this.value)" title="Impaginazione">
+                    <option value="standard" selected>Impaginazione: Standard</option>
+                    <option value="a4">Impaginazione: Foglio A4</option>
+                    <option value="columns">Impaginazione: 2 Colonne</option>
+                    <option value="lined">Impaginazione: A righe</option>
+                </select>
+
+                <button class="tool-btn" type="button" onmousedown="event.preventDefault(); document.execCommand('justifyLeft', false, null)" title="Allinea a sinistra">≡</button>
+                <button class="tool-btn" type="button" onmousedown="event.preventDefault(); document.execCommand('justifyCenter', false, null)" title="Centra testo">≣</button>
 
                 <select id="doc-shape-select" style="display:none;" title="Strumento disegno">
                     <option value="pen">✏️ Penna</option>
@@ -442,6 +568,8 @@
                 <div style="display: flex; align-items: center; gap: 6px; color: #c9d1d9; font-size: 0.85rem;">
                     Colore: <input type="color" id="color-picker" onchange="handleColorChange(this.value)" value="#24292f">
                 </div>
+
+                <button class="tool-btn" id="btn-fullscreen" type="button" onclick="toggleDocFullscreen()">⛶ Schermo intero</button>
             </div>
 
             <div class="doc-stage" id="doc-stage">
@@ -451,8 +579,10 @@
             </div>
 
             <div class="action-bar">
-                <button class="btn-main" onclick="saveFile()">Salva File</button>
-                <button class="btn-projects" onclick="openProjectsModal()">I miei progetti</button>
+                <button class="btn-main" onclick="saveFile()">💾 Salva sull'Account</button>
+                <button class="btn-projects" onclick="openProjectsModal()">📁 I miei documenti</button>
+                <button class="btn-export" type="button" onclick="exportAsPdf()">📄 Scarica PDF</button>
+                <button class="btn-export" type="button" onclick="exportAsWordDoc()">📝 Scarica .DOC</button>
             </div>
             <p id="save-status" class="status-msg"></p>
         </div>
@@ -461,14 +591,41 @@
     <div class="modal-overlay" id="projects-modal">
         <div class="modal-box">
             <div class="modal-header">
-                <span class="modal-title">📁 I tuoi Progetti / File Salvati</span>
+                <span class="modal-title">📁 I tuoi Documenti sull'Account</span>
                 <button class="close-modal" onclick="closeProjectsModal()">×</button>
             </div>
             <div class="projects-list" id="projects-list-container"></div>
         </div>
     </div>
 
-    <script>
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            setDoc,
+            getDocs,
+            deleteDoc
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBiTdOYbEMcxcFECQcl6aJWTZaei4lmQ3E",
+            authDomain: "pascal-b0d51.firebaseapp.com",
+            projectId: "pascal-b0d51",
+            storageBucket: "pascal-b0d51.firebasestorage.app",
+            messagingSenderId: "216010606072",
+            appId: "1:216010606072:web:faeecf8f2f806ce9c3820d",
+            measurementId: "G-SCN8C392NJ"
+        };
+
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const editorContainer = document.getElementById('editor-container');
+        const btnFullscreen = document.getElementById('btn-fullscreen');
         const fileContent = document.getElementById('file-content');
         const fileNameInput = document.getElementById('file-name');
         const saveStatus = document.getElementById('save-status');
@@ -485,16 +642,16 @@
         const docDrawSize = document.getElementById('doc-draw-size');
         const btnClearDraw = document.getElementById('btn-clear-draw');
         const colorPicker = document.getElementById('color-picker');
+        const layoutSelect = document.getElementById('layout-select');
 
+        let currentAuthUser = null;
         let currentUserId = 'guest_local';
+        let currentLayout = 'standard';
         let docDrawItems = [];
         let isDocDrawing = false;
         let currentDocDraft = null;
 
-        function resolveCurrentUserId() {
-            if (window.firebase && typeof firebase.auth === 'function' && firebase.auth().currentUser) {
-                return firebase.auth().currentUser.uid;
-            }
+        function resolveFallbackUserId() {
             const storedUid = localStorage.getItem('user_uid') || localStorage.getItem('uid');
             if (storedUid) return storedUid;
 
@@ -507,20 +664,53 @@
         }
 
         function refreshOwnerBadge() {
-            currentUserId = resolveCurrentUserId();
-            ownerBadge.textContent = `Visibile solo al tuo account (${currentUserId.slice(0, 8)}…)`;
+            if (currentAuthUser) {
+                currentUserId = currentAuthUser.uid;
+                ownerBadge.textContent = `Account sincronizzato (${currentAuthUser.uid.slice(0, 8)}…)`;
+            } else {
+                currentUserId = resolveFallbackUserId();
+                ownerBadge.textContent = `Solo locale (accedi per sincronizzare sull'account)`;
+            }
         }
 
-        function getStorageKey() {
-            return `pascal_saved_files_v2_${currentUserId}`;
+        function getLocalStorageKey() {
+            return `pascal_saved_files_v3_${currentUserId}`;
         }
 
-        if (window.firebase && typeof firebase.auth === 'function') {
-            firebase.auth().onAuthStateChanged(() => {
-                refreshOwnerBadge();
-                if (modal.style.display === 'flex') renderProjectsList();
-            });
+        function getUserDocsCollection() {
+            return collection(db, 'users', currentAuthUser.uid, 'documents');
         }
+
+        function docSlugId(name) {
+            return encodeURIComponent(name.trim().toLowerCase().replace(/\s+/g, '_'));
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            currentAuthUser = user || null;
+            if (user) {
+                localStorage.setItem('user_uid', user.uid);
+            }
+            refreshOwnerBadge();
+            if (modal.style.display === 'flex') {
+                renderProjectsList();
+            }
+        });
+
+        window.toggleDocFullscreen = function () {
+            const isFs = editorContainer.classList.toggle('fullscreen');
+            btnFullscreen.textContent = isFs ? '✕ Esci schermo intero' : '⛶ Schermo intero';
+            setTimeout(resizeDocCanvas, 60);
+        };
+
+        window.changePageLayout = function (layout) {
+            currentLayout = layout || 'standard';
+            docStage.classList.remove('layout-a4', 'layout-columns', 'layout-lined');
+            if (currentLayout === 'a4') docStage.classList.add('layout-a4');
+            if (currentLayout === 'columns') docStage.classList.add('layout-columns');
+            if (currentLayout === 'lined') docStage.classList.add('layout-lined');
+            layoutSelect.value = currentLayout;
+            resizeDocCanvas();
+        };
 
         function resizeDocCanvas() {
             const rect = docStage.getBoundingClientRect();
@@ -569,12 +759,12 @@
             if (preview) drawDocShape(docCtx, preview);
         }
 
-        function clearDocDrawing() {
+        window.clearDocDrawing = function () {
             docDrawItems = [];
             redrawDocCanvas();
-        }
+        };
 
-        function setDocMode(mode) {
+        window.setDocMode = function (mode) {
             const drawOn = mode === 'draw';
             docStage.classList.toggle('draw-active', drawOn);
             btnModeText.classList.toggle('active', !drawOn);
@@ -587,25 +777,25 @@
             } else {
                 fileContent.focus();
             }
-        }
+        };
 
-        function changeFontSize(size) {
+        window.changeFontSize = function (size) {
             fileContent.focus();
             document.execCommand('fontSize', false, size);
-        }
+        };
 
-        function handleColorChange(color) {
+        window.handleColorChange = function (color) {
             if (!docStage.classList.contains('draw-active')) {
                 fileContent.focus();
                 document.execCommand('foreColor', false, color);
             }
-        }
+        };
 
         function enableBoxDrag(box, handle) {
             let dragging = false, startX = 0, startY = 0, origX = 0, origY = 0;
 
             const onStart = (ev) => {
-                if (ev.target.classList.contains('item-close-btn')) return;
+                if (ev.target.classList.contains('item-close-btn') || ev.target.tagName === 'INPUT' || ev.target.tagName === 'BUTTON') return;
                 ev.preventDefault();
                 dragging = true;
                 const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
@@ -634,9 +824,10 @@
             window.addEventListener('touchend', onEnd);
         }
 
-        function addFloatingText(savedData = null) {
+        window.addFloatingText = function (savedData = null) {
             const box = document.createElement('div');
             box.className = 'floating-text-box';
+            box.dataset.kind = 'text';
             const offset = (floatingLayer.children.length * 22) % 140;
             box.style.left = savedData ? savedData.left : `${36 + offset}px`;
             box.style.top = savedData ? savedData.top : `${36 + offset}px`;
@@ -660,14 +851,108 @@
             box.appendChild(bar);
             box.appendChild(body);
             floatingLayer.appendChild(box);
-        }
+        };
 
-        function getFloatingTextsSnapshot() {
-            return Array.from(floatingLayer.children).map(box => ({
-                left: box.style.left,
-                top: box.style.top,
-                html: box.querySelector('.floating-text-content').innerHTML
-            }));
+        window.addFloatingImageBox = function (savedData = null) {
+            const box = document.createElement('div');
+            box.className = 'floating-image-box';
+            box.dataset.kind = 'image';
+            const offset = (floatingLayer.children.length * 24) % 140;
+            box.style.left = savedData ? savedData.left : `${60 + offset}px`;
+            box.style.top = savedData ? savedData.top : `${50 + offset}px`;
+            if (savedData && savedData.width) box.style.width = savedData.width;
+
+            const bar = document.createElement('div');
+            bar.className = 'floating-image-bar';
+            bar.innerHTML = `<span>🖼️ Box Immagine</span><button class="item-close-btn" type="button" title="Elimina box">✕</button>`;
+
+            const body = document.createElement('div');
+            body.className = 'floating-image-body';
+
+            const row = document.createElement('div');
+            row.className = 'img-url-row';
+
+            const urlInput = document.createElement('input');
+            urlInput.type = 'text';
+            urlInput.className = 'img-url-input';
+            urlInput.placeholder = 'Incolla link immagine (https://...)';
+            urlInput.value = savedData && savedData.src ? savedData.src : '';
+
+            const applyBtn = document.createElement('button');
+            applyBtn.type = 'button';
+            applyBtn.className = 'img-apply-btn';
+            applyBtn.textContent = 'Mostra';
+
+            const imgEl = document.createElement('img');
+            imgEl.className = 'floating-image-preview';
+            imgEl.alt = 'Immagine allegata';
+
+            function updateImagePreview(src) {
+                const clean = (src || '').trim();
+                if (!clean) {
+                    imgEl.removeAttribute('src');
+                    imgEl.style.display = 'none';
+                    return;
+                }
+                imgEl.src = clean;
+                imgEl.style.display = 'block';
+            }
+
+            imgEl.onerror = () => {
+                imgEl.style.display = 'none';
+            };
+
+            applyBtn.addEventListener('click', () => updateImagePreview(urlInput.value));
+            urlInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    updateImagePreview(urlInput.value);
+                }
+            });
+
+            bar.querySelector('.item-close-btn').addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                box.remove();
+            });
+
+            enableBoxDrag(box, bar);
+
+            row.appendChild(urlInput);
+            row.appendChild(applyBtn);
+            body.appendChild(row);
+            body.appendChild(imgEl);
+            box.appendChild(bar);
+            box.appendChild(body);
+            floatingLayer.appendChild(box);
+
+            if (savedData && savedData.src) {
+                updateImagePreview(savedData.src);
+            }
+        };
+
+        function getFloatingElementsSnapshot() {
+            const floatingTexts = [];
+            const floatingImages = [];
+
+            Array.from(floatingLayer.children).forEach(el => {
+                if (el.dataset.kind === 'image') {
+                    const urlVal = el.querySelector('.img-url-input')?.value.trim() || '';
+                    floatingImages.push({
+                        left: el.style.left,
+                        top: el.style.top,
+                        width: el.style.width,
+                        src: urlVal
+                    });
+                } else {
+                    floatingTexts.push({
+                        left: el.style.left,
+                        top: el.style.top,
+                        html: el.querySelector('.floating-text-content')?.innerHTML || ''
+                    });
+                }
+            });
+
+            return { floatingTexts, floatingImages };
         }
 
         function getDocPos(ev) {
@@ -723,13 +1008,31 @@
         window.addEventListener('touchmove', onDocDrawMove, { passive: false });
         window.addEventListener('touchend', onDocDrawEnd);
 
-        function saveFile() {
+        function buildDocumentPayload(name) {
+            const { floatingTexts, floatingImages } = getFloatingElementsSnapshot();
+            return {
+                title: name,
+                ownerId: currentUserId,
+                layout: currentLayout,
+                content: fileContent.innerHTML.trim(),
+                drawItems: docDrawItems,
+                floatingTexts,
+                floatingImages,
+                updatedAt: new Date().toISOString(),
+                date: new Date().toLocaleDateString('it-IT')
+            };
+        }
+
+        window.saveFile = async function () {
             refreshOwnerBadge();
             const name = fileNameInput.value.trim();
-            const content = fileContent.innerHTML.trim();
-            const floatingTexts = getFloatingTextsSnapshot();
-            const hasDrawing = docDrawItems.length > 0;
-            const hasFloating = floatingTexts.length > 0;
+            const { floatingTexts, floatingImages } = getFloatingElementsSnapshot();
+            const hasContent = Boolean(
+                fileContent.innerText.trim() ||
+                docDrawItems.length > 0 ||
+                floatingTexts.length > 0 ||
+                floatingImages.length > 0
+            );
 
             if (!name) {
                 saveStatus.style.color = '#f85149';
@@ -737,83 +1040,116 @@
                 return;
             }
 
-            if (!fileContent.innerText.trim() && !hasDrawing && !hasFloating) {
+            if (!hasContent) {
                 saveStatus.style.color = '#f85149';
                 saveStatus.textContent = "Il file è vuoto.";
                 return;
             }
 
-            const key = getStorageKey();
-            let savedFiles = JSON.parse(localStorage.getItem(key)) || {};
-            savedFiles[name] = {
-                ownerId: currentUserId,
-                content: content,
-                drawItems: docDrawItems,
-                floatingTexts: floatingTexts,
-                date: new Date().toLocaleDateString('it-IT')
-            };
+            const payload = buildDocumentPayload(name);
+            const docId = docSlugId(name) || ('doc_' + Date.now());
 
-            localStorage.setItem(key, JSON.stringify(savedFiles));
+            // Salva anche in locale come copia di emergenza
+            const localKey = getLocalStorageKey();
+            const localFiles = JSON.parse(localStorage.getItem(localKey)) || {};
+            localFiles[docId] = { id: docId, ...payload };
+            localStorage.setItem(localKey, JSON.stringify(localFiles));
 
-            saveStatus.style.color = '#3fb950';
-            saveStatus.textContent = `File "${name}" salvato nel tuo spazio privato!`;
+            if (currentAuthUser) {
+                try {
+                    saveStatus.style.color = '#58a6ff';
+                    saveStatus.textContent = "Salvataggio sull'account in corso...";
+                    await setDoc(doc(getUserDocsCollection(), docId), payload, { merge: true });
+                    saveStatus.style.color = '#3fb950';
+                    saveStatus.textContent = `Documento "${name}" salvato sull'intero account!`;
+                } catch (err) {
+                    console.error("Errore Firestore:", err);
+                    saveStatus.style.color = '#f85149';
+                    saveStatus.textContent = "Salvato in locale; verifica i permessi Firestore per sincronizzare sull'account.";
+                }
+            } else {
+                saveStatus.style.color = '#3fb950';
+                saveStatus.textContent = `Documento "${name}" salvato su questo dispositivo (accedi per salvarlo su tutto l'account).`;
+            }
 
-            setTimeout(() => { saveStatus.textContent = ''; }, 3000);
-        }
+            setTimeout(() => { saveStatus.textContent = ''; }, 3500);
+        };
 
-        function openProjectsModal() {
+        window.openProjectsModal = function () {
             refreshOwnerBadge();
             renderProjectsList();
             modal.style.display = 'flex';
-        }
+        };
 
-        function closeProjectsModal() {
+        window.closeProjectsModal = function () {
             modal.style.display = 'none';
+        };
+
+        async function fetchAccountDocuments() {
+            const localKey = getLocalStorageKey();
+            const localMap = JSON.parse(localStorage.getItem(localKey)) || {};
+
+            if (!currentAuthUser) {
+                return Object.entries(localMap).map(([id, item]) => ({ id, ...item }));
+            }
+
+            try {
+                const snap = await getDocs(getUserDocsCollection());
+                const cloudList = [];
+                snap.forEach(d => {
+                    cloudList.push({ id: d.id, ...d.data() });
+                });
+                return cloudList;
+            } catch (err) {
+                console.error("Errore lettura documenti account:", err);
+                return Object.entries(localMap).map(([id, item]) => ({ id, ...item }));
+            }
         }
 
-        function renderProjectsList() {
-            const key = getStorageKey();
-            let savedFiles = JSON.parse(localStorage.getItem(key)) || {};
-            const keys = Object.keys(savedFiles);
+        let cachedDocsMap = {};
 
-            if (keys.length === 0) {
-                projectsListContainer.innerHTML = `<p style="text-align:center; color:#8b949e; padding: 20px;">Nessun file salvato nel tuo account al momento.</p>`;
+        async function renderProjectsList() {
+            projectsListContainer.innerHTML = `<p style="text-align:center; color:#8b949e; padding: 20px;">Caricamento documenti...</p>`;
+            const list = await fetchAccountDocuments();
+            cachedDocsMap = {};
+
+            if (!list.length) {
+                projectsListContainer.innerHTML = `<p style="text-align:center; color:#8b949e; padding: 20px;">Nessun documento salvato sull'account al momento.</p>`;
                 return;
             }
 
-            let html = '';
-            keys.forEach(fileName => {
-                const fileData = savedFiles[fileName];
-                if (fileData.ownerId && fileData.ownerId !== currentUserId) return;
+            list.forEach(item => {
+                cachedDocsMap[item.id] = item;
+            });
 
+            projectsListContainer.innerHTML = list.map(fileData => {
                 const tempDiv = document.createElement('div');
                 tempDiv.innerHTML = fileData.content || '';
-                const previewText = (tempDiv.textContent || tempDiv.innerText || "").trim() || "Documento con disegni/note";
+                const previewText = (tempDiv.textContent || tempDiv.innerText || "").trim() || "Documento con disegni/immagini/note";
+                const safeId = escapeHtml(fileData.id);
+                const title = escapeHtml(fileData.title || fileData.id);
 
-                html += `
+                return `
                     <div class="project-item">
-                        <div class="project-info" onclick="loadFile('${fileName.replace(/'/g, "\\'")}')">
-                            <div class="project-name">${escapeHtml(fileName)}</div>
+                        <div class="project-info" onclick="loadFileById('${safeId}')">
+                            <div class="project-name">${title}</div>
                             <div class="project-preview">${escapeHtml(previewText)}</div>
                         </div>
                         <div class="project-actions">
-                            <button class="btn-load" onclick="loadFile('${fileName.replace(/'/g, "\\'")}')">Apri</button>
-                            <button class="btn-delete" onclick="deleteFile('${fileName.replace(/'/g, "\\'")}')">Elimina</button>
+                            <button class="btn-load" onclick="loadFileById('${safeId}')">Apri</button>
+                            <button class="btn-delete" onclick="deleteFileById('${safeId}')">Elimina</button>
                         </div>
                     </div>
                 `;
-            });
-
-            projectsListContainer.innerHTML = html || `<p style="text-align:center; color:#8b949e; padding: 20px;">Nessun file salvato nel tuo account al momento.</p>`;
+            }).join('');
         }
 
-        function loadFile(fileName) {
-            const key = getStorageKey();
-            let savedFiles = JSON.parse(localStorage.getItem(key)) || {};
-            const data = savedFiles[fileName];
-            if (!data || (data.ownerId && data.ownerId !== currentUserId)) return;
+        window.loadFileById = function (docId) {
+            const data = cachedDocsMap[docId];
+            if (!data) return;
 
-            fileNameInput.value = fileName;
+            fileNameInput.value = data.title || '';
+            changePageLayout(data.layout || 'standard');
             fileContent.innerHTML = data.content || '';
             docDrawItems = Array.isArray(data.drawItems) ? data.drawItems : [];
             redrawDocCanvas();
@@ -822,17 +1158,107 @@
             if (Array.isArray(data.floatingTexts)) {
                 data.floatingTexts.forEach(ft => addFloatingText(ft));
             }
+            if (Array.isArray(data.floatingImages)) {
+                data.floatingImages.forEach(fi => addFloatingImageBox(fi));
+            }
             closeProjectsModal();
+        };
+
+        window.deleteFileById = async function (docId) {
+            const data = cachedDocsMap[docId];
+            const label = data?.title || docId;
+            if (!confirm(`Vuoi davvero eliminare il documento "${label}"?`)) return;
+
+            const localKey = getLocalStorageKey();
+            const localFiles = JSON.parse(localStorage.getItem(localKey)) || {};
+            delete localFiles[docId];
+            localStorage.setItem(localKey, JSON.stringify(localFiles));
+
+            if (currentAuthUser) {
+                try {
+                    await deleteDoc(doc(getUserDocsCollection(), docId));
+                } catch (err) {
+                    console.error("Errore eliminazione cloud:", err);
+                }
+            }
+
+            renderProjectsList();
+        };
+
+        function buildPrintableHtml() {
+            const title = fileNameInput.value.trim() || 'Documento Pascal';
+            const { floatingTexts, floatingImages } = getFloatingElementsSnapshot();
+
+            // Combina il canvas di disegno come immagine se presente
+            const drawDataUrl = docDrawItems.length > 0 ? docCanvas.toDataURL('image/png') : '';
+
+            const extraBlocks = [];
+            if (drawDataUrl) {
+                extraBlocks.push(`<div style="margin-top:16px;"><img src="${drawDataUrl}" style="max-width:100%;border:1px solid #cbd5e1;border-radius:6px;" alt="Disegno"></div>`);
+            }
+            floatingTexts.forEach(ft => {
+                extraBlocks.push(`<div style="margin-top:12px;padding:10px;border:1px dashed #2563eb;border-radius:6px;background:#f8fafc;">${ft.html}</div>`);
+            });
+            floatingImages.forEach(fi => {
+                if (fi.src) {
+                    extraBlocks.push(`<div style="margin-top:12px;"><img src="${escapeHtml(fi.src)}" style="max-width:320px;border-radius:6px;" alt="Immagine"></div>`);
+                }
+            });
+
+            const colStyle = currentLayout === 'columns' ? 'column-count:2;column-gap:24px;' : '';
+            const maxWStyle = currentLayout === 'a4' ? 'max-width:680px;margin:0 auto;' : '';
+
+            return `<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>${escapeHtml(title)}</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; color: #111827; padding: 28px; line-height: 1.55; }
+  .doc-wrap { ${maxWStyle} ${colStyle} }
+  h1 { font-size: 22px; margin-bottom: 16px; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
+</style>
+</head>
+<body>
+  <div class="doc-wrap">
+    <h1>${escapeHtml(title)}</h1>
+    <div>${fileContent.innerHTML}</div>
+    ${extraBlocks.join('')}
+  </div>
+</body>
+</html>`;
         }
 
-        function deleteFile(fileName) {
-            if (!confirm(`Vuoi davvero eliminare il file "${fileName}"?`)) return;
-            const key = getStorageKey();
-            let savedFiles = JSON.parse(localStorage.getItem(key)) || {};
-            delete savedFiles[fileName];
-            localStorage.setItem(key, JSON.stringify(savedFiles));
-            renderProjectsList();
-        }
+        window.exportAsPdf = function () {
+            const printWin = window.open('', '_blank', 'width=820,height=680');
+            if (!printWin) {
+                saveStatus.style.color = '#f85149';
+                saveStatus.textContent = "Consenti i pop-up per esportare in PDF.";
+                return;
+            }
+            printWin.document.open();
+            printWin.document.write(buildPrintableHtml());
+            printWin.document.close();
+            printWin.focus();
+            setTimeout(() => {
+                printWin.print();
+            }, 350);
+        };
+
+        window.exportAsWordDoc = function () {
+            const title = fileNameInput.value.trim() || 'Documento Pascal';
+            const htmlDoc = buildPrintableHtml();
+            const blob = new Blob(['\ufeff', htmlDoc], { type: 'application/msword;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const slug = title.toLowerCase().replace(/[^a-z0-9-_]+/gi, '_') || 'documento_pascal';
+            a.href = url;
+            a.download = `${slug}.doc`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        };
 
         function escapeHtml(text) {
             return String(text || '')
