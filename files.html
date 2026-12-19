@@ -461,7 +461,6 @@
             transition: transform 0.08s linear, opacity 0.08s linear, clip-path 0.08s linear;
         }
 
-        /* Modalità Anteprima: mostra solo l'immagine senza box */
         .doc-stage.preview-only .white-editor {
             pointer-events: none;
         }
@@ -661,7 +660,6 @@
 
         .status-msg { text-align: center; font-size: 0.85rem; margin-top: 8px; color: #3fb950; }
 
-        /* Stili Editor PowerPoint */
         .ppt-toolbar {
             display: flex;
             gap: 8px;
@@ -881,6 +879,17 @@
                 <button class="tool-btn" type="button" onmousedown="event.preventDefault(); document.execCommand('bold', false, null)"><b>B</b></button>
                 <button class="tool-btn" type="button" onmousedown="event.preventDefault(); document.execCommand('italic', false, null)"><i>I</i></button>
 
+                <select id="font-select" onchange="changeFontFamily(this.value)" title="Tipo di carattere (Font)">
+                    <option value="" disabled selected>Font</option>
+                    <option value="Arial, Helvetica, sans-serif">Arial / Sans</option>
+                    <option value="Georgia, 'Times New Roman', serif">Georgia / Classico</option>
+                    <option value="'Times New Roman', Times, serif">Times New Roman</option>
+                    <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+                    <option value="Verdana, Geneva, sans-serif">Verdana</option>
+                    <option value="'Courier New', Courier, monospace">Courier / Macchina da scrivere</option>
+                    <option value="monospace">Monospace</option>
+                </select>
+
                 <select id="size-select" onchange="changeFontSize(this.value)" title="Grandezza testo">
                     <option value="" disabled selected>Grandezza</option>
                     <option value="2">Piccolo</option>
@@ -938,7 +947,6 @@
         </div>
     </div>
 
-    <!-- Modale Documenti Salvati -->
     <div class="modal-overlay" id="projects-modal">
         <div class="modal-box">
             <div class="modal-header">
@@ -949,7 +957,6 @@
         </div>
     </div>
 
-    <!-- Modale Editor PowerPoint -->
     <div class="modal-overlay" id="ppt-modal">
         <div class="modal-box ppt-modal-box">
             <div class="modal-header">
@@ -1061,10 +1068,12 @@
         const btnClearDraw = document.getElementById('btn-clear-draw');
         const colorPicker = document.getElementById('color-picker');
         const layoutSelect = document.getElementById('layout-select');
+        const fontSelect = document.getElementById('font-select');
 
         let currentAuthUser = null;
         let currentUserId = 'guest_local';
         let currentLayout = 'standard';
+        let currentFont = '';
         let isPreviewOnly = false;
         let docDrawItems = [];
         let isDocDrawing = false;
@@ -1302,6 +1311,15 @@
             resizeDocCanvas();
         };
 
+        window.changeFontFamily = function (fontVal) {
+            if (!fontVal) return;
+            currentFont = fontVal;
+            fileContent.focus();
+            document.execCommand('fontName', false, fontVal);
+            fileContent.style.fontFamily = fontVal;
+            fontSelect.value = fontVal;
+        };
+
         function resizeDocCanvas() {
             const rect = docStage.getBoundingClientRect();
             if (rect.width === 0 || rect.height === 0) return;
@@ -1439,6 +1457,7 @@
             const body = document.createElement('div');
             body.className = 'floating-text-content';
             body.contentEditable = isPreviewOnly ? 'false' : 'true';
+            if (currentFont) body.style.fontFamily = currentFont;
             body.innerHTML = savedData ? savedData.html : 'Nota volante...';
 
             bar.querySelector('.item-close-btn').addEventListener('click', (ev) => {
@@ -1633,6 +1652,7 @@
                 title: name,
                 ownerId: currentUserId,
                 layout: currentLayout,
+                fontFamily: currentFont,
                 content: fileContent.innerHTML.trim(),
                 drawItems: docDrawItems,
                 floatingTexts,
@@ -1768,6 +1788,15 @@
 
             fileNameInput.value = data.title || '';
             changePageLayout(data.layout || 'standard');
+            if (data.fontFamily) {
+                currentFont = data.fontFamily;
+                fileContent.style.fontFamily = data.fontFamily;
+                fontSelect.value = data.fontFamily;
+            } else {
+                currentFont = '';
+                fileContent.style.fontFamily = '';
+                fontSelect.selectedIndex = 0;
+            }
             fileContent.innerHTML = data.content || '';
             docDrawItems = Array.isArray(data.drawItems) ? data.drawItems : [];
             redrawDocCanvas();
@@ -1824,6 +1853,7 @@
 
             const colStyle = currentLayout === 'columns' ? 'column-count:2;column-gap:24px;' : '';
             const maxWStyle = currentLayout === 'a4' ? 'max-width:680px;margin:0 auto;' : '';
+            const bodyFont = currentFont || 'Arial, Helvetica, sans-serif';
 
             return `<!DOCTYPE html>
 <html lang="it">
@@ -1831,7 +1861,7 @@
 <meta charset="UTF-8">
 <title>${escapeHtml(title)}</title>
 <style>
-  body { font-family: Arial, Helvetica, sans-serif; color: #111827; padding: 28px; line-height: 1.55; }
+  body { font-family: ${bodyFont}; color: #111827; padding: 28px; line-height: 1.55; }
   .doc-wrap { ${maxWStyle} ${colStyle} }
   h1 { font-size: 22px; margin-bottom: 16px; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
 </style>
@@ -1877,7 +1907,6 @@
             URL.revokeObjectURL(url);
         };
 
-        // --- POWERPOINT INTEGRATO ---
         const pptModal = document.getElementById('ppt-modal');
         const pptThumbnails = document.getElementById('ppt-thumbnails');
         const pptStage = document.getElementById('ppt-stage');
@@ -1987,6 +2016,7 @@
                 const body = document.createElement('div');
                 body.className = 'ppt-text-body';
                 body.contentEditable = isPresenting ? 'false' : 'true';
+                if (currentFont) body.style.fontFamily = currentFont;
                 body.textContent = item.text || 'Testo slide...';
                 body.addEventListener('input', () => { item.text = body.textContent; });
                 el.appendChild(head);
