@@ -338,7 +338,6 @@
             transition: transform 0.12s ease-out;
         }
 
-        /* Altezza fissa del foglio: non si scrolla all'infinito sullo stesso foglio */
         .doc-page {
             position: relative;
             background-color: #ffffff;
@@ -673,6 +672,18 @@
         }
         .btn-main:hover { background-color: #2ea043; }
 
+        .btn-publish {
+            background-color: #8957e5;
+            color: #ffffff;
+            border: 1px solid #a371f7;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+        .btn-publish:hover { background-color: #a371f7; }
+
         .btn-projects {
             flex: 1;
             min-width: 140px;
@@ -985,6 +996,7 @@
             <h1>Pascal Documenti</h1>
             <div class="nav-links">
                 <a href="index.html">Home</a>
+                <a href="pubblicati.html">Pubblicati</a>
                 <a href="altro.html">Altro</a>
                 <a href="account.html">Account</a>
                 <div class="more-menu-wrap" id="more-menu-wrap">
@@ -1003,7 +1015,7 @@
             </div>
 
             <div class="input-group">
-                <input type="text" id="file-name" placeholder="Nome del file (es. Appunti di Matematica)">
+                <input type="text" id="file-name" placeholder="Nome del file (es. Il mio libro)">
             </div>
 
             <div class="toolbar">
@@ -1098,6 +1110,7 @@
 
             <div class="action-bar">
                 <button class="btn-main" onclick="saveFile()">💾 Salva sull'Account</button>
+                <button class="btn-publish" id="btn-publish-doc" type="button" style="display:none;" onclick="publishCurrentDocument()">🚀 Pubblica</button>
                 <button class="btn-projects" onclick="openProjectsModal()">📁 I miei documenti</button>
                 <button class="btn-export" type="button" onclick="exportAsPdf()">📄 Scarica PDF</button>
                 <button class="btn-export" type="button" onclick="exportAsWordDoc()">📝 Scarica .DOC</button>
@@ -1183,6 +1196,8 @@
             deleteDoc
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+        const PUBLISHER_UID = "CLO8jB3eFYcaN9S24K5esNhYYQj2";
+
         const firebaseConfig = {
             apiKey: "AIzaSyBiTdOYbEMcxcFECQcl6aJWTZaei4lmQ3E",
             authDomain: "pascal-b0d51.firebaseapp.com",
@@ -1210,6 +1225,7 @@
         const editorContainer = document.getElementById('editor-container');
         const btnFullscreen = document.getElementById('btn-fullscreen');
         const btnPreviewDoc = document.getElementById('btn-preview-doc');
+        const btnPublishDoc = document.getElementById('btn-publish-doc');
         const fileNameInput = document.getElementById('file-name');
         const saveStatus = document.getElementById('save-status');
         const modal = document.getElementById('projects-modal');
@@ -1410,9 +1426,14 @@
         }
 
         function refreshOwnerBadge() {
+            const isPublisher = Boolean(currentAuthUser && currentAuthUser.uid === PUBLISHER_UID);
+            btnPublishDoc.style.display = isPublisher ? 'inline-block' : 'none';
+
             if (currentAuthUser) {
                 currentUserId = currentAuthUser.uid;
-                ownerBadge.textContent = `Account sincronizzato (${currentAuthUser.uid.slice(0, 8)}…)`;
+                ownerBadge.textContent = isPublisher
+                    ? `Account Editore (${currentAuthUser.uid.slice(0, 8)}…)`
+                    : `Account sincronizzato (${currentAuthUser.uid.slice(0, 8)}…)`;
             } else {
                 currentUserId = resolveFallbackUserId();
                 ownerBadge.textContent = `Solo locale (accedi per sincronizzare sull'account)`;
@@ -1570,7 +1591,6 @@
             }
         };
 
-        // Crea automaticamente una nuova pagina quando il contenuto supera l'altezza del foglio
         function handlePageOverflow(editorDiv, pageIdx) {
             if (isAutoPaginating || isPreviewOnly) return;
             if (editorDiv.scrollHeight <= editorDiv.clientHeight + 2) return;
@@ -1584,7 +1604,6 @@
                     return;
                 }
 
-                // Sposta l'ultimo blocco/parola eccedente nella pagina successiva
                 let keptHtml = fullHtml;
                 let overflowHtml = '';
 
@@ -1921,7 +1940,6 @@
             });
         }
 
-        // Lista pagine in fila sul lato con "+" subito sotto l'ultima pagina
         function renderPageSidebar() {
             pageListCol.innerHTML = '';
             pagesData.forEach((_, idx) => {
@@ -2132,6 +2150,58 @@
             }
 
             setTimeout(() => { saveStatus.textContent = ''; }, 3500);
+        };
+
+        // Pubblica su pubblicati.html (consentito solo all'UID autorizzato)
+        window.publishCurrentDocument = async function () {
+            if (!currentAuthUser || currentAuthUser.uid !== PUBLISHER_UID) {
+                saveStatus.style.color = '#f85149';
+                saveStatus.textContent = "Solo l'account autorizzato può pubblicare i libri.";
+                return;
+            }
+
+            syncDomToPagesData();
+            const name = fileNameInput.value.trim();
+            if (!name) {
+                saveStatus.style.color = '#f85149';
+                saveStatus.textContent = "Inserisci un titolo prima di pubblicare.";
+                return;
+            }
+
+            const hasContent = pagesData.some(p => {
+                const tmp = document.createElement('div');
+                tmp.innerHTML = p.content || '';
+                return Boolean(
+                    (tmp.textContent || '').trim() ||
+                    (p.floatingTexts && p.floatingTexts.length > 0) ||
+                    (p.floatingImages && p.floatingImages.length > 0)
+                );
+            });
+
+            if (!hasContent) {
+                saveStatus.style.color = '#f85149';
+                saveStatus.textContent = "Il documento è vuoto.";
+                return;
+            }
+
+            const bookId = docSlugId(name) || ('book_' + Date.now());
+            const payload = {
+                ...buildDocumentPayload(name),
+                authorUid: currentAuthUser.uid,
+                publishedAt: new Date().toISOString()
+            };
+
+            try {
+                saveStatus.style.color = '#a371f7';
+                saveStatus.textContent = "Pubblicazione in corso su Pubblicati...";
+                await setDoc(doc(db, 'publishedBooks', bookId), payload, { merge: true });
+                saveStatus.style.color = '#3fb950';
+                saveStatus.innerHTML = `"${escapeHtml(name)}" pubblicato! <a href="pubblicati.html" style="color:#58a6ff;text-decoration:underline;">Apri Pubblicati</a>`;
+            } catch (err) {
+                console.error("Errore pubblicazione:", err);
+                saveStatus.style.color = '#f85149';
+                saveStatus.textContent = "Errore durante la pubblicazione. Controlla le regole Firestore.";
+            }
         };
 
         window.openProjectsModal = function () {
