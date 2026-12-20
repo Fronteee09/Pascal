@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pascal - Libri e File Pubblicati</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0d1117">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #0d1117;
+            color: #e6edf3;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1040px;
+            width: 100%;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            border-bottom: 1px solid #30363d;
+            padding-bottom: 16px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        h1 { font-size: 1.8rem; color: #ffffff; }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: #58a6ff;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+        .nav-links a:hover { text-decoration: underline; }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+        }
+
+        .badge {
+            font-size: 0.8rem;
+            color: #3fb950;
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            padding: 5px 12px;
+            border-radius: 999px;
+        }
+
+        .btn {
+            background-color: #21262d;
+            color: #e6edf3;
+            border: 1px solid #30363d;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn:hover { background-color: #30363d; border-color: #58a6ff; }
+        .btn.primary { background-color: #1f6feb; border-color: #388bfd; color: #ffffff; }
+        .btn.primary:hover { background-color: #388bfd; }
+        .btn.success { background-color: #238636; border-color: #2ea043; color: #ffffff; }
+        .btn.success:hover { background-color: #2ea043; }
+        .btn.danger { background-color: transparent; border-color: #da3633; color: #f85149; }
+        .btn.danger:hover { background-color: #da3633; color: #ffffff; }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .book-card {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+        .book-card:hover {
+            transform: translateY(-2px);
+            border-color: #58a6ff;
+        }
+
+        .cover-preview-wrap {
+            background-color: #262c36;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            height: 250px;
+            overflow: hidden;
+        }
+
+        .cover-page {
+            width: 150px;
+            height: 210px;
+            background-color: #ffffff;
+            color: #1f2328;
+            border-radius: 3px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+            padding: 12px;
+            font-size: 0.62rem;
+            line-height: 1.35;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .book-body {
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .book-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #ffffff;
+            cursor: pointer;
+        }
+        .book-title:hover { color: #58a6ff; }
+
+        .book-meta {
+            font-size: 0.78rem;
+            color: #8b949e;
+        }
+
+        .book-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: auto;
+            padding-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Lettore Libro a 1 o 2 pagine */
+        .reader-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(8, 11, 16, 0.92);
+            z-index: 4000;
+            flex-direction: column;
+            padding: 16px;
+        }
+        .reader-overlay.open { display: flex; }
+
+        .reader-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            padding: 10px 16px;
+            margin-bottom: 14px;
+        }
+
+        .reader-main {
+            flex: 1;
+            display: flex;
+            gap: 14px;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .reader-pages-col {
+            width: 124px;
+            min-width: 124px;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            padding: 10px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            overflow-y: auto;
+        }
+
+        .reader-page-btn {
+            background-color: #0d1117;
+            color: #c9d1d9;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 6px 8px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+        }
+        .reader-page-btn.active {
+            background-color: #1f6feb;
+            border-color: #58a6ff;
+            color: #ffffff;
+        }
+
+        .reader-stage {
+            flex: 1;
+            overflow: auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            padding: 16px;
+            flex-wrap: wrap;
+        }
+
+        .reader-sheet {
+            width: 440px;
+            min-height: 580px;
+            background-color: #ffffff;
+            color: #1f2328;
+            border-radius: 6px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+            padding: 26px 30px;
+            line-height: 1.55;
+            position: relative;
+        }
+
+        .reader-sheet-num {
+            position: absolute;
+            bottom: 10px;
+            right: 14px;
+            font-size: 0.72rem;
+            color: #64748b;
+            font-weight: 700;
+        }
+
+        .reader-nav {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            padding-top: 12px;
+        }
+
+        /* Modali */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.72);
+            justify-content: center;
+            align-items: center;
+            z-index: 4500;
+            padding: 20px;
+        }
+        .modal-overlay.open { display: flex; }
+
+        .modal-box {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            max-width: 560px;
+            width: 100%;
+            padding: 22px;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #30363d;
+            padding-bottom: 10px;
+        }
+
+        .close-btn {
+            background: transparent;
+            border: none;
+            color: #8b949e;
+            font-size: 1.3rem;
+            cursor: pointer;
+        }
+        .close-btn:hover { color: #ffffff; }
+
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            color: #ffffff;
+            font-size: 0.92rem;
+            outline: none;
+        }
+        textarea:focus, input[type="text"]:focus { border-color: #58a6ff; }
+
+        .notif-card {
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .status-msg {
+            font-size: 0.85rem;
+            min-height: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Pascal Pubblicati</h1>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="files.html">Documenti</a>
+                <a href="coding.html">Coding</a>
+                <a href="account.html">Account</a>
+            </div>
+        </header>
+
+        <div class="top-bar">
+            <span class="badge" id="user-status-badge">Caricamento stato account...</span>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="button" class="btn" id="open-notifications-btn" style="display:none;">🔔 Richieste pubblicazione (<span id="notif-count">0</span>)</button>
+                <button type="button" class="btn primary" onclick="loadPublishedBooks()">↻ Aggiorna</button>
+            </div>
+        </div>
+
+        <div class="books-grid" id="books-grid">
+            <p style="color:#8b949e;">Caricamento libri pubblicati...</p>
+        </div>
+    </div>
+
+    <!-- Lettore 1 o 2 pagine -->
+    <div class="reader-overlay" id="reader-overlay">
+        <div class="reader-top">
+            <div>
+                <strong id="reader-book-title" style="font-size:1.1rem;">Titolo Libro</strong>
+                <span id="reader-book-meta" style="color:#8b949e; font-size:0.82rem; margin-left:10px;"></span>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <button type="button" class="btn primary" id="mode-1-page-btn" onclick="setSpreadMode(1)">1 pagina</button>
+                <button type="button" class="btn" id="mode-2-page-btn" onclick="setSpreadMode(2)">2 pagine</button>
+                <button type="button" class="btn" id="reader-ask-btn">✉️ Chiedi la pubblicazione</button>
+                <button type="button" class="btn danger" onclick="closeReader()">✕ Chiudi</button>
+            </div>
+        </div>
+
+        <div class="reader-main">
+            <aside class="reader-pages-col" id="reader-pages-col"></aside>
+            <div class="reader-stage" id="reader-stage"></div>
+        </div>
+
+        <div class="reader-nav">
+            <button type="button" class="btn" id="prev-page-btn" onclick="prevReaderPage()">◀ Indietro</button>
+            <span id="reader-progress" style="font-size:0.88rem; font-weight:600;">Pagina 1</span>
+            <button type="button" class="btn" id="next-page-btn" onclick="nextReaderPage()">Avanti ▶</button>
+        </div>
+    </div>
+
+    <!-- Modale Chiedi la Pubblicazione -->
+    <div class="modal-overlay" id="ask-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 style="font-size:1.1rem;">Chiedi la pubblicazione</h3>
+                <button type="button" class="close-btn" onclick="closeAskModal()">×</button>
+            </div>
+            <p style="font-size:0.86rem; color:#8b949e;">
+                Parla del libro <strong id="ask-book-name" style="color:#fff;"></strong> e invia la tua richiesta/notifica all'autore.
+            </p>
+            <input type="text" id="ask-subject" placeholder="Oggetto (es. Richiesta pubblicazione / Commento sul capitolo 1)">
+            <textarea id="ask-message" rows="5" placeholder="Scrivi qui cosa vuoi dire sul libro o perché chiedi la pubblicazione..."></textarea>
+            <div id="ask-status" class="status-msg"></div>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+                <button type="button" class="btn" onclick="closeAskModal()">Annulla</button>
+                <button type="button" class="btn success" id="send-ask-btn">Invia richiesta</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Notifiche per CLO8jB3eFYcaN9S24K5esNhYYQj2 -->
+    <div class="modal-overlay" id="notif-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 style="font-size:1.1rem;">🔔 Richieste di Pubblicazione Ricevute</h3>
+                <button type="button" class="close-btn" onclick="closeNotifModal()">×</button>
+            </div>
+            <div id="notif-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            getDocs,
+            addDoc,
+            updateDoc,
+            deleteDoc
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const PUBLISHER_UID = "CLO8jB3eFYcaN9S24K5esNhYYQj2";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBiTdOYbEMcxcFECQcl6aJWTZaei4lmQ3E",
+            authDomain: "pascal-b0d51.firebaseapp.com",
+            projectId: "pascal-b0d51",
+            storageBucket: "pascal-b0d51.firebasestorage.app",
+            messagingSenderId: "216010606072",
+            appId: "1:216010606072:web:faeecf8f2f806ce9c3820d",
+            measurementId: "G-SCN8C392NJ"
+        };
+
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const booksGrid = document.getElementById('books-grid');
+        const userStatusBadge = document.getElementById('user-status-badge');
+        const openNotifBtn = document.getElementById('open-notifications-btn');
+        const notifCountEl = document.getElementById('notif-count');
+
+        let currentUser = null;
+        let publishedBooks = [];
+        let activeBook = null;
+        let spreadMode = 1; // 1 o 2 pagine
+        let readerIndex = 0;
+
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user || null;
+            if (currentUser) {
+                const isPublisher = currentUser.uid === PUBLISHER_UID;
+                userStatusBadge.textContent = isPublisher
+                    ? `Autore autorizzato (${currentUser.uid.slice(0, 8)}…)`
+                    : `Accesso effettuato (${currentUser.uid.slice(0, 8)}…)`;
+                openNotifBtn.style.display = isPublisher ? 'inline-block' : 'none';
+                if (isPublisher) {
+                    refreshNotificationsBadge();
+                }
+            } else {
+                userStatusBadge.textContent = "Modalità lettura (accedi per inviare richieste)";
+                openNotifBtn.style.display = 'none';
+            }
+            await loadPublishedBooks();
+        });
+
+        function normalizePages(book) {
+            if (Array.isArray(book.pages) && book.pages.length > 0) {
+                return book.pages;
+            }
+            return [{
+                content: book.content || '<p>Nessun contenuto</p>',
+                floatingTexts: book.floatingTexts || [],
+                floatingImages: book.floatingImages || []
+            }];
+        }
+
+        window.loadPublishedBooks = async function () {
+            booksGrid.innerHTML = `<p style="color:#8b949e;">Caricamento libri...</p>`;
+            try {
+                const snap = await getDocs(collection(db, 'publishedBooks'));
+                publishedBooks = [];
+                snap.forEach(d => publishedBooks.push({ id: d.id, ...d.data() }));
+                publishedBooks.sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''));
+                renderBooksGrid();
+            } catch (err) {
+                console.error("Errore lettura libri pubblicati:", err);
+                booksGrid.innerHTML = `<p style="color:#f85149;">Impossibile caricare i libri pubblicati. Verifica le regole Firestore.</p>`;
+            }
+        };
+
+        function renderBooksGrid() {
+            if (!publishedBooks.length) {
+                booksGrid.innerHTML = `<p style="color:#8b949e;">Nessun libro o file pubblicato al momento.</p>`;
+                return;
+            }
+
+            const canDelete = currentUser && currentUser.uid === PUBLISHER_UID;
+
+            booksGrid.innerHTML = publishedBooks.map((book, idx) => {
+                const pages = normalizePages(book);
+                const coverHtml = pages[0]?.content || '<p>Copertina</p>';
+                return `
+                    <article class="book-card">
+                        <div class="cover-preview-wrap" onclick="openReader(${idx})">
+                            <div class="cover-page">${coverHtml}</div>
+                        </div>
+                        <div class="book-body">
+                            <div class="book-title" onclick="openReader(${idx})">${escapeHtml(book.title || 'Senza titolo')}</div>
+                            <div class="book-meta">${pages.length} pag. • ${escapeHtml((book.format || 'A4').toUpperCase())} • ${escapeHtml(book.date || '')}</div>
+                            <div class="book-actions">
+                                <button type="button" class="btn primary" onclick="openReader(${idx})">📖 Leggi</button>
+                                <button type="button" class="btn" onclick="openAskModal(${idx})">✉️ Chiedi la pubblicazione</button>
+                                ${canDelete ? `<button type="button" class="btn danger" onclick="deletePublishedBook('${escapeHtml(book.id)}')">Elimina</button>` : ''}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        window.deletePublishedBook = async function (bookId) {
+            if (!currentUser || currentUser.uid !== PUBLISHER_UID) return;
+            if (!confirm("Rimuovere questo libro dalla bacheca pubblica?")) return;
+            try {
+                await deleteDoc(doc(db, 'publishedBooks', bookId));
+                await loadPublishedBooks();
+            } catch (err) {
+                console.error("Errore eliminazione libro:", err);
+            }
+        };
+
+        // Lettore a 1 o 2 pagine
+        window.openReader = function (bookIdx) {
+            activeBook = publishedBooks[bookIdx];
+            if (!activeBook) return;
+            readerIndex = 0;
+            document.getElementById('reader-book-title').textContent = activeBook.title || 'Senza titolo';
+            const pages = normalizePages(activeBook);
+            document.getElementById('reader-book-meta').textContent = `${pages.length} pagine • Formato ${(activeBook.format || 'A4').toUpperCase()}`;
+            document.getElementById('reader-ask-btn').onclick = () => openAskModal(bookIdx);
+            document.getElementById('reader-overlay').classList.add('open');
+            renderReader();
+        };
+
+        window.closeReader = function () {
+            document.getElementById('reader-overlay').classList.remove('open');
+            activeBook = null;
+        };
+
+        window.setSpreadMode = function (count) {
+            spreadMode = count === 2 ? 2 : 1;
+            document.getElementById('mode-1-page-btn').classList.toggle('primary', spreadMode === 1);
+            document.getElementById('mode-2-page-btn').classList.toggle('primary', spreadMode === 2);
+            if (spreadMode === 2 && readerIndex % 2 === 1) {
+                readerIndex = Math.max(0, readerIndex - 1);
+            }
+            renderReader();
+        };
+
+        window.prevReaderPage = function () {
+            readerIndex = Math.max(0, readerIndex - spreadMode);
+            renderReader();
+        };
+
+        window.nextReaderPage = function () {
+            if (!activeBook) return;
+            const pages = normalizePages(activeBook);
+            const maxStart = Math.max(0, pages.length - spreadMode);
+            readerIndex = Math.min(maxStart, readerIndex + spreadMode);
+            renderReader();
+        };
+
+        function renderReader() {
+            if (!activeBook) return;
+            const pages = normalizePages(activeBook);
+            const sidebar = document.getElementById('reader-pages-col');
+            const stage = document.getElementById('reader-stage');
+
+            sidebar.innerHTML = `<div style="font-size:0.7rem;color:#8b949e;font-weight:700;text-transform:uppercase;margin-bottom:4px;">Pagine</div>`;
+            pages.forEach((_, i) => {
+                const isShown = spreadMode === 2
+                    ? (i === readerIndex || i === readerIndex + 1)
+                    : (i === readerIndex);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'reader-page-btn' + (isShown ? ' active' : '');
+                btn.textContent = `Pagina ${i + 1}`;
+                btn.addEventListener('click', () => {
+                    readerIndex = (spreadMode === 2 && i % 2 === 1) ? Math.max(0, i - 1) : i;
+                    renderReader();
+                });
+                sidebar.appendChild(btn);
+            });
+
+            const sliceToShow = spreadMode === 2
+                ? pages.slice(readerIndex, readerIndex + 2)
+                : pages.slice(readerIndex, readerIndex + 1);
+
+            stage.innerHTML = sliceToShow.map((p, offset) => {
+                const pageNum = readerIndex + offset + 1;
+                const fontCss = activeBook.fontFamily ? `font-family:${activeBook.fontFamily};` : '';
+                const extras = [];
+                (p.floatingTexts || []).forEach(ft => {
+                    extras.push(`<div style="margin-top:12px;padding:8px 10px;border:1px dashed #2563eb;border-radius:6px;background:#f8fafc;">${ft.html}</div>`);
+                });
+                (p.floatingImages || []).forEach(fi => {
+                    if (fi.src) {
+                        const st = `transform:scale(${fi.scale ?? 1}) rotate(${fi.rotate ?? 0}deg);opacity:${fi.opacity ?? 1};clip-path:${(fi.crop ?? 0) > 0 ? `inset(${fi.crop}% ${fi.crop}% ${fi.crop}% ${fi.crop}%)` : 'none'};max-width:260px;`;
+                        extras.push(`<div style="margin-top:12px;text-align:center;"><img src="${escapeHtml(fi.src)}" style="${st}" alt="Immagine"></div>`);
+                    }
+                });
+
+                return `
+                    <div class="reader-sheet" style="${fontCss}">
+                        <div>${p.content || ''}</div>
+                        ${extras.join('')}
+                        <span class="reader-sheet-num">Pag. ${pageNum} / ${pages.length}</span>
+                    </div>
+                `;
+            }).join('');
+
+            const endNum = Math.min(pages.length, readerIndex + spreadMode);
+            document.getElementById('reader-progress').textContent = spreadMode === 2 && endNum > readerIndex + 1
+                ? `Pagine ${readerIndex + 1}–${endNum} di ${pages.length}`
+                : `Pagina ${readerIndex + 1} di ${pages.length}`;
+        }
+
+        // Richiesta pubblicazione e notifica verso PUBLISHER_UID
+        let askTargetBook = null;
+
+        window.openAskModal = function (bookIdx) {
+            askTargetBook = publishedBooks[bookIdx] || null;
+            document.getElementById('ask-book-name').textContent = askTargetBook?.title || 'Libro';
+            document.getElementById('ask-subject').value = `Richiesta pubblicazione: ${askTargetBook?.title || 'Libro'}`;
+            document.getElementById('ask-message').value = '';
+            document.getElementById('ask-status').textContent = '';
+            document.getElementById('ask-modal').classList.add('open');
+        };
+
+        window.closeAskModal = function () {
+            document.getElementById('ask-modal').classList.remove('open');
+            askTargetBook = null;
+        };
+
+        document.getElementById('send-ask-btn').addEventListener('click', async () => {
+            const statusEl = document.getElementById('ask-status');
+            if (!currentUser) {
+                statusEl.style.color = '#f85149';
+                statusEl.textContent = "Devi effettuare l'accesso con il tuo account per inviare una richiesta.";
+                return;
+            }
+            const subject = document.getElementById('ask-subject').value.trim();
+            const message = document.getElementById('ask-message').value.trim();
+            if (!message) {
+                statusEl.style.color = '#f85149';
+                statusEl.textContent = "Scrivi un messaggio sul libro prima di inviare.";
+                return;
+            }
+
+            try {
+                statusEl.style.color = '#58a6ff';
+                statusEl.textContent = "Invio notifica all'autore in corso...";
+                await addDoc(collection(db, 'publicationRequests'), {
+                    targetUid: PUBLISHER_UID,
+                    bookId: askTargetBook?.id || '',
+                    bookTitle: askTargetBook?.title || 'Libro',
+                    senderUid: currentUser.uid,
+                    senderEmail: currentUser.email || '',
+                    subject: subject || 'Richiesta pubblicazione',
+                    message,
+                    status: 'pending',
+                    createdAt: new Date().toISOString()
+                });
+                statusEl.style.color = '#3fb950';
+                statusEl.textContent = "Notifica inviata! L'autore potrà decidere se darti la possibilità.";
+                setTimeout(closeAskModal, 1400);
+            } catch (err) {
+                console.error("Errore invio richiesta:", err);
+                statusEl.style.color = '#f85149';
+                statusEl.textContent = "Errore durante l'invio. Controlla le regole Firestore.";
+            }
+        });
+
+        // Pannello notifiche solo per PUBLISHER_UID
+        async function refreshNotificationsBadge() {
+            try {
+                const snap = await getDocs(collection(db, 'publicationRequests'));
+                let pending = 0;
+                snap.forEach(d => {
+                    const data = d.data();
+                    if (data.targetUid === PUBLISHER_UID && (!data.status || data.status === 'pending')) {
+                        pending++;
+                    }
+                });
+                notifCountEl.textContent = String(pending);
+            } catch (err) {
+                console.error("Errore conteggio notifiche:", err);
+            }
+        }
+
+        openNotifBtn.addEventListener('click', async () => {
+            document.getElementById('notif-modal').classList.add('open');
+            const listEl = document.getElementById('notif-list');
+            listEl.innerHTML = `<p style="color:#8b949e;">Caricamento notifiche...</p>`;
+            try {
+                const snap = await getDocs(collection(db, 'publicationRequests'));
+                const items = [];
+                snap.forEach(d => {
+                    const data = d.data();
+                    if (data.targetUid === PUBLISHER_UID) {
+                        items.push({ id: d.id, ...data });
+                    }
+                });
+                items.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+
+                if (!items.length) {
+                    listEl.innerHTML = `<p style="color:#8b949e;">Nessuna richiesta ricevuta.</p>`;
+                    return;
+                }
+
+                listEl.innerHTML = items.map(item => `
+                    <div class="notif-card">
+                        <div style="display:flex;justify-content:space-between;gap:8px;">
+                            <strong>${escapeHtml(item.subject || 'Richiesta')}</strong>
+                            <span style="font-size:0.75rem;color:#58a6ff;">Stato: ${escapeHtml(item.status || 'pending')}</span>
+                        </div>
+                        <div style="font-size:0.78rem;color:#8b949e;">Libro: <strong>${escapeHtml(item.bookTitle || '')}</strong> • Da UID: ${escapeHtml((item.senderUid || '').slice(0, 10))}…</div>
+                        <p style="font-size:0.88rem;color:#e6edf3;margin-top:4px;">${escapeHtml(item.message || '')}</p>
+                        <div style="display:flex;gap:8px;margin-top:6px;">
+                            <button type="button" class="btn success" onclick="decideRequest('${escapeHtml(item.id)}', 'approved')">✓ Dai possibilità</button>
+                            <button type="button" class="btn danger" onclick="decideRequest('${escapeHtml(item.id)}', 'rejected')">✕ Rifiuta</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error("Errore lettura notifiche:", err);
+                listEl.innerHTML = `<p style="color:#f85149;">Errore nel caricamento delle notifiche.</p>`;
+            }
+        });
+
+        window.decideRequest = async function (reqId, decision) {
+            try {
+                await updateDoc(doc(db, 'publicationRequests', reqId), {
+                    status: decision,
+                    decidedAt: new Date().toISOString()
+                });
+                await refreshNotificationsBadge();
+                openNotifBtn.click();
+            } catch (err) {
+                console.error("Errore aggiornamento decisione:", err);
+            }
+        };
+
+        window.closeNotifModal = function () {
+            document.getElementById('notif-modal').classList.remove('open');
+        };
+
+        function escapeHtml(text) {
+            return String(text || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
