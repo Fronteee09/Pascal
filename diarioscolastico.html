@@ -91,7 +91,7 @@
             font-size: 1rem;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.15s ease;
+            transition: background-color 0.1s ease, border-color 0.1s ease;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -197,7 +197,6 @@
             color: #ffffff;
         }
 
-        /* Colori obbligatori dei voti */
         .grade-badge {
             display: inline-block;
             padding: 4px 10px;
@@ -210,7 +209,6 @@
         .grade-green { background-color: #238636; border: 1px solid #3fb950; }
         .grade-red { background-color: #da3633; border: 1px solid #f85149; }
 
-        /* Modal Voti */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -299,7 +297,6 @@
             padding: 10px;
         }
 
-        /* Appunti */
         .appunti-layout {
             display: grid;
             grid-template-columns: 240px 1fr;
@@ -399,7 +396,6 @@
             object-fit: cover;
         }
 
-        /* Esercizi - Tavola Bianca */
         .whiteboard-stage {
             position: relative;
             width: 100%;
@@ -461,11 +457,10 @@
                 <a href="files.html">Documenti</a>
                 <a href="maths.html">Tavola Matematica</a>
                 <a href="account.html">Account</a>
-                <span class="sync-badge" id="sync-badge">Locale</span>
+                <span class="sync-badge" id="sync-badge">Verifica account...</span>
             </div>
         </header>
 
-        <!-- Tre bottoni principali -->
         <div class="top-buttons-bar">
             <button type="button" class="main-tab-btn active-voti" id="tab-btn-voti" onclick="openVotiModal()">
                 📊 Voti
@@ -478,7 +473,6 @@
             </button>
         </div>
 
-        <!-- Sezione APPUNTI -->
         <section class="panel-card" id="section-appunti" style="display:none;">
             <div class="section-title">📝 Appunti per Materia</div>
             <div class="appunti-layout">
@@ -536,7 +530,6 @@
             </div>
         </section>
 
-        <!-- Sezione ESERCIZI -->
         <section class="panel-card" id="section-esercizi" style="display:none;">
             <div class="section-title">✏️ Esercizi — Tavola Bianca per Materia</div>
 
@@ -572,7 +565,6 @@
         <div class="status-toast" id="status-toast"></div>
     </div>
 
-    <!-- POP-UP VOTI -->
     <div class="modal-overlay" id="voti-modal">
         <div class="modal-box">
             <div class="modal-header">
@@ -580,7 +572,6 @@
                 <button type="button" class="close-btn" onclick="closeVotiModal()">×</button>
             </div>
 
-            <!-- Periodi (Quadrimestri / Anni scolastici) -->
             <div class="row-flex" style="margin-bottom:12px;">
                 <label style="font-size:0.85rem; color:#8b949e;">Periodo / Anno:</label>
                 <select id="period-select" onchange="onPeriodChange()"></select>
@@ -588,13 +579,11 @@
                 <button type="button" class="btn-sm btn-primary" onclick="createPeriod()">+ Nuovo periodo / anno</button>
             </div>
 
-            <!-- Creazione materie per il periodo -->
             <div class="row-flex" style="margin-bottom:14px;">
                 <input type="text" id="new-grade-subject" placeholder="Nuova materia (es. Fisica, Storia...)" style="flex:1; min-width:180px;">
                 <button type="button" class="btn-sm btn-success" onclick="addGradeSubject()">+ Crea materia</button>
             </div>
 
-            <!-- Aggiunta / Modifica voto -->
             <div class="row-flex" style="margin-bottom:14px; background:#0d1117; padding:10px; border-radius:8px; border:1px solid #30363d;">
                 <select id="grade-subject-input"></select>
                 <input type="number" id="grade-value-input" min="3" max="10" step="0.25" placeholder="Voto (3-10)" style="width:120px;">
@@ -603,18 +592,16 @@
                 <button type="button" class="btn-sm" id="cancel-edit-grade-btn" style="display:none;" onclick="cancelEditGrade()">Annulla</button>
             </div>
 
-            <!-- Freccetta / Filtro singola materia e calcolo media -->
             <div class="voti-filter-box">
                 <div class="row-flex">
                     <span style="font-size:0.9rem; font-weight:700; color:#58a6ff;">▾ Visualizza materia:</span>
-                    <select id="filter-subject-select" onchange="renderGradesView()"></select>
+                    <select id="filter-subject-select" onchange="applyInstantGradeFilter()" oninput="applyInstantGradeFilter()"></select>
                 </div>
                 <div id="average-readout" style="font-size:0.92rem; font-weight:700;"></div>
             </div>
 
             <div class="voti-list" id="grades-list"></div>
 
-            <!-- Confronto progressi tra periodi/anni -->
             <div style="margin-top:18px; border-top:1px solid #30363d; padding-top:14px;">
                 <div style="font-size:0.95rem; font-weight:700; margin-bottom:6px;">📈 Progressi nel tempo (tutti i periodi/anni)</div>
                 <div class="progress-grid" id="progress-grid"></div>
@@ -671,11 +658,6 @@
             exercises: []
         };
 
-        function getStorageKey() {
-            const uid = currentUser ? currentUser.uid : (localStorage.getItem("user_uid") || "guest_local");
-            return `pascal_diario_v1_${uid}`;
-        }
-
         function setStatus(msg, isError = false) {
             const el = document.getElementById("status-toast");
             el.style.color = isError ? "#f85149" : "#3fb950";
@@ -687,45 +669,51 @@
             }
         }
 
+        function getAccountDocRef() {
+            if (!currentUser) return null;
+            return doc(db, "users", currentUser.uid, "diary", "main");
+        }
+
         async function persistDiary() {
-            localStorage.setItem(getStorageKey(), JSON.stringify(diaryData));
-            if (currentUser) {
-                try {
-                    await setDoc(
-                        doc(db, "users", currentUser.uid, "diary", "main"),
-                        { ...diaryData, updatedAt: new Date().toISOString() },
-                        { merge: true }
-                    );
-                } catch (err) {
-                    console.error("Errore salvataggio Firestore diario:", err);
-                }
+            if (!currentUser) {
+                setStatus("Accedi all'account per salvare in modo permanente sull'account.", true);
+                return false;
+            }
+            try {
+                await setDoc(
+                    getAccountDocRef(),
+                    { ...diaryData, ownerUid: currentUser.uid, updatedAt: new Date().toISOString() },
+                    { merge: true }
+                );
+                return true;
+            } catch (err) {
+                console.error("Errore salvataggio Firestore diario:", err);
+                setStatus("Errore nel salvataggio sull'account Firestore.", true);
+                return false;
             }
         }
 
-        async function loadDiary() {
-            const localRaw = localStorage.getItem(getStorageKey());
-            if (localRaw) {
-                try {
-                    diaryData = JSON.parse(localRaw);
-                } catch (_) {}
+        async function loadDiaryFromAccount() {
+            if (!currentUser) {
+                if (!activePeriodId && diaryData.periods.length) {
+                    activePeriodId = diaryData.periods[0].id;
+                }
+                return;
             }
 
-            if (currentUser) {
-                try {
-                    const snap = await getDoc(doc(db, "users", currentUser.uid, "diary", "main"));
-                    if (snap.exists()) {
-                        const cloud = snap.data();
-                        diaryData = {
-                            periods: Array.isArray(cloud.periods) && cloud.periods.length ? cloud.periods : diaryData.periods,
-                            notesBySubject: cloud.notesBySubject || diaryData.notesBySubject || {},
-                            exerciseSubjects: Array.isArray(cloud.exerciseSubjects) && cloud.exerciseSubjects.length ? cloud.exerciseSubjects : [...DEFAULT_SUBJECTS],
-                            exercises: Array.isArray(cloud.exercises) ? cloud.exercises : []
-                        };
-                        localStorage.setItem(getStorageKey(), JSON.stringify(diaryData));
-                    }
-                } catch (err) {
-                    console.error("Errore lettura Firestore diario:", err);
+            try {
+                const snap = await getDoc(getAccountDocRef());
+                if (snap.exists()) {
+                    const cloud = snap.data();
+                    diaryData = {
+                        periods: Array.isArray(cloud.periods) && cloud.periods.length ? cloud.periods : diaryData.periods,
+                        notesBySubject: cloud.notesBySubject || diaryData.notesBySubject || {},
+                        exerciseSubjects: Array.isArray(cloud.exerciseSubjects) && cloud.exerciseSubjects.length ? cloud.exerciseSubjects : [...DEFAULT_SUBJECTS],
+                        exercises: Array.isArray(cloud.exercises) ? cloud.exercises : []
+                    };
                 }
+            } catch (err) {
+                console.error("Errore lettura Firestore diario:", err);
             }
 
             if (!activePeriodId && diaryData.periods.length) {
@@ -743,10 +731,18 @@
         onAuthStateChanged(auth, async (user) => {
             currentUser = user || null;
             const badge = document.getElementById("sync-badge");
-            badge.textContent = currentUser ? `Account (${currentUser.uid.slice(0, 6)}…)` : "Locale";
-            await loadDiary();
+            badge.textContent = currentUser
+                ? `Account (${currentUser.uid.slice(0, 6)}…)`
+                : "Accesso non effettuato";
+            await loadDiaryFromAccount();
             initAppuntiUI();
             initExercisesUI();
+            if (document.getElementById("voti-modal").classList.contains("open")) {
+                renderPeriodsSelect();
+                renderSubjectsSelects();
+                applyInstantGradeFilter();
+                renderProgressGrid();
+            }
         });
 
         window.switchSection = function (sec) {
@@ -771,9 +767,9 @@
 
         function getGradeColorClass(val) {
             const n = Number(val);
-            if (n >= 8) return "grade-blue";   // 10 - 8: blu
-            if (n >= 6) return "grade-green";  // 7 - 6 (inclusi decimali fino a 7.99): verde
-            return "grade-red";                 // 5 - 3: rosso
+            if (n >= 8) return "grade-blue";
+            if (n >= 6) return "grade-green";
+            return "grade-red";
         }
 
         function calcAverage(list) {
@@ -787,7 +783,7 @@
             document.getElementById("tab-btn-voti").classList.add("active-voti");
             renderPeriodsSelect();
             renderSubjectsSelects();
-            renderGradesView();
+            applyInstantGradeFilter();
             renderProgressGrid();
         };
 
@@ -808,7 +804,7 @@
             activePeriodId = document.getElementById("period-select").value;
             cancelEditGrade();
             renderSubjectsSelects();
-            renderGradesView();
+            applyInstantGradeFilter();
         };
 
         window.createPeriod = async function () {
@@ -826,12 +822,12 @@
             diaryData.periods.push(newPeriod);
             activePeriodId = newPeriod.id;
             input.value = "";
-            await persistDiary();
             renderPeriodsSelect();
             renderSubjectsSelects();
-            renderGradesView();
+            applyInstantGradeFilter();
             renderProgressGrid();
-            setStatus(`Creato "${name}".`);
+            const ok = await persistDiary();
+            if (ok) setStatus(`Creato "${name}" sull'account.`);
         };
 
         function renderSubjectsSelects() {
@@ -859,10 +855,10 @@
             const period = getCurrentPeriod();
             if (!period.subjects.includes(subj)) {
                 period.subjects.push(subj);
-                await persistDiary();
                 renderSubjectsSelects();
-                renderGradesView();
-                setStatus(`Materia "${subj}" aggiunta.`);
+                applyInstantGradeFilter();
+                const ok = await persistDiary();
+                if (ok) setStatus(`Materia "${subj}" aggiunta sull'account.`);
             }
             input.value = "";
         };
@@ -901,10 +897,10 @@
             document.getElementById("grade-value-input").value = "";
             document.getElementById("grade-desc-input").value = "";
 
-            await persistDiary();
-            renderGradesView();
+            applyInstantGradeFilter();
             renderProgressGrid();
-            setStatus("Voto salvato.");
+            const ok = await persistDiary();
+            if (ok) setStatus("Voto salvato sull'account.");
         };
 
         window.startEditGrade = function (gradeId) {
@@ -931,48 +927,54 @@
             const period = getCurrentPeriod();
             period.grades = period.grades.filter(g => g.id !== gradeId);
             if (editingGradeId === gradeId) cancelEditGrade();
-            await persistDiary();
-            renderGradesView();
+            applyInstantGradeFilter();
             renderProgressGrid();
+            await persistDiary();
         };
 
-        function renderGradesView() {
+        // Filtro sincrono e immediato senza alcun blocco o attesa
+        window.applyInstantGradeFilter = function () {
             const period = getCurrentPeriod();
+            if (!period) return;
             const selectedFilter = document.getElementById("filter-subject-select").value;
-            const filtered = selectedFilter === "__ALL__"
-                ? period.grades
-                : period.grades.filter(g => g.subject === selectedFilter);
+            const allGrades = period.grades || [];
 
-            const avg = calcAverage(filtered);
-            const scopeLabel = selectedFilter === "__ALL__" ? "tutte le materie" : selectedFilter;
-            document.getElementById("average-readout").textContent = avg
-                ? `Media (${scopeLabel}): ${avg}`
-                : `Media (${scopeLabel}): —`;
+            let sum = 0;
+            let count = 0;
+            const rowsHtml = [];
 
-            const listEl = document.getElementById("grades-list");
-            if (!filtered.length) {
-                listEl.innerHTML = `<p style="color:#8b949e; font-size:0.9rem;">Nessun voto registrato per questo filtro.</p>`;
-                return;
+            for (let i = 0; i < allGrades.length; i++) {
+                const g = allGrades[i];
+                if (selectedFilter !== "__ALL__" && g.subject !== selectedFilter) continue;
+                const valNum = Number(g.value);
+                sum += valNum;
+                count += 1;
+                const cls = getGradeColorClass(valNum);
+                rowsHtml.push(
+                    `<div class="voto-row">` +
+                        `<div>` +
+                            `<strong>${escapeHtml(g.subject)}</strong>` +
+                            (g.desc ? ` — <span style="color:#c9d1d9;">${escapeHtml(g.desc)}</span>` : "") +
+                            `<span style="color:#8b949e; font-size:0.78rem; margin-left:6px;">${escapeHtml(g.date || "")}</span>` +
+                        `</div>` +
+                        `<div class="row-flex">` +
+                            `<span class="grade-badge ${cls}">${valNum}</span>` +
+                            `<button type="button" class="btn-sm" onclick="startEditGrade('${escapeHtml(g.id)}')">Modifica</button>` +
+                            `<button type="button" class="btn-sm btn-danger" onclick="deleteGrade('${escapeHtml(g.id)}')">Elimina</button>` +
+                        `</div>` +
+                    `</div>`
+                );
             }
 
-            listEl.innerHTML = filtered.map(g => {
-                const cls = getGradeColorClass(g.value);
-                return `
-                    <div class="voto-row">
-                        <div>
-                            <strong>${escapeHtml(g.subject)}</strong>
-                            ${g.desc ? ` — <span style="color:#c9d1d9;">${escapeHtml(g.desc)}</span>` : ""}
-                            <span style="color:#8b949e; font-size:0.78rem; margin-left:6px;">${escapeHtml(g.date || "")}</span>
-                        </div>
-                        <div class="row-flex">
-                            <span class="grade-badge ${cls}">${Number(g.value)}</span>
-                            <button type="button" class="btn-sm" onclick="startEditGrade('${escapeHtml(g.id)}')">Modifica</button>
-                            <button type="button" class="btn-sm btn-danger" onclick="deleteGrade('${escapeHtml(g.id)}')">Elimina</button>
-                        </div>
-                    </div>
-                `;
-            }).join("");
-        }
+            const scopeLabel = selectedFilter === "__ALL__" ? "tutte le materie" : selectedFilter;
+            const avgText = count > 0 ? (sum / count).toFixed(2) : "—";
+            document.getElementById("average-readout").textContent = `Media (${scopeLabel}): ${avgText}`;
+
+            const listEl = document.getElementById("grades-list");
+            listEl.innerHTML = count > 0
+                ? rowsHtml.join("")
+                : `<p style="color:#8b949e; font-size:0.9rem;">Nessun voto registrato per questo filtro.</p>`;
+        };
 
         function renderProgressGrid() {
             const grid = document.getElementById("progress-grid");
@@ -1035,9 +1037,9 @@
             currentNoteSubject = subj;
             currentNoteId = null;
             input.value = "";
-            await persistDiary();
             initAppuntiUI();
-            setStatus(`Materia appunti "${subj}" creata.`);
+            const ok = await persistDiary();
+            if (ok) setStatus(`Materia appunti "${subj}" creata sull'account.`);
         };
 
         function renderNoteFilesList() {
@@ -1118,9 +1120,9 @@
                 diaryData.notesBySubject[currentNoteSubject] = files;
             }
 
-            await persistDiary();
             renderNoteFilesList();
-            setStatus(`Appunto "${title}" salvato.`);
+            const ok = await persistDiary();
+            if (ok) setStatus(`Appunto "${title}" salvato sull'account.`);
         };
 
         window.deleteCurrentNoteFile = async function () {
@@ -1129,9 +1131,9 @@
                 .filter(f => f.id !== currentNoteId);
             currentNoteId = null;
             currentNoteDraft = { editorHtml: "", drawDataUrl: "", images: [], stickies: [] };
-            await persistDiary();
             initAppuntiUI();
-            setStatus("File appunti eliminato.");
+            const ok = await persistDiary();
+            if (ok) setStatus("File appunti eliminato sull'account.");
         };
 
         window.clearNoteCanvas = function () {
@@ -1231,10 +1233,10 @@
             if (!s) return;
             if (!diaryData.exerciseSubjects.includes(s)) {
                 diaryData.exerciseSubjects.push(s);
-                await persistDiary();
                 initExercisesUI();
                 document.getElementById("exercise-subject-select").value = s;
                 renderExercisesList();
+                await persistDiary();
             }
             input.value = "";
         };
@@ -1261,9 +1263,9 @@
                 date: new Date().toLocaleDateString("it-IT")
             });
             document.getElementById("exercise-title-input").value = "";
-            await persistDiary();
             renderExercisesList();
-            setStatus(`Esercizio "${title}" salvato in ${subject}.`);
+            const ok = await persistDiary();
+            if (ok) setStatus(`Esercizio "${title}" salvato sull'account in ${subject}.`);
         };
 
         window.loadExerciseToBoard = function (id) {
@@ -1280,8 +1282,8 @@
 
         window.deleteExercise = async function (id) {
             diaryData.exercises = diaryData.exercises.filter(e => e.id !== id);
-            await persistDiary();
             renderExercisesList();
+            await persistDiary();
         };
 
         function renderExercisesList() {
