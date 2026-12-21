@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pascal - Diario Scolastico</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0d1117">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #0d1117;
+            color: #e6edf3;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1040px;
+            width: 100%;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #30363d;
+            padding-bottom: 14px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            color: #ffffff;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: #58a6ff;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+        .nav-links a:hover { text-decoration: underline; }
+
+        .sync-badge {
+            font-size: 0.78rem;
+            color: #3fb950;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .top-buttons-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 680px) {
+            .top-buttons-bar {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .main-tab-btn {
+            padding: 14px 18px;
+            border-radius: 10px;
+            border: 1px solid #30363d;
+            background-color: #161b22;
+            color: #e6edf3;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .main-tab-btn:hover {
+            border-color: #58a6ff;
+            background-color: #21262d;
+        }
+        .main-tab-btn.active-voti {
+            background-color: #1f6feb;
+            border-color: #58a6ff;
+            color: #ffffff;
+        }
+        .main-tab-btn.active-appunti {
+            background-color: #238636;
+            border-color: #2ea043;
+            color: #ffffff;
+        }
+        .main-tab-btn.active-esercizi {
+            background-color: #8957e5;
+            border-color: #a371f7;
+            color: #ffffff;
+        }
+
+        .panel-card {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+        }
+
+        .section-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+
+        .row-flex {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            color: #e6edf3;
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #58a6ff;
+        }
+
+        .btn-sm {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #30363d;
+            background-color: #21262d;
+            color: #e6edf3;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .btn-sm:hover {
+            background-color: #30363d;
+            border-color: #58a6ff;
+        }
+        .btn-primary {
+            background-color: #1f6feb;
+            border-color: #388bfd;
+            color: #ffffff;
+        }
+        .btn-primary:hover { background-color: #388bfd; }
+
+        .btn-success {
+            background-color: #238636;
+            border-color: #2ea043;
+            color: #ffffff;
+        }
+        .btn-success:hover { background-color: #2ea043; }
+
+        .btn-danger {
+            background-color: transparent;
+            border-color: #da3633;
+            color: #f85149;
+        }
+        .btn-danger:hover {
+            background-color: #da3633;
+            color: #ffffff;
+        }
+
+        /* Colori obbligatori dei voti */
+        .grade-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #ffffff;
+        }
+        .grade-blue { background-color: #1f6feb; border: 1px solid #58a6ff; }
+        .grade-green { background-color: #238636; border: 1px solid #3fb950; }
+        .grade-red { background-color: #da3633; border: 1px solid #f85149; }
+
+        /* Modal Voti */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.75);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .modal-overlay.open { display: flex; }
+
+        .modal-box {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            max-width: 820px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 20px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #30363d;
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+        }
+
+        .close-btn {
+            background: transparent;
+            border: none;
+            color: #8b949e;
+            font-size: 1.4rem;
+            cursor: pointer;
+        }
+        .close-btn:hover { color: #ffffff; }
+
+        .voti-filter-box {
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .voti-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .voto-row {
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .progress-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .progress-card {
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        /* Appunti */
+        .appunti-layout {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 16px;
+        }
+        @media (max-width: 760px) {
+            .appunti-layout { grid-template-columns: 1fr; }
+        }
+
+        .sidebar-box {
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .note-file-item {
+            padding: 8px 10px;
+            border-radius: 6px;
+            border: 1px solid #30363d;
+            background-color: #161b22;
+            color: #e6edf3;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.88rem;
+        }
+        .note-file-item.active {
+            border-color: #3fb950;
+            background-color: #1c2b21;
+        }
+
+        .note-canvas-wrap {
+            position: relative;
+            background-color: #ffffff;
+            color: #1f2328;
+            border-radius: 8px;
+            border: 1px solid #30363d;
+            min-height: 360px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .note-editor-area {
+            position: relative;
+            z-index: 2;
+            min-height: 200px;
+            padding: 14px;
+            outline: none;
+            font-size: 0.98rem;
+            line-height: 1.5;
+        }
+
+        .note-draw-canvas {
+            position: relative;
+            z-index: 1;
+            display: block;
+            width: 100%;
+            height: 220px;
+            border-top: 1px dashed #cbd5e1;
+            touch-action: none;
+            cursor: crosshair;
+        }
+
+        .sticky-notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .sticky-card {
+            background-color: #fef08a;
+            color: #1e293b;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 0.86rem;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+        }
+
+        .note-images-grid {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .note-img-thumb {
+            max-width: 180px;
+            max-height: 150px;
+            border-radius: 6px;
+            border: 1px solid #30363d;
+            object-fit: cover;
+        }
+
+        /* Esercizi - Tavola Bianca */
+        .whiteboard-stage {
+            position: relative;
+            width: 100%;
+            height: 410px;
+            background-color: #ffffff;
+            border: 2px solid #30363d;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        #exercise-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            touch-action: none;
+            cursor: crosshair;
+        }
+
+        .saved-exercises-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .exercise-card {
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .exercise-card img {
+            width: 100%;
+            height: 120px;
+            object-fit: contain;
+            background-color: #ffffff;
+            border-radius: 6px;
+        }
+
+        .status-toast {
+            margin-top: 10px;
+            font-size: 0.86rem;
+            color: #3fb950;
+            min-height: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Diario Scolastico</h1>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="files.html">Documenti</a>
+                <a href="maths.html">Tavola Matematica</a>
+                <a href="account.html">Account</a>
+                <span class="sync-badge" id="sync-badge">Locale</span>
+            </div>
+        </header>
+
+        <!-- Tre bottoni principali -->
+        <div class="top-buttons-bar">
+            <button type="button" class="main-tab-btn active-voti" id="tab-btn-voti" onclick="openVotiModal()">
+                📊 Voti
+            </button>
+            <button type="button" class="main-tab-btn" id="tab-btn-appunti" onclick="switchSection('appunti')">
+                📝 Appunti
+            </button>
+            <button type="button" class="main-tab-btn" id="tab-btn-esercizi" onclick="switchSection('esercizi')">
+                ✏️ Esercizi
+            </button>
+        </div>
+
+        <!-- Sezione APPUNTI -->
+        <section class="panel-card" id="section-appunti" style="display:none;">
+            <div class="section-title">📝 Appunti per Materia</div>
+            <div class="appunti-layout">
+                <div class="sidebar-box">
+                    <label style="font-size:0.8rem; color:#8b949e;">Materia</label>
+                    <select id="appunti-subject-select" onchange="onAppuntiSubjectChange()"></select>
+
+                    <div class="row-flex">
+                        <input type="text" id="new-appunti-subject" placeholder="Nuova materia..." style="flex:1; min-width:120px;">
+                        <button type="button" class="btn-sm btn-success" onclick="createAppuntiSubject()">+ Materia</button>
+                    </div>
+
+                    <hr style="border-color:#30363d;">
+
+                    <div class="row-flex">
+                        <button type="button" class="btn-sm btn-primary" style="width:100%;" onclick="createNewNoteFile()">+ Nuovo file appunti</button>
+                    </div>
+
+                    <div id="note-files-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+                </div>
+
+                <div>
+                    <div class="row-flex" style="margin-bottom:10px;">
+                        <input type="text" id="note-title-input" placeholder="Titolo del file di appunti..." style="flex:1; min-width:180px;">
+                        <button type="button" class="btn-sm btn-success" onclick="saveCurrentNoteFile()">💾 Salva appunti</button>
+                        <button type="button" class="btn-sm btn-danger" onclick="deleteCurrentNoteFile()">Elimina file</button>
+                    </div>
+
+                    <div class="row-flex" style="margin-bottom:8px;">
+                        <button type="button" class="btn-sm" onmousedown="event.preventDefault(); document.execCommand('bold', false, null)"><b>B</b></button>
+                        <button type="button" class="btn-sm" onmousedown="event.preventDefault(); document.execCommand('italic', false, null)"><i>I</i></button>
+                        <label style="font-size:0.8rem; color:#c9d1d9; display:flex; align-items:center; gap:4px;">
+                            Penna: <input type="color" id="note-pen-color" value="#1f6feb">
+                        </label>
+                        <button type="button" class="btn-sm" onclick="clearNoteCanvas()">Pulisci disegno</button>
+                    </div>
+
+                    <div class="note-canvas-wrap">
+                        <div class="note-editor-area" id="note-editor-area" contenteditable="true"></div>
+                        <canvas class="note-draw-canvas" id="note-draw-canvas" width="700" height="220"></canvas>
+                    </div>
+
+                    <div class="row-flex" style="margin-top:12px;">
+                        <input type="text" id="note-img-url" placeholder="Link immagine (https://...)" style="flex:1; min-width:180px;">
+                        <button type="button" class="btn-sm btn-primary" onclick="addNoteImage()">+ Link immagine</button>
+                    </div>
+                    <div class="note-images-grid" id="note-images-grid"></div>
+
+                    <div class="row-flex" style="margin-top:12px;">
+                        <input type="text" id="note-sticky-text" placeholder="Scrivi un foglietto / promemoria..." style="flex:1; min-width:180px;">
+                        <button type="button" class="btn-sm" style="background:#eab308; color:#111827;" onclick="addStickyNote()">📌 Aggiungi foglietto</button>
+                    </div>
+                    <div class="sticky-notes-grid" id="sticky-notes-grid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sezione ESERCIZI -->
+        <section class="panel-card" id="section-esercizi" style="display:none;">
+            <div class="section-title">✏️ Esercizi — Tavola Bianca per Materia</div>
+
+            <div class="row-flex" style="margin-bottom:10px;">
+                <select id="exercise-subject-select" onchange="renderExercisesList()"></select>
+                <input type="text" id="new-exercise-subject" placeholder="Nuova materia..." style="max-width:180px;">
+                <button type="button" class="btn-sm" onclick="addExerciseSubject()">+ Materia</button>
+                <input type="text" id="exercise-title-input" placeholder="Titolo esercizio (es. Equazioni pag. 42)" style="flex:1; min-width:180px;">
+            </div>
+
+            <div class="row-flex">
+                <label style="font-size:0.82rem; color:#c9d1d9; display:flex; align-items:center; gap:4px;">
+                    Colore: <input type="color" id="exercise-color" value="#1f6feb">
+                </label>
+                <select id="exercise-size">
+                    <option value="2">Tratto fine</option>
+                    <option value="4" selected>Tratto medio</option>
+                    <option value="8">Tratto spesso</option>
+                </select>
+                <button type="button" class="btn-sm" id="exercise-eraser-btn" onclick="toggleExerciseEraser()">🧽 Gomma</button>
+                <button type="button" class="btn-sm" onclick="clearExerciseBoard()">Pulisci tavola</button>
+                <button type="button" class="btn-sm btn-success" onclick="saveExerciseBoard()">💾 Salva esercizio</button>
+            </div>
+
+            <div class="whiteboard-stage">
+                <canvas id="exercise-canvas"></canvas>
+            </div>
+
+            <div class="section-title" style="margin-top:18px; font-size:1rem;">Esercizi salvati</div>
+            <div class="saved-exercises-list" id="saved-exercises-list"></div>
+        </section>
+
+        <div class="status-toast" id="status-toast"></div>
+    </div>
+
+    <!-- POP-UP VOTI -->
+    <div class="modal-overlay" id="voti-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 style="font-size:1.25rem;">📊 Registro Voti & Progressi</h2>
+                <button type="button" class="close-btn" onclick="closeVotiModal()">×</button>
+            </div>
+
+            <!-- Periodi (Quadrimestri / Anni scolastici) -->
+            <div class="row-flex" style="margin-bottom:12px;">
+                <label style="font-size:0.85rem; color:#8b949e;">Periodo / Anno:</label>
+                <select id="period-select" onchange="onPeriodChange()"></select>
+                <input type="text" id="new-period-name" placeholder="Es. 2027/2028 - 1° Quadrimestre" style="flex:1; min-width:180px;">
+                <button type="button" class="btn-sm btn-primary" onclick="createPeriod()">+ Nuovo periodo / anno</button>
+            </div>
+
+            <!-- Creazione materie per il periodo -->
+            <div class="row-flex" style="margin-bottom:14px;">
+                <input type="text" id="new-grade-subject" placeholder="Nuova materia (es. Fisica, Storia...)" style="flex:1; min-width:180px;">
+                <button type="button" class="btn-sm btn-success" onclick="addGradeSubject()">+ Crea materia</button>
+            </div>
+
+            <!-- Aggiunta / Modifica voto -->
+            <div class="row-flex" style="margin-bottom:14px; background:#0d1117; padding:10px; border-radius:8px; border:1px solid #30363d;">
+                <select id="grade-subject-input"></select>
+                <input type="number" id="grade-value-input" min="3" max="10" step="0.25" placeholder="Voto (3-10)" style="width:120px;">
+                <input type="text" id="grade-desc-input" placeholder="Argomento / verifica (opz.)" style="flex:1; min-width:140px;">
+                <button type="button" class="btn-sm btn-success" id="save-grade-btn" onclick="saveGrade()">Aggiungi voto</button>
+                <button type="button" class="btn-sm" id="cancel-edit-grade-btn" style="display:none;" onclick="cancelEditGrade()">Annulla</button>
+            </div>
+
+            <!-- Freccetta / Filtro singola materia e calcolo media -->
+            <div class="voti-filter-box">
+                <div class="row-flex">
+                    <span style="font-size:0.9rem; font-weight:700; color:#58a6ff;">▾ Visualizza materia:</span>
+                    <select id="filter-subject-select" onchange="renderGradesView()"></select>
+                </div>
+                <div id="average-readout" style="font-size:0.92rem; font-weight:700;"></div>
+            </div>
+
+            <div class="voti-list" id="grades-list"></div>
+
+            <!-- Confronto progressi tra periodi/anni -->
+            <div style="margin-top:18px; border-top:1px solid #30363d; padding-top:14px;">
+                <div style="font-size:0.95rem; font-weight:700; margin-bottom:6px;">📈 Progressi nel tempo (tutti i periodi/anni)</div>
+                <div class="progress-grid" id="progress-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBiTdOYbEMcxcFECQcl6aJWTZaei4lmQ3E",
+            authDomain: "pascal-b0d51.firebaseapp.com",
+            projectId: "pascal-b0d51",
+            storageBucket: "pascal-b0d51.firebasestorage.app",
+            messagingSenderId: "216010606072",
+            appId: "1:216010606072:web:faeecf8f2f806ce9c3820d",
+            measurementId: "G-SCN8C392NJ"
+        };
+
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const DEFAULT_SUBJECTS = ["Matematica", "Italiano", "Inglese", "Scienze", "Storia"];
+
+        let currentUser = null;
+        let activePeriodId = null;
+        let editingGradeId = null;
+        let currentNoteSubject = null;
+        let currentNoteId = null;
+
+        let diaryData = {
+            periods: [
+                {
+                    id: "period_default",
+                    name: "Anno Scolastico 2026/2027 - 1° Quadrimestre",
+                    subjects: [...DEFAULT_SUBJECTS],
+                    grades: []
+                }
+            ],
+            notesBySubject: {
+                "Matematica": [],
+                "Italiano": []
+            },
+            exerciseSubjects: [...DEFAULT_SUBJECTS],
+            exercises: []
+        };
+
+        function getStorageKey() {
+            const uid = currentUser ? currentUser.uid : (localStorage.getItem("user_uid") || "guest_local");
+            return `pascal_diario_v1_${uid}`;
+        }
+
+        function setStatus(msg, isError = false) {
+            const el = document.getElementById("status-toast");
+            el.style.color = isError ? "#f85149" : "#3fb950";
+            el.textContent = msg;
+            if (msg) {
+                setTimeout(() => {
+                    if (el.textContent === msg) el.textContent = "";
+                }, 3200);
+            }
+        }
+
+        async function persistDiary() {
+            localStorage.setItem(getStorageKey(), JSON.stringify(diaryData));
+            if (currentUser) {
+                try {
+                    await setDoc(
+                        doc(db, "users", currentUser.uid, "diary", "main"),
+                        { ...diaryData, updatedAt: new Date().toISOString() },
+                        { merge: true }
+                    );
+                } catch (err) {
+                    console.error("Errore salvataggio Firestore diario:", err);
+                }
+            }
+        }
+
+        async function loadDiary() {
+            const localRaw = localStorage.getItem(getStorageKey());
+            if (localRaw) {
+                try {
+                    diaryData = JSON.parse(localRaw);
+                } catch (_) {}
+            }
+
+            if (currentUser) {
+                try {
+                    const snap = await getDoc(doc(db, "users", currentUser.uid, "diary", "main"));
+                    if (snap.exists()) {
+                        const cloud = snap.data();
+                        diaryData = {
+                            periods: Array.isArray(cloud.periods) && cloud.periods.length ? cloud.periods : diaryData.periods,
+                            notesBySubject: cloud.notesBySubject || diaryData.notesBySubject || {},
+                            exerciseSubjects: Array.isArray(cloud.exerciseSubjects) && cloud.exerciseSubjects.length ? cloud.exerciseSubjects : [...DEFAULT_SUBJECTS],
+                            exercises: Array.isArray(cloud.exercises) ? cloud.exercises : []
+                        };
+                        localStorage.setItem(getStorageKey(), JSON.stringify(diaryData));
+                    }
+                } catch (err) {
+                    console.error("Errore lettura Firestore diario:", err);
+                }
+            }
+
+            if (!activePeriodId && diaryData.periods.length) {
+                activePeriodId = diaryData.periods[0].id;
+            }
+            const noteSubs = Object.keys(diaryData.notesBySubject || {});
+            if (!currentNoteSubject) {
+                currentNoteSubject = noteSubs[0] || "Matematica";
+                if (!diaryData.notesBySubject[currentNoteSubject]) {
+                    diaryData.notesBySubject[currentNoteSubject] = [];
+                }
+            }
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user || null;
+            const badge = document.getElementById("sync-badge");
+            badge.textContent = currentUser ? `Account (${currentUser.uid.slice(0, 6)}…)` : "Locale";
+            await loadDiary();
+            initAppuntiUI();
+            initExercisesUI();
+        });
+
+        window.switchSection = function (sec) {
+            document.getElementById("section-appunti").style.display = sec === "appunti" ? "block" : "none";
+            document.getElementById("section-esercizi").style.display = sec === "esercizi" ? "block" : "none";
+
+            document.getElementById("tab-btn-appunti").classList.toggle("active-appunti", sec === "appunti");
+            document.getElementById("tab-btn-esercizi").classList.toggle("active-esercizi", sec === "esercizi");
+            document.getElementById("tab-btn-voti").classList.remove("active-voti");
+
+            if (sec === "appunti") initAppuntiUI();
+            if (sec === "esercizi") {
+                initExercisesUI();
+                setTimeout(resizeExerciseCanvas, 30);
+            }
+        };
+
+        /* ================= VOTI ================= */
+        function getCurrentPeriod() {
+            return diaryData.periods.find(p => p.id === activePeriodId) || diaryData.periods[0];
+        }
+
+        function getGradeColorClass(val) {
+            const n = Number(val);
+            if (n >= 8) return "grade-blue";   // 10 - 8: blu
+            if (n >= 6) return "grade-green";  // 7 - 6 (inclusi decimali fino a 7.99): verde
+            return "grade-red";                 // 5 - 3: rosso
+        }
+
+        function calcAverage(list) {
+            if (!list || !list.length) return null;
+            const sum = list.reduce((acc, item) => acc + Number(item.value), 0);
+            return (sum / list.length).toFixed(2);
+        }
+
+        window.openVotiModal = function () {
+            document.getElementById("voti-modal").classList.add("open");
+            document.getElementById("tab-btn-voti").classList.add("active-voti");
+            renderPeriodsSelect();
+            renderSubjectsSelects();
+            renderGradesView();
+            renderProgressGrid();
+        };
+
+        window.closeVotiModal = function () {
+            document.getElementById("voti-modal").classList.remove("open");
+            document.getElementById("tab-btn-voti").classList.remove("active-voti");
+            cancelEditGrade();
+        };
+
+        function renderPeriodsSelect() {
+            const sel = document.getElementById("period-select");
+            sel.innerHTML = diaryData.periods
+                .map(p => `<option value="${escapeHtml(p.id)}" ${p.id === activePeriodId ? "selected" : ""}>${escapeHtml(p.name)}</option>`)
+                .join("");
+        }
+
+        window.onPeriodChange = function () {
+            activePeriodId = document.getElementById("period-select").value;
+            cancelEditGrade();
+            renderSubjectsSelects();
+            renderGradesView();
+        };
+
+        window.createPeriod = async function () {
+            const input = document.getElementById("new-period-name");
+            const name = input.value.trim();
+            if (!name) return;
+
+            const currentSubjects = getCurrentPeriod()?.subjects || [...DEFAULT_SUBJECTS];
+            const newPeriod = {
+                id: "period_" + Date.now(),
+                name,
+                subjects: [...currentSubjects],
+                grades: []
+            };
+            diaryData.periods.push(newPeriod);
+            activePeriodId = newPeriod.id;
+            input.value = "";
+            await persistDiary();
+            renderPeriodsSelect();
+            renderSubjectsSelects();
+            renderGradesView();
+            renderProgressGrid();
+            setStatus(`Creato "${name}".`);
+        };
+
+        function renderSubjectsSelects() {
+            const period = getCurrentPeriod();
+            const subjects = period.subjects || [];
+
+            const addSel = document.getElementById("grade-subject-input");
+            addSel.innerHTML = subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+
+            const filterSel = document.getElementById("filter-subject-select");
+            const prevFilter = filterSel.value;
+            filterSel.innerHTML =
+                `<option value="__ALL__">Tutte le materie</option>` +
+                subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+            if (prevFilter && Array.from(filterSel.options).some(o => o.value === prevFilter)) {
+                filterSel.value = prevFilter;
+            }
+        }
+
+        window.addGradeSubject = async function () {
+            const input = document.getElementById("new-grade-subject");
+            const subj = input.value.trim();
+            if (!subj) return;
+
+            const period = getCurrentPeriod();
+            if (!period.subjects.includes(subj)) {
+                period.subjects.push(subj);
+                await persistDiary();
+                renderSubjectsSelects();
+                renderGradesView();
+                setStatus(`Materia "${subj}" aggiunta.`);
+            }
+            input.value = "";
+        };
+
+        window.saveGrade = async function () {
+            const subj = document.getElementById("grade-subject-input").value;
+            const rawVal = parseFloat(document.getElementById("grade-value-input").value);
+            const desc = document.getElementById("grade-desc-input").value.trim();
+
+            if (!subj || Number.isNaN(rawVal) || rawVal < 3 || rawVal > 10) {
+                setStatus("Inserisci un voto valido tra 3 e 10.", true);
+                return;
+            }
+
+            const period = getCurrentPeriod();
+            if (editingGradeId) {
+                const target = period.grades.find(g => g.id === editingGradeId);
+                if (target) {
+                    target.subject = subj;
+                    target.value = rawVal;
+                    target.desc = desc;
+                }
+                editingGradeId = null;
+                document.getElementById("save-grade-btn").textContent = "Aggiungi voto";
+                document.getElementById("cancel-edit-grade-btn").style.display = "none";
+            } else {
+                period.grades.push({
+                    id: "g_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+                    subject: subj,
+                    value: rawVal,
+                    desc,
+                    date: new Date().toLocaleDateString("it-IT")
+                });
+            }
+
+            document.getElementById("grade-value-input").value = "";
+            document.getElementById("grade-desc-input").value = "";
+
+            await persistDiary();
+            renderGradesView();
+            renderProgressGrid();
+            setStatus("Voto salvato.");
+        };
+
+        window.startEditGrade = function (gradeId) {
+            const period = getCurrentPeriod();
+            const g = period.grades.find(item => item.id === gradeId);
+            if (!g) return;
+            editingGradeId = g.id;
+            document.getElementById("grade-subject-input").value = g.subject;
+            document.getElementById("grade-value-input").value = g.value;
+            document.getElementById("grade-desc-input").value = g.desc || "";
+            document.getElementById("save-grade-btn").textContent = "Salva modifica";
+            document.getElementById("cancel-edit-grade-btn").style.display = "inline-block";
+        };
+
+        window.cancelEditGrade = function () {
+            editingGradeId = null;
+            document.getElementById("grade-value-input").value = "";
+            document.getElementById("grade-desc-input").value = "";
+            document.getElementById("save-grade-btn").textContent = "Aggiungi voto";
+            document.getElementById("cancel-edit-grade-btn").style.display = "none";
+        };
+
+        window.deleteGrade = async function (gradeId) {
+            const period = getCurrentPeriod();
+            period.grades = period.grades.filter(g => g.id !== gradeId);
+            if (editingGradeId === gradeId) cancelEditGrade();
+            await persistDiary();
+            renderGradesView();
+            renderProgressGrid();
+        };
+
+        function renderGradesView() {
+            const period = getCurrentPeriod();
+            const selectedFilter = document.getElementById("filter-subject-select").value;
+            const filtered = selectedFilter === "__ALL__"
+                ? period.grades
+                : period.grades.filter(g => g.subject === selectedFilter);
+
+            const avg = calcAverage(filtered);
+            const scopeLabel = selectedFilter === "__ALL__" ? "tutte le materie" : selectedFilter;
+            document.getElementById("average-readout").textContent = avg
+                ? `Media (${scopeLabel}): ${avg}`
+                : `Media (${scopeLabel}): —`;
+
+            const listEl = document.getElementById("grades-list");
+            if (!filtered.length) {
+                listEl.innerHTML = `<p style="color:#8b949e; font-size:0.9rem;">Nessun voto registrato per questo filtro.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(g => {
+                const cls = getGradeColorClass(g.value);
+                return `
+                    <div class="voto-row">
+                        <div>
+                            <strong>${escapeHtml(g.subject)}</strong>
+                            ${g.desc ? ` — <span style="color:#c9d1d9;">${escapeHtml(g.desc)}</span>` : ""}
+                            <span style="color:#8b949e; font-size:0.78rem; margin-left:6px;">${escapeHtml(g.date || "")}</span>
+                        </div>
+                        <div class="row-flex">
+                            <span class="grade-badge ${cls}">${Number(g.value)}</span>
+                            <button type="button" class="btn-sm" onclick="startEditGrade('${escapeHtml(g.id)}')">Modifica</button>
+                            <button type="button" class="btn-sm btn-danger" onclick="deleteGrade('${escapeHtml(g.id)}')">Elimina</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderProgressGrid() {
+            const grid = document.getElementById("progress-grid");
+            grid.innerHTML = diaryData.periods.map(p => {
+                const avg = calcAverage(p.grades);
+                return `
+                    <div class="progress-card">
+                        <div style="font-weight:700; font-size:0.88rem; color:#ffffff; margin-bottom:4px;">${escapeHtml(p.name)}</div>
+                        <div style="font-size:0.85rem; color:#58a6ff;">Media generale: <strong>${avg || "—"}</strong></div>
+                        <div style="font-size:0.78rem; color:#8b949e; margin-top:2px;">Voti: ${p.grades.length}</div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        /* ================= APPUNTI ================= */
+        const noteCanvas = document.getElementById("note-draw-canvas");
+        const noteCtx = noteCanvas.getContext("2d");
+        let noteDrawing = false;
+        let currentNoteDraft = { editorHtml: "", drawDataUrl: "", images: [], stickies: [] };
+
+        function initAppuntiUI() {
+            const subjSel = document.getElementById("appunti-subject-select");
+            const subjects = Object.keys(diaryData.notesBySubject);
+            if (!subjects.length) {
+                diaryData.notesBySubject["Matematica"] = [];
+                currentNoteSubject = "Matematica";
+            } else if (!diaryData.notesBySubject[currentNoteSubject]) {
+                currentNoteSubject = subjects[0];
+            }
+
+            subjSel.innerHTML = Object.keys(diaryData.notesBySubject)
+                .map(s => `<option value="${escapeHtml(s)}" ${s === currentNoteSubject ? "selected" : ""}>${escapeHtml(s)}</option>`)
+                .join("");
+
+            renderNoteFilesList();
+            const list = diaryData.notesBySubject[currentNoteSubject] || [];
+            if (list.length && !currentNoteId) {
+                loadNoteFile(list[0].id);
+            } else if (!list.length) {
+                currentNoteId = null;
+                currentNoteDraft = { editorHtml: "", drawDataUrl: "", images: [], stickies: [] };
+                applyNoteDraftToDom("Nuovo appunto");
+            }
+        }
+
+        window.onAppuntiSubjectChange = function () {
+            currentNoteSubject = document.getElementById("appunti-subject-select").value;
+            currentNoteId = null;
+            initAppuntiUI();
+        };
+
+        window.createAppuntiSubject = async function () {
+            const input = document.getElementById("new-appunti-subject");
+            const subj = input.value.trim();
+            if (!subj) return;
+            if (!diaryData.notesBySubject[subj]) {
+                diaryData.notesBySubject[subj] = [];
+            }
+            currentNoteSubject = subj;
+            currentNoteId = null;
+            input.value = "";
+            await persistDiary();
+            initAppuntiUI();
+            setStatus(`Materia appunti "${subj}" creata.`);
+        };
+
+        function renderNoteFilesList() {
+            const container = document.getElementById("note-files-list");
+            const files = diaryData.notesBySubject[currentNoteSubject] || [];
+            if (!files.length) {
+                container.innerHTML = `<div style="font-size:0.8rem; color:#8b949e;">Nessun file in questa materia.</div>`;
+                return;
+            }
+            container.innerHTML = files.map(f => `
+                <div class="note-file-item ${f.id === currentNoteId ? "active" : ""}" onclick="loadNoteFile('${escapeHtml(f.id)}')">
+                    <span>${escapeHtml(f.title || "Senza titolo")}</span>
+                </div>
+            `).join("");
+        }
+
+        function applyNoteDraftToDom(title) {
+            document.getElementById("note-title-input").value = title || "";
+            document.getElementById("note-editor-area").innerHTML = currentNoteDraft.editorHtml || "";
+            noteCtx.clearRect(0, 0, noteCanvas.width, noteCanvas.height);
+            if (currentNoteDraft.drawDataUrl) {
+                const img = new Image();
+                img.onload = () => noteCtx.drawImage(img, 0, 0);
+                img.src = currentNoteDraft.drawDataUrl;
+            }
+            renderNoteImages();
+            renderStickyNotes();
+        }
+
+        window.createNewNoteFile = function () {
+            currentNoteId = null;
+            currentNoteDraft = { editorHtml: "", drawDataUrl: "", images: [], stickies: [] };
+            applyNoteDraftToDom("Nuovo appunto");
+            renderNoteFilesList();
+        };
+
+        window.loadNoteFile = function (id) {
+            const files = diaryData.notesBySubject[currentNoteSubject] || [];
+            const found = files.find(f => f.id === id);
+            if (!found) return;
+            currentNoteId = found.id;
+            currentNoteDraft = {
+                editorHtml: found.editorHtml || "",
+                drawDataUrl: found.drawDataUrl || "",
+                images: Array.isArray(found.images) ? [...found.images] : [],
+                stickies: Array.isArray(found.stickies) ? [...found.stickies] : []
+            };
+            applyNoteDraftToDom(found.title);
+            renderNoteFilesList();
+        };
+
+        window.saveCurrentNoteFile = async function () {
+            const title = document.getElementById("note-title-input").value.trim() || "Appunto senza titolo";
+            const editorHtml = document.getElementById("note-editor-area").innerHTML;
+            const drawDataUrl = noteCanvas.toDataURL("image/png");
+
+            const files = diaryData.notesBySubject[currentNoteSubject] || [];
+            if (currentNoteId) {
+                const existing = files.find(f => f.id === currentNoteId);
+                if (existing) {
+                    existing.title = title;
+                    existing.editorHtml = editorHtml;
+                    existing.drawDataUrl = drawDataUrl;
+                    existing.images = [...currentNoteDraft.images];
+                    existing.stickies = [...currentNoteDraft.stickies];
+                }
+            } else {
+                const newId = "note_" + Date.now();
+                files.push({
+                    id: newId,
+                    title,
+                    editorHtml,
+                    drawDataUrl,
+                    images: [...currentNoteDraft.images],
+                    stickies: [...currentNoteDraft.stickies]
+                });
+                currentNoteId = newId;
+                diaryData.notesBySubject[currentNoteSubject] = files;
+            }
+
+            await persistDiary();
+            renderNoteFilesList();
+            setStatus(`Appunto "${title}" salvato.`);
+        };
+
+        window.deleteCurrentNoteFile = async function () {
+            if (!currentNoteId) return;
+            diaryData.notesBySubject[currentNoteSubject] = (diaryData.notesBySubject[currentNoteSubject] || [])
+                .filter(f => f.id !== currentNoteId);
+            currentNoteId = null;
+            currentNoteDraft = { editorHtml: "", drawDataUrl: "", images: [], stickies: [] };
+            await persistDiary();
+            initAppuntiUI();
+            setStatus("File appunti eliminato.");
+        };
+
+        window.clearNoteCanvas = function () {
+            noteCtx.clearRect(0, 0, noteCanvas.width, noteCanvas.height);
+        };
+
+        window.addNoteImage = function () {
+            const url = document.getElementById("note-img-url").value.trim();
+            if (!url) return;
+            currentNoteDraft.images.push(url);
+            document.getElementById("note-img-url").value = "";
+            renderNoteImages();
+        };
+
+        function renderNoteImages() {
+            const grid = document.getElementById("note-images-grid");
+            grid.innerHTML = currentNoteDraft.images
+                .map(src => `<img src="${escapeHtml(src)}" class="note-img-thumb" alt="Immagine appunto">`)
+                .join("");
+        }
+
+        window.addStickyNote = function () {
+            const text = document.getElementById("note-sticky-text").value.trim();
+            if (!text) return;
+            currentNoteDraft.stickies.push(text);
+            document.getElementById("note-sticky-text").value = "";
+            renderStickyNotes();
+        };
+
+        function renderStickyNotes() {
+            const grid = document.getElementById("sticky-notes-grid");
+            grid.innerHTML = currentNoteDraft.stickies
+                .map(t => `<div class="sticky-card">${escapeHtml(t)}</div>`)
+                .join("");
+        }
+
+        function getCanvasPoint(canvas, ev) {
+            const rect = canvas.getBoundingClientRect();
+            const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+            const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+            const scaleX = canvas.width / (rect.width || 1);
+            const scaleY = canvas.height / (rect.height || 1);
+            return { x: (cx - rect.left) * scaleX, y: (cy - rect.top) * scaleY };
+        }
+
+        noteCanvas.addEventListener("mousedown", (ev) => {
+            noteDrawing = true;
+            const p = getCanvasPoint(noteCanvas, ev);
+            noteCtx.beginPath();
+            noteCtx.moveTo(p.x, p.y);
+            noteCtx.strokeStyle = document.getElementById("note-pen-color").value;
+            noteCtx.lineWidth = 3;
+            noteCtx.lineCap = "round";
+        });
+        window.addEventListener("mousemove", (ev) => {
+            if (!noteDrawing) return;
+            const p = getCanvasPoint(noteCanvas, ev);
+            noteCtx.lineTo(p.x, p.y);
+            noteCtx.stroke();
+        });
+        window.addEventListener("mouseup", () => { noteDrawing = false; });
+
+        /* ================= ESERCIZI ================= */
+        const exCanvas = document.getElementById("exercise-canvas");
+        const exCtx = exCanvas.getContext("2d");
+        let exDrawing = false;
+        let exEraser = false;
+
+        function resizeExerciseCanvas() {
+            const parent = exCanvas.parentElement;
+            if (!parent || parent.clientWidth === 0 || parent.clientHeight === 0) return;
+            const prev = exCanvas.toDataURL();
+            exCanvas.width = parent.clientWidth;
+            exCanvas.height = parent.clientHeight;
+            if (prev && prev.length > 50) {
+                const img = new Image();
+                img.onload = () => exCtx.drawImage(img, 0, 0);
+                img.src = prev;
+            }
+        }
+
+        function initExercisesUI() {
+            const sel = document.getElementById("exercise-subject-select");
+            const prev = sel.value;
+            sel.innerHTML = (diaryData.exerciseSubjects || DEFAULT_SUBJECTS)
+                .map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`)
+                .join("");
+            if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+                sel.value = prev;
+            }
+            renderExercisesList();
+        }
+
+        window.addExerciseSubject = async function () {
+            const input = document.getElementById("new-exercise-subject");
+            const s = input.value.trim();
+            if (!s) return;
+            if (!diaryData.exerciseSubjects.includes(s)) {
+                diaryData.exerciseSubjects.push(s);
+                await persistDiary();
+                initExercisesUI();
+                document.getElementById("exercise-subject-select").value = s;
+                renderExercisesList();
+            }
+            input.value = "";
+        };
+
+        window.toggleExerciseEraser = function () {
+            exEraser = !exEraser;
+            document.getElementById("exercise-eraser-btn").classList.toggle("btn-primary", exEraser);
+        };
+
+        window.clearExerciseBoard = function () {
+            exCtx.clearRect(0, 0, exCanvas.width, exCanvas.height);
+        };
+
+        window.saveExerciseBoard = async function () {
+            const subject = document.getElementById("exercise-subject-select").value;
+            const title = document.getElementById("exercise-title-input").value.trim() || "Esercizio";
+            const imageData = exCanvas.toDataURL("image/png");
+
+            diaryData.exercises.push({
+                id: "ex_" + Date.now(),
+                subject,
+                title,
+                imageData,
+                date: new Date().toLocaleDateString("it-IT")
+            });
+            document.getElementById("exercise-title-input").value = "";
+            await persistDiary();
+            renderExercisesList();
+            setStatus(`Esercizio "${title}" salvato in ${subject}.`);
+        };
+
+        window.loadExerciseToBoard = function (id) {
+            const item = diaryData.exercises.find(e => e.id === id);
+            if (!item) return;
+            document.getElementById("exercise-subject-select").value = item.subject;
+            document.getElementById("exercise-title-input").value = item.title;
+            exCtx.clearRect(0, 0, exCanvas.width, exCanvas.height);
+            const img = new Image();
+            img.onload = () => exCtx.drawImage(img, 0, 0);
+            img.src = item.imageData;
+            renderExercisesList();
+        };
+
+        window.deleteExercise = async function (id) {
+            diaryData.exercises = diaryData.exercises.filter(e => e.id !== id);
+            await persistDiary();
+            renderExercisesList();
+        };
+
+        function renderExercisesList() {
+            const subj = document.getElementById("exercise-subject-select").value;
+            const list = diaryData.exercises.filter(e => !subj || e.subject === subj);
+            const container = document.getElementById("saved-exercises-list");
+
+            if (!list.length) {
+                container.innerHTML = `<p style="color:#8b949e; font-size:0.88rem;">Nessun esercizio salvato per questa materia.</p>`;
+                return;
+            }
+
+            container.innerHTML = list.map(e => `
+                <div class="exercise-card">
+                    <img src="${e.imageData}" alt="${escapeHtml(e.title)}">
+                    <div style="font-weight:700; font-size:0.9rem;">${escapeHtml(e.title)}</div>
+                    <div style="font-size:0.76rem; color:#8b949e;">${escapeHtml(e.subject)} • ${escapeHtml(e.date)}</div>
+                    <div class="row-flex">
+                        <button type="button" class="btn-sm btn-primary" onclick="loadExerciseToBoard('${escapeHtml(e.id)}')">Apri</button>
+                        <button type="button" class="btn-sm btn-danger" onclick="deleteExercise('${escapeHtml(e.id)}')">Elimina</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        exCanvas.addEventListener("mousedown", (ev) => {
+            exDrawing = true;
+            const p = getCanvasPoint(exCanvas, ev);
+            exCtx.beginPath();
+            exCtx.moveTo(p.x, p.y);
+            exCtx.lineCap = "round";
+            exCtx.lineJoin = "round";
+            exCtx.lineWidth = exEraser ? 18 : parseInt(document.getElementById("exercise-size").value, 10);
+            exCtx.globalCompositeOperation = exEraser ? "destination-out" : "source-over";
+            exCtx.strokeStyle = document.getElementById("exercise-color").value;
+        });
+
+        window.addEventListener("mousemove", (ev) => {
+            if (!exDrawing) return;
+            const p = getCanvasPoint(exCanvas, ev);
+            exCtx.lineTo(p.x, p.y);
+            exCtx.stroke();
+        });
+
+        window.addEventListener("mouseup", () => {
+            if (!exDrawing) return;
+            exDrawing = false;
+            exCtx.globalCompositeOperation = "source-over";
+        });
+
+        window.addEventListener("resize", resizeExerciseCanvas);
+
+        function escapeHtml(text) {
+            return String(text || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
