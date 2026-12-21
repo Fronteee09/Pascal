@@ -123,6 +123,7 @@
             height: 100vh;
             max-width: none;
             margin: 0;
+            padding: 10px 14px;
             border-radius: 0;
             z-index: 9990;
             display: flex;
@@ -133,6 +134,46 @@
         .editor-container.fullscreen .doc-workspace {
             flex: 1;
             min-height: 0;
+            height: auto;
+        }
+
+        /* Controlli visibilità tendine/barre in schermo intero */
+        .fs-panels-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 6px 10px;
+            margin-bottom: 8px;
+        }
+        .editor-container.fullscreen .fs-panels-bar {
+            display: flex;
+        }
+
+        .fs-toggle-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .editor-container.fullscreen.hide-top .editor-top,
+        .editor-container.fullscreen.hide-top .input-group,
+        .editor-container.fullscreen.hide-top .toolbar {
+            display: none;
+        }
+
+        .editor-container.fullscreen.hide-left .page-sidebar {
+            display: none;
+        }
+
+        .editor-container.fullscreen.hide-bottom .action-bar,
+        .editor-container.fullscreen.hide-bottom .status-msg {
+            display: none;
         }
 
         .editor-top {
@@ -227,19 +268,19 @@
         .fullscreen-zoom-bar {
             display: none;
             align-items: center;
-            gap: 8px;
-            background-color: #0d1117;
+            gap: 6px;
+            background-color: #161b22;
             border: 1px solid #30363d;
             border-radius: 6px;
-            padding: 4px 10px;
-            font-size: 0.8rem;
+            padding: 3px 8px;
+            font-size: 0.78rem;
             color: #c9d1d9;
         }
         .editor-container.fullscreen .fullscreen-zoom-bar {
             display: inline-flex;
         }
         .fullscreen-zoom-bar input[type="range"] {
-            width: 105px;
+            width: 95px;
             accent-color: #58a6ff;
             cursor: pointer;
         }
@@ -247,7 +288,7 @@
         .doc-workspace {
             display: flex;
             border: 1px solid #30363d;
-            border-radius: 0 0 6px 6px;
+            border-radius: 6px;
             background-color: #262c36;
             height: 510px;
             overflow: hidden;
@@ -1009,6 +1050,27 @@
         </header>
 
         <div class="editor-container" id="editor-container">
+            <div class="fs-panels-bar" id="fs-panels-bar">
+                <div class="fs-toggle-group">
+                    <button type="button" class="tool-btn active" id="toggle-left-panel-btn" onclick="toggleFsZone('left')">⇄ Pagine sinistra</button>
+                    <button type="button" class="tool-btn active" id="toggle-top-panel-btn" onclick="toggleFsZone('top')">⇅ Barre sopra</button>
+                    <button type="button" class="tool-btn active" id="toggle-bottom-panel-btn" onclick="toggleFsZone('bottom')">⇅ Barra sotto</button>
+                    <button type="button" class="tool-btn" id="toggle-clean-screen-btn" onclick="toggleCleanFullScreen()">⛶ Solo foglio</button>
+                </div>
+
+                <div class="fs-toggle-group">
+                    <div class="fullscreen-zoom-bar" id="fullscreen-zoom-bar">
+                        <span>Zoom:</span>
+                        <button type="button" class="tool-btn" onclick="stepZoom(-0.1)">−</button>
+                        <input type="range" id="zoom-slider" min="0.4" max="1.8" step="0.05" value="1" oninput="setDocZoom(parseFloat(this.value))">
+                        <span id="zoom-label">100%</span>
+                        <button type="button" class="tool-btn" onclick="stepZoom(0.1)">+</button>
+                        <button type="button" class="tool-btn" onclick="setDocZoom(1)">100%</button>
+                    </div>
+                    <button type="button" class="tool-btn" onclick="toggleDocFullscreen()">✕ Esci schermo intero</button>
+                </div>
+            </div>
+
             <div class="editor-top">
                 <div class="editor-title">Crea o Modifica Documento</div>
                 <span class="owner-badge" id="owner-badge">Sincronizzazione account</span>
@@ -1083,15 +1145,6 @@
 
                 <div style="display: flex; align-items: center; gap: 6px; color: #c9d1d9; font-size: 0.85rem;">
                     Colore: <input type="color" id="color-picker" onchange="handleColorChange(this.value)" value="#24292f">
-                </div>
-
-                <div class="fullscreen-zoom-bar" id="fullscreen-zoom-bar">
-                    <span>Zoom:</span>
-                    <button type="button" class="tool-btn" onclick="stepZoom(-0.1)">−</button>
-                    <input type="range" id="zoom-slider" min="0.4" max="1.8" step="0.05" value="1" oninput="setDocZoom(parseFloat(this.value))">
-                    <span id="zoom-label">100%</span>
-                    <button type="button" class="tool-btn" onclick="stepZoom(0.1)">+</button>
-                    <button type="button" class="tool-btn" onclick="setDocZoom(1)">100%</button>
                 </div>
 
                 <button class="tool-btn" id="btn-fullscreen" type="button" onclick="toggleDocFullscreen()">⛶ Schermo intero</button>
@@ -1245,6 +1298,11 @@
         const zoomSlider = document.getElementById('zoom-slider');
         const zoomLabel = document.getElementById('zoom-label');
 
+        const toggleLeftBtn = document.getElementById('toggle-left-panel-btn');
+        const toggleTopBtn = document.getElementById('toggle-top-panel-btn');
+        const toggleBottomBtn = document.getElementById('toggle-bottom-panel-btn');
+        const toggleCleanBtn = document.getElementById('toggle-clean-screen-btn');
+
         let currentAuthUser = null;
         let currentUserId = 'guest_local';
         let currentFormat = 'a4';
@@ -1256,9 +1314,40 @@
         let activePageIndex = 0;
         let isAutoPaginating = false;
 
+        let fsHidden = { left: false, top: false, bottom: false };
+
         let pagesData = [
             { content: '', drawItems: [], floatingTexts: [], floatingImages: [] }
         ];
+
+        function syncFsZoneButtons() {
+            toggleLeftBtn.classList.toggle('active', !fsHidden.left);
+            toggleTopBtn.classList.toggle('active', !fsHidden.top);
+            toggleBottomBtn.classList.toggle('active', !fsHidden.bottom);
+
+            editorContainer.classList.toggle('hide-left', fsHidden.left);
+            editorContainer.classList.toggle('hide-top', fsHidden.top);
+            editorContainer.classList.toggle('hide-bottom', fsHidden.bottom);
+
+            const allHidden = fsHidden.left && fsHidden.top && fsHidden.bottom;
+            toggleCleanBtn.classList.toggle('active', allHidden);
+            toggleCleanBtn.textContent = allHidden ? '⛶ Mostra barre' : '⛶ Solo foglio';
+        }
+
+        window.toggleFsZone = function (zone) {
+            if (!['left', 'top', 'bottom'].includes(zone)) return;
+            fsHidden[zone] = !fsHidden[zone];
+            syncFsZoneButtons();
+            setTimeout(resizeAllPageCanvases, 40);
+        };
+
+        window.toggleCleanFullScreen = function () {
+            const allHidden = fsHidden.left && fsHidden.top && fsHidden.bottom;
+            const nextState = !allHidden;
+            fsHidden = { left: nextState, top: nextState, bottom: nextState };
+            syncFsZoneButtons();
+            setTimeout(resizeAllPageCanvases, 40);
+        };
 
         function applyImageTransforms(imgEl, transformState) {
             const scale = Number(transformState.scale ?? 1);
@@ -1474,14 +1563,29 @@
             setDocZoom(Number((currentZoom + delta).toFixed(2)));
         };
 
-        window.toggleDocFullscreen = function () {
-            const isFs = editorContainer.classList.toggle('fullscreen');
-            btnFullscreen.textContent = isFs ? '✕ Esci schermo intero' : '⛶ Schermo intero';
-            if (!isFs) {
+        window.toggleDocFullscreen = function (forceState = null) {
+            const nextFs = typeof forceState === 'boolean'
+                ? forceState
+                : !editorContainer.classList.contains('fullscreen');
+
+            editorContainer.classList.toggle('fullscreen', nextFs);
+            btnFullscreen.textContent = nextFs ? '✕ Esci schermo intero' : '⛶ Schermo intero';
+
+            if (!nextFs) {
+                fsHidden = { left: false, top: false, bottom: false };
+                syncFsZoneButtons();
                 setDocZoom(1);
+            } else {
+                syncFsZoneButtons();
             }
             setTimeout(resizeAllPageCanvases, 60);
         };
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && editorContainer.classList.contains('fullscreen')) {
+                window.toggleDocFullscreen(false);
+            }
+        });
 
         window.togglePreviewMode = function () {
             syncDomToPagesData();
@@ -2152,7 +2256,6 @@
             setTimeout(() => { saveStatus.textContent = ''; }, 3500);
         };
 
-        // Pubblica su pubblicati.html (consentito solo all'UID autorizzato)
         window.publishCurrentDocument = async function () {
             if (!currentAuthUser || currentAuthUser.uid !== PUBLISHER_UID) {
                 saveStatus.style.color = '#f85149';
@@ -2776,6 +2879,7 @@
         });
         window.addEventListener('load', () => {
             refreshOwnerBadge();
+            syncFsZoneButtons();
             renderAllPages();
         });
 
