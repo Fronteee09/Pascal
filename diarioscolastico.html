@@ -925,14 +925,25 @@
 
         window.deleteGrade = async function (gradeId) {
             const period = getCurrentPeriod();
+            const targetGrade = period.grades.find(g => g.id === gradeId);
+            const label = targetGrade
+                ? `${targetGrade.subject} (${Number(targetGrade.value)})`
+                : "questo voto";
+
+            const firstConfirm = confirm(`Vuoi davvero eliminare il voto di ${label}?`);
+            if (!firstConfirm) return;
+
+            const secondConfirm = confirm(`Conferma definitiva: sei sicuro di voler eliminare il voto di ${label}?`);
+            if (!secondConfirm) return;
+
             period.grades = period.grades.filter(g => g.id !== gradeId);
             if (editingGradeId === gradeId) cancelEditGrade();
             applyInstantGradeFilter();
             renderProgressGrid();
             await persistDiary();
+            setStatus("Voto eliminato.");
         };
 
-        // Filtro sincrono e immediato senza alcun blocco o attesa
         window.applyInstantGradeFilter = function () {
             const period = getCurrentPeriod();
             if (!period) return;
