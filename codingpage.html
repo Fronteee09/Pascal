@@ -244,11 +244,9 @@
             color: #ffffff;
         }
 
-        /* Editor con evidenziazione sintassi sovrapposta */
+        /* Editor pulito senza sovrapposizioni che sfasano gli spazi */
         .editor-box {
-            position: relative;
             width: 100%;
-            height: 260px;
             background-color: #0d1117;
             border: 1px solid #30363d;
             border-top: none;
@@ -257,51 +255,19 @@
             overflow: hidden;
         }
 
-        .code-shared {
-            position: absolute;
-            top: 0;
-            left: 0;
+        textarea#code-input {
             width: 100%;
-            height: 100%;
+            height: 260px;
+            background-color: #0d1117;
+            color: #e6edf3;
+            border: none;
             padding: 16px;
             font-family: "Fira Code", Consolas, Monaco, monospace;
             font-size: 0.95rem;
             line-height: 1.5;
             tab-size: 4;
-            white-space: pre;
-            overflow: auto;
-            letter-spacing: 0;
-            word-spacing: 0;
-        }
-
-        #code-highlight {
-            z-index: 1;
-            color: #e6edf3;
-            pointer-events: none;
-        }
-
-        textarea#code-input {
-            z-index: 2;
-            background-color: transparent;
-            color: transparent;
-            caret-color: #ffffff;
-            border: none;
-            resize: none;
+            resize: vertical;
             outline: none;
-        }
-
-        textarea#code-input::selection {
-            background-color: rgba(88, 166, 255, 0.3);
-        }
-
-        .tok-str { color: #a5d6ff; }
-        .tok-num { color: #79c0ff; }
-        .tok-cmt { color: #8b949e; font-style: italic; }
-        .tok-kw  { color: #ff7b72; font-weight: 600; }
-        .tok-tag { color: #7ee787; }
-        .tok-err {
-            background-color: rgba(248, 81, 73, 0.25);
-            border-bottom: 2px wavy #f85149;
         }
 
         .diag-bar {
@@ -534,7 +500,7 @@
                     <option value="js">JavaScript</option>
                     <option value="python">Python</option>
                 </select>
-                <button class="btn-tool active" type="button" id="btn-auto-indent" onclick="toggleAutoAssist()" title="Rientro automatico e chiusura coppie">↵ A capo auto: ON</button>
+                <button class="btn-tool active" type="button" id="btn-auto-indent" onclick="toggleAutoAssist()" title="Rientro automatico su Invio e Tab">↵ A capo auto: ON</button>
             </div>
             <div class="action-btns">
                 <button class="btn-tool" type="button" onclick="formatCode()">✨ Formatta</button>
@@ -575,8 +541,7 @@
         </div>
 
         <div class="editor-box">
-            <div class="code-shared" id="code-highlight" aria-hidden="true"></div>
-            <textarea id="code-input" class="code-shared" spellcheck="false" placeholder="Scrivi qui il tuo codice..."></textarea>
+            <textarea id="code-input" spellcheck="false" placeholder="Scrivi qui il tuo codice..."></textarea>
         </div>
 
         <div class="diag-bar ok" id="diag-bar">
@@ -640,7 +605,6 @@
         const db = getFirestore(app);
 
         const codeInput = document.getElementById('code-input');
-        const codeHighlight = document.getElementById('code-highlight');
         const langSelect = document.getElementById('lang-select');
         const designFrame = document.getElementById('design-frame');
         const consoleOutput = document.getElementById('console-output');
@@ -713,13 +677,6 @@ print("Calcolo 15 * 4 =", risultato)`
             python: '#58a6ff'
         };
 
-        const KEYWORDS = {
-            js: new Set(['const','let','var','function','return','if','else','for','while','switch','case','break','continue','new','try','catch','finally','throw','async','await','class','export','import','from','true','false','null','undefined']),
-            python: new Set(['def','return','if','elif','else','for','while','in','not','and','or','True','False','None','import','from','as','class','try','except','finally','raise','pass','break','continue','with','lambda']),
-            css: new Set(['important','media','keyframes','from','to','px','rem','em','vh','vw','flex','grid','none','block','relative','absolute','fixed','solid']),
-            html: new Set()
-        };
-
         /* ================= INSERIMENTO RAPIDO SIMBOLI ================= */
         window.insertSymbol = function (openSym, closeSym = '') {
             const start = codeInput.selectionStart;
@@ -742,21 +699,21 @@ print("Calcolo 15 * 4 =", risultato)`
             codeInput.value = val.slice(0, start) + insertion + val.slice(end);
             codeInput.focus();
             codeInput.setSelectionRange(nextCursor, nextCursor);
-            refreshEditorAssist();
+            refreshDiagnostics();
         };
 
-        /* ================= EVIDENZIAZIONE SINTASSI & ANALISI ERRORI ================= */
-        function analyzeCode(code, lang) {
+        /* ================= RILEVAMENTO ERRORI PRECISO ================= */
+        function scanCodeStructure(code, lang) {
             const issues = [];
             const lines = code.split('\n');
-
             const pairs = { '(': ')', '[': ']', '{': '}' };
             const closers = { ')': '(', ']': '[', '}': '{' };
             const stack = [];
+            let openMultiQuote = null; // per stringhe multilinea JS (`) o Python (''' / """)
 
             for (let lIdx = 0; lIdx < lines.length; lIdx++) {
                 const line = lines[lIdx];
-                let quote = null;
+                let quote = openMultiQuote;
                 let escaped = false;
 
                 for (let cIdx = 0; cIdx < line.length; cIdx++) {
@@ -771,21 +728,41 @@ print("Calcolo 15 * 4 =", risultato)`
                             escaped = true;
                             continue;
                         }
+                        if (quote === '"""' || quote === "'''") {
+                            if (line.startsWith(quote, cIdx)) {
+                                cIdx += 2;
+                                quote = null;
+                                openMultiQuote = null;
+                            }
+                            continue;
+                        }
                         if (ch === quote) {
                             quote = null;
+                            if (quote === '`') openMultiQuote = null;
                         }
                         continue;
                     }
 
-                    if (lang !== 'python' && ch === '/' && line[cIdx + 1] === '/') {
-                        break;
-                    }
+                    // Ignora commenti
                     if (lang === 'python' && ch === '#') {
                         break;
                     }
+                    if (lang !== 'python' && ch === '/' && line[cIdx + 1] === '/') {
+                        break;
+                    }
 
+                    // Stringhe multilinea Python
+                    if (lang === 'python' && (line.startsWith('"""', cIdx) || line.startsWith("'''", cIdx))) {
+                        quote = line.slice(cIdx, cIdx + 3);
+                        openMultiQuote = quote;
+                        cIdx += 2;
+                        continue;
+                    }
+
+                    // Apici singoli/doppi/backtick
                     if (ch === '"' || ch === "'" || (ch === '`' && lang === 'js')) {
                         quote = ch;
+                        if (ch === '`') openMultiQuote = '`';
                         continue;
                     }
 
@@ -794,116 +771,53 @@ print("Calcolo 15 * 4 =", risultato)`
                     } else if (closers[ch]) {
                         const top = stack[stack.length - 1];
                         if (!top || top.ch !== closers[ch]) {
-                            issues.push({ line: lIdx + 1, msg: `Parentesi '${ch}' inattesa alla riga ${lIdx + 1}.` });
+                            issues.push({
+                                line: lIdx + 1,
+                                fixType: 'extra_closer',
+                                ch,
+                                msg: `Parentesi '${ch}' inattesa alla riga ${lIdx + 1}.`
+                            });
                         } else {
                             stack.pop();
                         }
                     }
                 }
 
-                if (quote && lang !== 'html') {
-                    issues.push({ line: lIdx + 1, msg: `Virgoletta ${quote} non chiusa alla riga ${lIdx + 1}.` });
-                }
-
-                if (lang === 'python') {
-                    const trimmed = line.trim();
-                    if (/^(def |if |elif |else:|for |while |class |try:|except|finally|with ).*:\s*$/.test(trimmed)) {
-                        const nextLine = lines[lIdx + 1];
-                        if (nextLine !== undefined && nextLine.trim() !== '') {
-                            const currIndent = line.match(/^\s*/)[0].length;
-                            const nextIndent = nextLine.match(/^\s*/)[0].length;
-                            if (nextIndent <= currIndent) {
-                                issues.push({ line: lIdx + 2, msg: `Manca il rientro dopo ':' alla riga ${lIdx + 1}.` });
-                            }
-                        }
-                    }
-                }
-
-                if (lang === 'js') {
-                    const trimmed = line.trim();
-                    if (/^(if|for|while)\s*\([^)]*\)\s*$/.test(trimmed)) {
-                        const nextLine = (lines[lIdx + 1] || '').trim();
-                        if (!nextLine.startsWith('{')) {
-                            issues.push({ line: lIdx + 1, msg: `Controlla la sintassi di controllo alla riga ${lIdx + 1} (manca '{' o corpo).` });
-                        }
-                    }
+                // Se su una riga singola resta aperta una virgoletta non multilinea
+                if (quote && quote !== '`' && quote !== '"""' && quote !== "'''") {
+                    issues.push({
+                        line: lIdx + 1,
+                        fixType: 'unclosed_quote',
+                        quote,
+                        msg: `Virgoletta ${quote} non chiusa alla riga ${lIdx + 1}.`
+                    });
                 }
             }
 
+            if (openMultiQuote) {
+                issues.push({
+                    line: lines.length,
+                    fixType: 'unclosed_multi_quote',
+                    quote: openMultiQuote,
+                    msg: `Blocco stringa ${openMultiQuote} non chiuso.`
+                });
+            }
+
             for (const unclosed of stack) {
-                issues.push({ line: unclosed.line, msg: `Parentesi '${unclosed.ch}' aperta alla riga ${unclosed.line} e mai chiusa.` });
+                issues.push({
+                    line: unclosed.line,
+                    fixType: 'unclosed_bracket',
+                    openCh: unclosed.ch,
+                    closeCh: pairs[unclosed.ch],
+                    msg: `Parentesi '${unclosed.ch}' aperta alla riga ${unclosed.line} e mai chiusa.`
+                });
             }
 
             return issues;
         }
 
-        function highlightLine(line, lang, hasErrorOnLine) {
-            const kwSet = KEYWORDS[lang] || new Set();
-            const commentPrefix = lang === 'python' ? '#' : '//';
-            const cmtIdx = lang === 'html' ? -1 : findCommentIndex(line, commentPrefix, lang);
-
-            const codePart = cmtIdx >= 0 ? line.slice(0, cmtIdx) : line;
-            const cmtPart = cmtIdx >= 0 ? line.slice(cmtIdx) : '';
-
-            const tokenRegex = /(`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_-]*\b|[^A-Za-z0-9_"'`\s]+|\s+)/g;
-            let out = '';
-            let match;
-
-            while ((match = tokenRegex.exec(codePart)) !== null) {
-                const tok = match[0];
-                if (/^["'`]/.test(tok)) {
-                    out += `<span class="tok-str">${escapeHtml(tok)}</span>`;
-                } else if (/^\d/.test(tok)) {
-                    out += `<span class="tok-num">${escapeHtml(tok)}</span>`;
-                } else if (kwSet.has(tok)) {
-                    out += `<span class="tok-kw">${escapeHtml(tok)}</span>`;
-                } else if (lang === 'html' && /^[a-zA-Z0-9-]+$/.test(tok)) {
-                    out += `<span class="tok-tag">${escapeHtml(tok)}</span>`;
-                } else {
-                    out += escapeHtml(tok);
-                }
-            }
-
-            if (cmtPart) {
-                out += `<span class="tok-cmt">${escapeHtml(cmtPart)}</span>`;
-            }
-
-            const lineHtml = out || ' ';
-            return hasErrorOnLine ? `<span class="tok-err">${lineHtml}</span>` : lineHtml;
-        }
-
-        function findCommentIndex(line, prefix, lang) {
-            let quote = null;
-            let escaped = false;
-            for (let i = 0; i < line.length; i++) {
-                const ch = line[i];
-                if (quote) {
-                    if (escaped) { escaped = false; continue; }
-                    if (ch === '\\') { escaped = true; continue; }
-                    if (ch === quote) quote = null;
-                    continue;
-                }
-                if (ch === '"' || ch === "'" || (ch === '`' && lang === 'js')) {
-                    quote = ch;
-                    continue;
-                }
-                if (line.startsWith(prefix, i)) {
-                    return i;
-                }
-            }
-            return -1;
-        }
-
-        function refreshEditorAssist() {
-            const code = codeInput.value;
-            const lang = langSelect.value;
-            const issues = analyzeCode(code, lang);
-            const errorLines = new Set(issues.map(i => i.line));
-
-            const lines = code.split('\n');
-            codeHighlight.innerHTML = lines.map((ln, idx) => highlightLine(ln, lang, errorLines.has(idx + 1))).join('\n');
-            syncScroll();
-
+        function refreshDiagnostics() {
+            const issues = scanCodeStructure(codeInput.value, langSelect.value);
             if (issues.length > 0) {
                 lastErrorLine = issues[0].line;
                 diagBar.classList.remove('ok');
@@ -914,14 +828,9 @@ print("Calcolo 15 * 4 =", risultato)`
                 lastErrorLine = null;
                 diagBar.classList.remove('has-error');
                 diagBar.classList.add('ok');
-                diagText.textContent = '✓ Controllo sintassi: nessun errore evidente.';
+                diagText.textContent = '✓ Controllo sintassi: nessun errore rilevato.';
                 btnJumpError.style.display = 'none';
             }
-        }
-
-        function syncScroll() {
-            codeHighlight.scrollTop = codeInput.scrollTop;
-            codeHighlight.scrollLeft = codeInput.scrollLeft;
         }
 
         window.jumpToErrorLine = function () {
@@ -941,7 +850,7 @@ print("Calcolo 15 * 4 =", risultato)`
             btnAutoIndent.textContent = autoAssistEnabled ? '↵ A capo auto: ON' : '↵ A capo auto: OFF';
         };
 
-        /* ================= A CAPO AUTOMATICO & CHIUSURA COPPIE ================= */
+        /* ================= A CAPO AUTOMATICO & TAB ================= */
         codeInput.addEventListener('keydown', (e) => {
             if (!autoAssistEnabled) return;
 
@@ -954,7 +863,7 @@ print("Calcolo 15 * 4 =", risultato)`
                 e.preventDefault();
                 codeInput.value = val.slice(0, start) + '    ' + val.slice(end);
                 codeInput.selectionStart = codeInput.selectionEnd = start + 4;
-                refreshEditorAssist();
+                refreshDiagnostics();
                 return;
             }
 
@@ -971,7 +880,7 @@ print("Calcolo 15 * 4 =", risultato)`
                     const insertion = `\n${innerIndent}\n${baseIndent}`;
                     codeInput.value = val.slice(0, start) + insertion + val.slice(end);
                     codeInput.selectionStart = codeInput.selectionEnd = start + 1 + innerIndent.length;
-                    refreshEditorAssist();
+                    refreshDiagnostics();
                     return;
                 }
 
@@ -985,27 +894,12 @@ print("Calcolo 15 * 4 =", risultato)`
                     const insertion = `\n${nextIndent}`;
                     codeInput.value = val.slice(0, start) + insertion + val.slice(end);
                     codeInput.selectionStart = codeInput.selectionEnd = start + insertion.length;
-                    refreshEditorAssist();
-                }
-                return;
-            }
-
-            const autoPairs = { '(': ')', '[': ']', '{': '}', '"': '"', "'": "'" };
-            if (lang === 'js') autoPairs['`'] = '`';
-
-            if (autoPairs[e.key] && start === end) {
-                const closeCh = autoPairs[e.key];
-                const nextCh = val[end] || '';
-                if (!nextCh || /[\s)\]};,"']/.test(nextCh)) {
-                    e.preventDefault();
-                    codeInput.value = val.slice(0, start) + e.key + closeCh + val.slice(end);
-                    codeInput.selectionStart = codeInput.selectionEnd = start + 1;
-                    refreshEditorAssist();
+                    refreshDiagnostics();
                 }
             }
         });
 
-        /* ================= FORMATTAZIONE AUTOMATICA & CORREZIONE ================= */
+        /* ================= FORMATTAZIONE & CORREZIONE MIRATA ================= */
         window.formatCode = function () {
             const lang = langSelect.value;
             const raw = codeInput.value;
@@ -1021,35 +915,33 @@ print("Calcolo 15 * 4 =", risultato)`
             }
 
             codeInput.value = formatted;
-            refreshEditorAssist();
+            refreshDiagnostics();
             saveStatus.style.color = '#3fb950';
             saveStatus.textContent = 'Codice formattato.';
             setTimeout(() => { saveStatus.textContent = ''; }, 2000);
         };
 
         function formatBracesLanguage(src) {
-            const cleaned = src
-                .replace(/\{\s*\n\s*/g, ' {\n')
-                .replace(/\n\s*\}/g, '\n}');
-            const lines = cleaned.split('\n');
+            const lines = src.split('\n');
             let indent = 0;
             const out = [];
 
             for (const rawLine of lines) {
-                const line = rawLine.trim();
-                if (!line) {
+                const trimmedRight = rawLine.replace(/\s+$/, '');
+                const trimmed = trimmedRight.trim();
+                if (!trimmed) {
                     out.push('');
                     continue;
                 }
-                if (line.startsWith('}')) {
+                if (trimmed.startsWith('}')) {
                     indent = Math.max(0, indent - 1);
                 }
-                out.push('    '.repeat(indent) + line);
-                const opens = (line.match(/\{/g) || []).length;
-                const closes = (line.match(/\}/g) || []).length;
+                out.push('    '.repeat(indent) + trimmed);
+                const opens = (trimmed.match(/\{/g) || []).length;
+                const closes = (trimmed.match(/\}/g) || []).length;
                 indent = Math.max(0, indent + opens - closes);
             }
-            return out.join('\n').trimEnd();
+            return out.join('\n');
         }
 
         function formatPythonBasic(src) {
@@ -1063,7 +955,7 @@ print("Calcolo 15 * 4 =", risultato)`
                     out.push('');
                     continue;
                 }
-                if (/^(elif |else:|except|finally)/.test(trimmed)) {
+                if (/^(elif\b|else:|except\b|finally:)/.test(trimmed)) {
                     indent = Math.max(0, indent - 1);
                 }
                 out.push('    '.repeat(indent) + trimmed);
@@ -1071,7 +963,7 @@ print("Calcolo 15 * 4 =", risultato)`
                     indent += 1;
                 }
             }
-            return out.join('\n').trimEnd();
+            return out.join('\n');
         }
 
         function formatHtmlBasic(src) {
@@ -1079,7 +971,7 @@ print("Calcolo 15 * 4 =", risultato)`
             const lines = spaced.split('\n');
             let indent = 0;
             const out = [];
-            const voidTags = new Set(['br','hr','img','input','meta','link']);
+            const voidTags = new Set(['br','hr','img','input','meta','link','area','base','col','embed','param','source','track','wbr']);
 
             for (const rawLine of lines) {
                 const line = rawLine.trim();
@@ -1098,53 +990,58 @@ print("Calcolo 15 * 4 =", risultato)`
 
         window.autoFixCode = function () {
             const lang = langSelect.value;
-            let text = codeInput.value;
-            const fixes = [];
+            const issues = scanCodeStructure(codeInput.value, lang);
+            if (!issues.length) {
+                saveStatus.style.color = '#8b949e';
+                saveStatus.textContent = 'Nessun errore da correggere.';
+                setTimeout(() => { saveStatus.textContent = ''; }, 2000);
+                return;
+            }
 
-            const lines = text.split('\n').map((line, idx) => {
-                let fixedLine = line;
-                if (lang !== 'python') {
-                    const dq = (fixedLine.match(/(?<!\\)"/g) || []).length;
-                    if (dq % 2 === 1) {
-                        fixedLine += '"';
-                        fixes.push(`chiusa '"' alla riga ${idx + 1}`);
-                    }
-                    const sq = (fixedLine.match(/(?<!\\)'/g) || []).length;
-                    if (sq % 2 === 1) {
-                        fixedLine += "'";
-                        fixes.push(`chiusa "'" alla riga ${idx + 1}`);
-                    }
-                }
-                return fixedLine;
-            });
-            text = lines.join('\n');
+            const lines = codeInput.value.split('\n');
+            const applied = [];
 
-            const pairs = [
-                ['(', ')'],
-                ['[', ']'],
-                ['{', '}']
-            ];
-            for (const [openCh, closeCh] of pairs) {
-                const openCount = (text.match(new RegExp('\\' + openCh, 'g')) || []).length;
-                const closeCount = (text.match(new RegExp('\\' + closeCh, 'g')) || []).length;
-                if (openCount > closeCount) {
-                    const diff = openCount - closeCount;
-                    text += '\n' + closeCh.repeat(diff);
-                    fixes.push(`aggiunti ${diff} '${closeCh}'`);
+            // 1. Chiude le virgolette aperte sulle singole righe segnalate
+            for (const issue of issues) {
+                if (issue.fixType === 'unclosed_quote') {
+                    const idx = issue.line - 1;
+                    lines[idx] = lines[idx] + issue.quote;
+                    applied.push(`chiusa ${issue.quote} (riga ${issue.line})`);
                 }
             }
 
+            let text = lines.join('\n');
+
+            // 2. Chiude eventuali blocchi multilinea aperti
+            for (const issue of issues) {
+                if (issue.fixType === 'unclosed_multi_quote') {
+                    text += `\n${issue.quote}`;
+                    applied.push(`chiuso ${issue.quote}`);
+                }
+            }
+
+            // 3. Chiude solo le parentesi effettivamente rimaste aperte
+            const unclosedBrackets = issues.filter(i => i.fixType === 'unclosed_bracket');
+            if (unclosedBrackets.length > 0) {
+                const closersToAdd = unclosedBrackets
+                    .slice()
+                    .reverse()
+                    .map(i => i.closeCh)
+                    .join('');
+                text += `\n${closersToAdd}`;
+                applied.push(`aggiunta chiusura '${closersToAdd}'`);
+            }
+
             codeInput.value = text;
-            formatCode();
-            saveStatus.style.color = fixes.length ? '#3fb950' : '#8b949e';
-            saveStatus.textContent = fixes.length
-                ? `Correzioni applicate: ${fixes.join(', ')}.`
-                : 'Nessuna correzione automatica necessaria.';
-            setTimeout(() => { saveStatus.textContent = ''; }, 3000);
+            refreshDiagnostics();
+            saveStatus.style.color = applied.length ? '#3fb950' : '#ffa198';
+            saveStatus.textContent = applied.length
+                ? `Corretto: ${applied.join(', ')}.`
+                : 'Controlla la parentesi inattesa segnalata in basso.';
+            setTimeout(() => { saveStatus.textContent = ''; }, 3200);
         };
 
-        codeInput.addEventListener('input', refreshEditorAssist);
-        codeInput.addEventListener('scroll', syncScroll);
+        codeInput.addEventListener('input', refreshDiagnostics);
 
         /* ================= SALVATAGGIO & PROGETTI ================= */
         function resolveFallbackUserId() {
@@ -1310,7 +1207,7 @@ print("Calcolo 15 * 4 =", risultato)`
                 toolbarBorder.style.borderTop = `3px solid ${langColors[p.lang]}`;
             }
             codeInput.value = p.code || '';
-            refreshEditorAssist();
+            refreshDiagnostics();
             closeProjectsModal();
             runCode();
         };
@@ -1348,13 +1245,13 @@ print("Calcolo 15 * 4 =", risultato)`
             const lang = langSelect.value;
             codeInput.value = templates[lang];
             toolbarBorder.style.borderTop = `3px solid ${langColors[lang]}`;
-            refreshEditorAssist();
+            refreshDiagnostics();
             runCode();
         };
 
         window.clearEditor = function () {
             codeInput.value = '';
-            refreshEditorAssist();
+            refreshDiagnostics();
             consoleOutput.textContent = 'Console pulita.';
             designFrame.srcdoc = '';
         };
@@ -1376,7 +1273,7 @@ print("Calcolo 15 * 4 =", risultato)`
             const lang = langSelect.value;
             const code = codeInput.value;
             consoleOutput.innerHTML = '';
-            refreshEditorAssist();
+            refreshDiagnostics();
 
             if (lang === 'html') {
                 const wrappedHtml = `
