@@ -197,6 +197,19 @@
             color: #ffffff;
         }
 
+        .color-dot {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 1px solid #30363d;
+            cursor: pointer;
+            padding: 0;
+        }
+        .color-dot:hover {
+            transform: scale(1.15);
+            border-color: #ffffff;
+        }
+
         .grade-badge {
             display: inline-block;
             padding: 4px 10px;
@@ -504,6 +517,38 @@
                     <div class="row-flex" style="margin-bottom:8px;">
                         <button type="button" class="btn-sm" onmousedown="event.preventDefault(); document.execCommand('bold', false, null)"><b>B</b></button>
                         <button type="button" class="btn-sm" onmousedown="event.preventDefault(); document.execCommand('italic', false, null)"><i>I</i></button>
+                        <button type="button" class="btn-sm" onmousedown="event.preventDefault(); document.execCommand('underline', false, null)"><u>U</u></button>
+
+                        <span style="color:#30363d;">|</span>
+
+                        <label style="font-size:0.8rem; color:#c9d1d9; display:flex; align-items:center; gap:4px;">
+                            Testo:
+                            <input type="color" id="note-text-color" value="#da3633" onchange="applyNoteTextColor(this.value)">
+                        </label>
+                        <button type="button" class="btn-sm" onmousedown="event.preventDefault(); applyNoteTextColor(document.getElementById('note-text-color').value)" title="Applica colore al testo selezionato">
+                            <b style="text-decoration: underline;">A</b>
+                        </button>
+
+                        <button type="button" class="color-dot" style="background:#1f2328;" title="Nero" onmousedown="event.preventDefault(); applyNoteTextColor('#1f2328')"></button>
+                        <button type="button" class="color-dot" style="background:#da3633;" title="Rosso" onmousedown="event.preventDefault(); applyNoteTextColor('#da3633')"></button>
+                        <button type="button" class="color-dot" style="background:#1f6feb;" title="Blu" onmousedown="event.preventDefault(); applyNoteTextColor('#1f6feb')"></button>
+                        <button type="button" class="color-dot" style="background:#238636;" title="Verde" onmousedown="event.preventDefault(); applyNoteTextColor('#238636')"></button>
+                        <button type="button" class="color-dot" style="background:#8957e5;" title="Viola" onmousedown="event.preventDefault(); applyNoteTextColor('#8957e5')"></button>
+                        <button type="button" class="color-dot" style="background:#d97706;" title="Arancione" onmousedown="event.preventDefault(); applyNoteTextColor('#d97706')"></button>
+
+                        <label style="font-size:0.8rem; color:#c9d1d9; display:flex; align-items:center; gap:4px;">
+                            Evidenzia:
+                            <input type="color" id="note-hilite-color" value="#fef08a" onchange="applyNoteHiliteColor(this.value)">
+                        </label>
+                        <button type="button" class="btn-sm" onmousedown="event.preventDefault(); applyNoteHiliteColor(document.getElementById('note-hilite-color').value)" title="Evidenzia testo selezionato">
+                            🖌️
+                        </button>
+                        <button type="button" class="btn-sm" onmousedown="event.preventDefault(); applyNoteHiliteColor('transparent')" title="Togli evidenziazione">
+                            ✕
+                        </button>
+
+                        <span style="color:#30363d;">|</span>
+
                         <label style="font-size:0.8rem; color:#c9d1d9; display:flex; align-items:center; gap:4px;">
                             Penna: <input type="color" id="note-pen-color" value="#1f6feb">
                         </label>
@@ -1006,6 +1051,24 @@
         const noteCtx = noteCanvas.getContext("2d");
         let noteDrawing = false;
         let currentNoteDraft = { editorHtml: "", drawDataUrl: "", images: [], stickies: [] };
+
+        window.applyNoteTextColor = function (color) {
+            const editor = document.getElementById("note-editor-area");
+            editor.focus();
+            document.getElementById("note-text-color").value = color;
+            document.execCommand("foreColor", false, color);
+        };
+
+        window.applyNoteHiliteColor = function (color) {
+            const editor = document.getElementById("note-editor-area");
+            editor.focus();
+            if (color !== "transparent") {
+                document.getElementById("note-hilite-color").value = color;
+            }
+            if (!document.execCommand("hiliteColor", false, color)) {
+                document.execCommand("backColor", false, color);
+            }
+        };
 
         function initAppuntiUI() {
             const subjSel = document.getElementById("appunti-subject-select");
