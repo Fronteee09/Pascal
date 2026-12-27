@@ -1249,7 +1249,14 @@
             deleteDoc
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        const PUBLISHER_UID = "CLO8jB3eFYcaN9S24K5esNhYYQj2";
+        const AUTHORIZED_PUBLISHERS = [
+            "CLO8jB3eFYcaN9S24K5esNhYYQj2",
+            "HVgGGmskwYfE2uv2tKxyl7PLWz52"
+        ];
+
+        function canPublishDocument(user) {
+            return Boolean(user && AUTHORIZED_PUBLISHERS.includes(user.uid));
+        }
 
         const firebaseConfig = {
             apiKey: "AIzaSyBiTdOYbEMcxcFECQcl6aJWTZaei4lmQ3E",
@@ -1515,7 +1522,7 @@
         }
 
         function refreshOwnerBadge() {
-            const isPublisher = Boolean(currentAuthUser && currentAuthUser.uid === PUBLISHER_UID);
+            const isPublisher = canPublishDocument(currentAuthUser);
             btnPublishDoc.style.display = isPublisher ? 'inline-block' : 'none';
 
             if (currentAuthUser) {
@@ -2257,9 +2264,9 @@
         };
 
         window.publishCurrentDocument = async function () {
-            if (!currentAuthUser || currentAuthUser.uid !== PUBLISHER_UID) {
+            if (!canPublishDocument(currentAuthUser)) {
                 saveStatus.style.color = '#f85149';
-                saveStatus.textContent = "Solo l'account autorizzato può pubblicare i libri.";
+                saveStatus.textContent = "Solo gli account autorizzati possono pubblicare i libri.";
                 return;
             }
 
@@ -2894,3 +2901,4 @@
     </script>
 </body>
 </html>
+```[cite: 2]
