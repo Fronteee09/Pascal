@@ -132,9 +132,6 @@
             width: 150px;
             height: 210px;
             background-color: #ffffff;
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
             color: #1f2328;
             border-radius: 3px;
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
@@ -146,8 +143,24 @@
             position: relative;
         }
 
+        .page-bg-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .cover-text-layer {
+            position: relative;
+            z-index: 1;
+        }
+
         .cover-page.has-bg-image .cover-text-layer {
-            background-color: rgba(255, 255, 255, 0.72);
+            background-color: rgba(255, 255, 255, 0.75);
             padding: 6px;
             border-radius: 3px;
         }
@@ -259,15 +272,18 @@
             width: 440px;
             min-height: 580px;
             background-color: #ffffff;
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
             color: #1f2328;
             border-radius: 6px;
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
             padding: 26px 30px;
             line-height: 1.55;
             position: relative;
+            overflow: hidden;
+        }
+
+        .reader-sheet-content {
+            position: relative;
+            z-index: 1;
         }
 
         .reader-sheet-num {
@@ -277,9 +293,10 @@
             font-size: 0.72rem;
             color: #64748b;
             font-weight: 700;
-            background: rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.88);
             padding: 2px 6px;
             border-radius: 4px;
+            z-index: 2;
         }
 
         .reader-nav {
@@ -490,7 +507,7 @@
         let currentUser = null;
         let publishedBooks = [];
         let activeBook = null;
-        let spreadMode = 1; // 1 o 2 pagine
+        let spreadMode = 1;
         let readerIndex = 0;
 
         onAuthStateChanged(auth, async (user) => {
@@ -554,15 +571,16 @@
                 const firstPage = pages[0] || {};
                 const coverHtml = firstPage.content || '<p>Copertina</p>';
                 const coverBg = getPageBgUrl(firstPage, book);
-                const bgStyle = coverBg
-                    ? `background-image:url("${escapeHtml(coverBg.replace(/"/g, '%22'))}");`
-                    : '';
                 const hasBgClass = coverBg ? ' has-bg-image' : '';
+                const bgImgTag = coverBg
+                    ? `<img class="page-bg-img" src="${escapeHtml(coverBg)}" alt="Copertina" onerror="this.remove()">`
+                    : '';
 
                 return `
                     <article class="book-card">
                         <div class="cover-preview-wrap" onclick="openReader(${idx})">
-                            <div class="cover-page${hasBgClass}" style="${bgStyle}">
+                            <div class="cover-page${hasBgClass}">
+                                ${bgImgTag}
                                 <div class="cover-text-layer">${coverHtml}</div>
                             </div>
                         </div>
@@ -591,7 +609,6 @@
             }
         };
 
-        // Lettore a 1 o 2 pagine
         window.openReader = function (bookIdx) {
             activeBook = publishedBooks[bookIdx];
             if (!activeBook) return;
@@ -662,8 +679,8 @@
                 const pageNum = readerIndex + offset + 1;
                 const fontCss = activeBook.fontFamily ? `font-family:${activeBook.fontFamily};` : '';
                 const pageBg = (p?.bgImage || p?.bgImageUrl || '').trim();
-                const bgCss = pageBg
-                    ? `background-image:url("${escapeHtml(pageBg.replace(/"/g, '%22'))}");`
+                const bgImgTag = pageBg
+                    ? `<img class="page-bg-img" src="${escapeHtml(pageBg)}" alt="Sfondo pagina ${pageNum}" onerror="this.remove()">`
                     : '';
                 const extras = [];
                 (p.floatingTexts || []).forEach(ft => {
@@ -681,9 +698,12 @@
                     : '';
 
                 return `
-                    <div class="reader-sheet" style="${fontCss} ${bgCss}">
-                        <div style="${contentBoxStyle}">${p.content || ''}</div>
-                        ${extras.join('')}
+                    <div class="reader-sheet" style="${fontCss}">
+                        ${bgImgTag}
+                        <div class="reader-sheet-content">
+                            <div style="${contentBoxStyle}">${p.content || ''}</div>
+                            ${extras.join('')}
+                        </div>
                         <span class="reader-sheet-num">Pag. ${pageNum} / ${pages.length}</span>
                     </div>
                 `;
@@ -695,7 +715,6 @@
                 : `Pagina ${readerIndex + 1} di ${pages.length}`;
         }
 
-        // Richiesta pubblicazione e notifica verso PUBLISHER_UID
         let askTargetBook = null;
 
         window.openAskModal = function (bookIdx) {
@@ -751,7 +770,6 @@
             }
         });
 
-        // Pannello notifiche solo per PUBLISHER_UID
         async function refreshNotificationsBadge() {
             try {
                 const snap = await getDocs(collection(db, 'publicationRequests'));
