@@ -132,6 +132,9 @@
             width: 150px;
             height: 210px;
             background-color: #ffffff;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
             color: #1f2328;
             border-radius: 3px;
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
@@ -140,6 +143,13 @@
             line-height: 1.35;
             overflow: hidden;
             pointer-events: none;
+            position: relative;
+        }
+
+        .cover-page.has-bg-image .cover-text-layer {
+            background-color: rgba(255, 255, 255, 0.72);
+            padding: 6px;
+            border-radius: 3px;
         }
 
         .book-body {
@@ -249,6 +259,9 @@
             width: 440px;
             min-height: 580px;
             background-color: #ffffff;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
             color: #1f2328;
             border-radius: 6px;
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
@@ -264,6 +277,9 @@
             font-size: 0.72rem;
             color: #64748b;
             font-weight: 700;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 2px 6px;
+            border-radius: 4px;
         }
 
         .reader-nav {
@@ -418,7 +434,7 @@
         </div>
     </div>
 
-    <!-- Modale Notifiche per CLO8jB3eFYcaN9S24K5esNhYYQj2 -->
+    <!-- Modale Notifiche per PUBLISHER_UID -->
     <div class="modal-overlay" id="notif-modal">
         <div class="modal-box">
             <div class="modal-header">
@@ -443,6 +459,14 @@
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         const PUBLISHER_UID = "CLO8jB3eFYcaN9S24K5esNhYYQj2";
+        const AUTHORIZED_PUBLISHERS = [
+            "CLO8jB3eFYcaN9S24K5esNhYYQj2",
+            "HVgGGmskwYfE2uv2tKxyl7PLWz52"
+        ];
+
+        function canManagePublishedBooks(user) {
+            return Boolean(user && AUTHORIZED_PUBLISHERS.includes(user.uid));
+        }
 
         const firebaseConfig = {
             apiKey: "AIzaSyBiTdOYbEMcxcFECQcl6aJWTZaei4lmQ3E",
@@ -472,12 +496,12 @@
         onAuthStateChanged(auth, async (user) => {
             currentUser = user || null;
             if (currentUser) {
-                const isPublisher = currentUser.uid === PUBLISHER_UID;
+                const isPublisher = canManagePublishedBooks(currentUser);
                 userStatusBadge.textContent = isPublisher
                     ? `Autore autorizzato (${currentUser.uid.slice(0, 8)}…)`
                     : `Accesso effettuato (${currentUser.uid.slice(0, 8)}…)`;
-                openNotifBtn.style.display = isPublisher ? 'inline-block' : 'none';
-                if (isPublisher) {
+                openNotifBtn.style.display = currentUser.uid === PUBLISHER_UID ? 'inline-block' : 'none';
+                if (currentUser.uid === PUBLISHER_UID) {
                     refreshNotificationsBadge();
                 }
             } else {
@@ -493,9 +517,14 @@
             }
             return [{
                 content: book.content || '<p>Nessun contenuto</p>',
+                bgImage: book.bgImage || book.bgImageUrl || '',
                 floatingTexts: book.floatingTexts || [],
                 floatingImages: book.floatingImages || []
             }];
+        }
+
+        function getPageBgUrl(page, book) {
+            return (page?.bgImage || page?.bgImageUrl || book?.bgImage || book?.bgImageUrl || '').trim();
         }
 
         window.loadPublishedBooks = async function () {
@@ -518,15 +547,24 @@
                 return;
             }
 
-            const canDelete = currentUser && currentUser.uid === PUBLISHER_UID;
+            const canDelete = canManagePublishedBooks(currentUser);
 
             booksGrid.innerHTML = publishedBooks.map((book, idx) => {
                 const pages = normalizePages(book);
-                const coverHtml = pages[0]?.content || '<p>Copertina</p>';
+                const firstPage = pages[0] || {};
+                const coverHtml = firstPage.content || '<p>Copertina</p>';
+                const coverBg = getPageBgUrl(firstPage, book);
+                const bgStyle = coverBg
+                    ? `background-image:url("${escapeHtml(coverBg.replace(/"/g, '%22'))}");`
+                    : '';
+                const hasBgClass = coverBg ? ' has-bg-image' : '';
+
                 return `
                     <article class="book-card">
                         <div class="cover-preview-wrap" onclick="openReader(${idx})">
-                            <div class="cover-page">${coverHtml}</div>
+                            <div class="cover-page${hasBgClass}" style="${bgStyle}">
+                                <div class="cover-text-layer">${coverHtml}</div>
+                            </div>
                         </div>
                         <div class="book-body">
                             <div class="book-title" onclick="openReader(${idx})">${escapeHtml(book.title || 'Senza titolo')}</div>
@@ -543,7 +581,7 @@
         }
 
         window.deletePublishedBook = async function (bookId) {
-            if (!currentUser || currentUser.uid !== PUBLISHER_UID) return;
+            if (!canManagePublishedBooks(currentUser)) return;
             if (!confirm("Rimuovere questo libro dalla bacheca pubblica?")) return;
             try {
                 await deleteDoc(doc(db, 'publishedBooks', bookId));
@@ -623,9 +661,13 @@
             stage.innerHTML = sliceToShow.map((p, offset) => {
                 const pageNum = readerIndex + offset + 1;
                 const fontCss = activeBook.fontFamily ? `font-family:${activeBook.fontFamily};` : '';
+                const pageBg = (p?.bgImage || p?.bgImageUrl || '').trim();
+                const bgCss = pageBg
+                    ? `background-image:url("${escapeHtml(pageBg.replace(/"/g, '%22'))}");`
+                    : '';
                 const extras = [];
                 (p.floatingTexts || []).forEach(ft => {
-                    extras.push(`<div style="margin-top:12px;padding:8px 10px;border:1px dashed #2563eb;border-radius:6px;background:#f8fafc;">${ft.html}</div>`);
+                    extras.push(`<div style="margin-top:12px;padding:8px 10px;border:1px dashed #2563eb;border-radius:6px;background:rgba(248,250,252,0.92);">${ft.html}</div>`);
                 });
                 (p.floatingImages || []).forEach(fi => {
                     if (fi.src) {
@@ -634,9 +676,13 @@
                     }
                 });
 
+                const contentBoxStyle = pageBg
+                    ? 'background:rgba(255,255,255,0.78);padding:8px 10px;border-radius:6px;'
+                    : '';
+
                 return `
-                    <div class="reader-sheet" style="${fontCss}">
-                        <div>${p.content || ''}</div>
+                    <div class="reader-sheet" style="${fontCss} ${bgCss}">
+                        <div style="${contentBoxStyle}">${p.content || ''}</div>
                         ${extras.join('')}
                         <span class="reader-sheet-num">Pag. ${pageNum} / ${pages.length}</span>
                     </div>
