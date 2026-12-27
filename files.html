@@ -163,7 +163,8 @@
 
         .editor-container.fullscreen.hide-top .editor-top,
         .editor-container.fullscreen.hide-top .input-group,
-        .editor-container.fullscreen.hide-top .toolbar {
+        .editor-container.fullscreen.hide-top .toolbar,
+        .editor-container.fullscreen.hide-top .page-bg-popover {
             display: none;
         }
 
@@ -226,6 +227,28 @@
             border-radius: 6px 6px 0 0;
             border: 1px solid #30363d;
             border-bottom: none;
+        }
+
+        .page-bg-popover {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-bottom: none;
+            padding: 8px 10px;
+            font-size: 0.82rem;
+            color: #c9d1d9;
+        }
+        .page-bg-popover.open {
+            display: flex;
+        }
+        .page-bg-popover input[type="text"] {
+            flex: 1;
+            min-width: 220px;
+            padding: 6px 9px;
+            font-size: 0.82rem;
         }
 
         .tool-btn {
@@ -382,6 +405,9 @@
         .doc-page {
             position: relative;
             background-color: #ffffff;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
             border-radius: 4px;
             overflow: hidden;
@@ -1084,6 +1110,7 @@
                 <button class="tool-btn active" id="btn-mode-text" type="button" onclick="setDocMode('text')">✍️ Testo</button>
                 <button class="tool-btn" id="btn-mode-draw" type="button" onclick="setDocMode('draw')">🎨 Disegno</button>
                 <button class="tool-btn" id="btn-preview-doc" type="button" onclick="togglePreviewMode()">👁️ Anteprima</button>
+                <button class="tool-btn" id="btn-page-bg" type="button" onclick="togglePageBgPopover()">🖼️ Sfondo pag.</button>
                 <button class="tool-btn" type="button" onclick="addPage()">+ Nuova pagina</button>
                 <button class="tool-btn" type="button" onclick="removeLastPage()">- Pagina</button>
                 <button class="tool-btn" type="button" onclick="addFloatingText()">💬 Testo volante</button>
@@ -1148,6 +1175,13 @@
                 </div>
 
                 <button class="tool-btn" id="btn-fullscreen" type="button" onclick="toggleDocFullscreen()">⛶ Schermo intero</button>
+            </div>
+
+            <div class="page-bg-popover" id="page-bg-popover">
+                <span id="page-bg-target-label" style="font-weight:700;color:#58a6ff;">Sfondo Pagina 1:</span>
+                <input type="text" id="page-bg-url-input" placeholder="Incolla link immagine sfondo (https://...)">
+                <button type="button" class="img-apply-btn" onclick="applyCurrentPageBgImage()">Applica</button>
+                <button type="button" class="tool-btn" onclick="clearCurrentPageBgImage()">Rimuovi</button>
             </div>
 
             <div class="doc-workspace" id="doc-workspace">
@@ -1285,6 +1319,10 @@
         const editorContainer = document.getElementById('editor-container');
         const btnFullscreen = document.getElementById('btn-fullscreen');
         const btnPreviewDoc = document.getElementById('btn-preview-doc');
+        const btnPageBg = document.getElementById('btn-page-bg');
+        const pageBgPopover = document.getElementById('page-bg-popover');
+        const pageBgTargetLabel = document.getElementById('page-bg-target-label');
+        const pageBgUrlInput = document.getElementById('page-bg-url-input');
         const btnPublishDoc = document.getElementById('btn-publish-doc');
         const fileNameInput = document.getElementById('file-name');
         const saveStatus = document.getElementById('save-status');
@@ -1323,9 +1361,49 @@
 
         let fsHidden = { left: false, top: false, bottom: false };
 
-        let pagesData = [
-            { content: '', drawItems: [], floatingTexts: [], floatingImages: [] }
-        ];
+        function makeEmptyPage(bgImage = '') {
+            return { content: '', bgImage, drawItems: [], floatingTexts: [], floatingImages: [] };
+        }
+
+        let pagesData = [makeEmptyPage()];
+
+        function syncPageBgPopoverUI() {
+            const pg = pagesData[activePageIndex] || makeEmptyPage();
+            pageBgTargetLabel.textContent = `Sfondo Pagina ${activePageIndex + 1}:`;
+            pageBgUrlInput.value = pg.bgImage || '';
+            btnPageBg.classList.toggle('active', Boolean(pg.bgImage));
+        }
+
+        window.togglePageBgPopover = function () {
+            pageBgPopover.classList.toggle('open');
+            syncPageBgPopoverUI();
+            if (pageBgPopover.classList.contains('open')) {
+                pageBgUrlInput.focus();
+            }
+        };
+
+        window.applyCurrentPageBgImage = function () {
+            syncDomToPagesData();
+            const rawUrl = (pageBgUrlInput.value || '').trim();
+            if (!pagesData[activePageIndex]) pagesData[activePageIndex] = makeEmptyPage();
+            pagesData[activePageIndex].bgImage = rawUrl;
+            renderAllPages();
+        };
+
+        window.clearCurrentPageBgImage = function () {
+            syncDomToPagesData();
+            if (!pagesData[activePageIndex]) pagesData[activePageIndex] = makeEmptyPage();
+            pagesData[activePageIndex].bgImage = '';
+            pageBgUrlInput.value = '';
+            renderAllPages();
+        };
+
+        pageBgUrlInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                window.applyCurrentPageBgImage();
+            }
+        });
 
         function syncFsZoneButtons() {
             toggleLeftBtn.classList.toggle('active', !fsHidden.left);
@@ -1677,7 +1755,7 @@
 
         window.addPage = function () {
             syncDomToPagesData();
-            pagesData.push({ content: '', drawItems: [], floatingTexts: [], floatingImages: [] });
+            pagesData.push(makeEmptyPage());
             activePageIndex = pagesData.length - 1;
             renderAllPages();
             scrollToPage(activePageIndex);
@@ -1696,6 +1774,7 @@
         window.scrollToPage = function (idx) {
             activePageIndex = idx;
             renderPageSidebar();
+            syncPageBgPopoverUI();
             const pageEls = docPagesStack.querySelectorAll('.doc-page');
             if (pageEls[idx]) {
                 pageEls[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1737,7 +1816,7 @@
 
                 const nextIdx = pageIdx + 1;
                 if (!pagesData[nextIdx]) {
-                    pagesData.push({ content: '', drawItems: [], floatingTexts: [], floatingImages: [] });
+                    pagesData.push(makeEmptyPage());
                 }
                 const existingNext = pagesData[nextIdx].content || '';
                 pagesData[nextIdx].content = overflowHtml + (existingNext ? ' ' + existingNext : '');
@@ -2053,11 +2132,11 @@
 
         function renderPageSidebar() {
             pageListCol.innerHTML = '';
-            pagesData.forEach((_, idx) => {
+            pagesData.forEach((pData, idx) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'page-index-btn' + (idx === activePageIndex ? ' active' : '');
-                btn.textContent = `Pagina ${idx + 1}`;
+                btn.textContent = pData.bgImage ? `Pagina ${idx + 1} 🖼️` : `Pagina ${idx + 1}`;
                 btn.addEventListener('click', () => window.scrollToPage(idx));
                 pageListCol.appendChild(btn);
             });
@@ -2073,6 +2152,7 @@
 
         function renderAllPages() {
             renderPageSidebar();
+            syncPageBgPopoverUI();
             docPagesStack.innerHTML = '';
 
             pagesData.forEach((pData, idx) => {
@@ -2083,10 +2163,19 @@
                 if (isDrawMode) pageEl.classList.add('draw-active');
                 if (isPreviewOnly) pageEl.classList.add('preview-only');
 
+                const cleanBg = (pData.bgImage || '').trim();
+                if (cleanBg) {
+                    const safeUrl = cleanBg.replace(/"/g, '%22');
+                    pageEl.style.backgroundImage = `url("${safeUrl}")`;
+                } else {
+                    pageEl.style.backgroundImage = '';
+                }
+
                 pageEl.addEventListener('mousedown', () => {
                     if (activePageIndex !== idx) {
                         activePageIndex = idx;
                         renderPageSidebar();
+                        syncPageBgPopoverUI();
                     }
                 });
 
@@ -2145,6 +2234,7 @@
                 ev.preventDefault();
                 activePageIndex = pageIdx;
                 renderPageSidebar();
+                syncPageBgPopoverUI();
                 const pos = getPos(ev);
                 const shape = docShapeSelect.value;
                 const size = parseInt(docDrawSize.value, 10);
@@ -2191,7 +2281,7 @@
 
         function buildDocumentPayload(name) {
             syncDomToPagesData();
-            const firstPage = pagesData[0] || { content: '', drawItems: [], floatingTexts: [], floatingImages: [] };
+            const firstPage = pagesData[0] || makeEmptyPage();
             return {
                 title: name,
                 ownerId: currentUserId,
@@ -2200,6 +2290,7 @@
                 fontFamily: currentFont,
                 pages: pagesData,
                 content: firstPage.content,
+                bgImage: firstPage.bgImage || '',
                 drawItems: firstPage.drawItems,
                 floatingTexts: firstPage.floatingTexts,
                 floatingImages: firstPage.floatingImages,
@@ -2217,6 +2308,7 @@
                 tmp.innerHTML = p.content || '';
                 return Boolean(
                     (tmp.textContent || '').trim() ||
+                    (p.bgImage && p.bgImage.trim()) ||
                     (p.drawItems && p.drawItems.length > 0) ||
                     (p.floatingTexts && p.floatingTexts.length > 0) ||
                     (p.floatingImages && p.floatingImages.length > 0)
@@ -2283,6 +2375,7 @@
                 tmp.innerHTML = p.content || '';
                 return Boolean(
                     (tmp.textContent || '').trim() ||
+                    (p.bgImage && p.bgImage.trim()) ||
                     (p.floatingTexts && p.floatingTexts.length > 0) ||
                     (p.floatingImages && p.floatingImages.length > 0)
                 );
@@ -2407,6 +2500,7 @@
             if (Array.isArray(data.pages) && data.pages.length > 0) {
                 pagesData = data.pages.map(p => ({
                     content: p.content || '',
+                    bgImage: p.bgImage || p.bgImageUrl || '',
                     drawItems: Array.isArray(p.drawItems) ? p.drawItems : [],
                     floatingTexts: Array.isArray(p.floatingTexts) ? p.floatingTexts : [],
                     floatingImages: Array.isArray(p.floatingImages) ? p.floatingImages : []
@@ -2414,6 +2508,7 @@
             } else {
                 pagesData = [{
                     content: data.content || '',
+                    bgImage: data.bgImage || data.bgImageUrl || '',
                     drawItems: Array.isArray(data.drawItems) ? data.drawItems : [],
                     floatingTexts: Array.isArray(data.floatingTexts) ? data.floatingTexts : [],
                     floatingImages: Array.isArray(data.floatingImages) ? data.floatingImages : []
@@ -2465,8 +2560,13 @@
                     }
                 });
 
+                const cleanBg = (p.bgImage || '').trim();
+                const bgStyle = cleanBg
+                    ? `background-image:url("${escapeHtml(cleanBg)}");background-size:cover;background-position:center;`
+                    : '';
+
                 return `
-                    <section style="${maxWStyle} margin: 0 auto 24px auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 6px; page-break-after: always;">
+                    <section style="${maxWStyle} ${bgStyle} margin: 0 auto 24px auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 6px; page-break-after: always;">
                         <div style="font-size:12px;color:#6b7280;margin-bottom:8px;">Pagina ${idx + 1}</div>
                         <div style="${colStyle}">${p.content || ''}</div>
                         ${extraBlocks.join('')}
@@ -2901,4 +3001,3 @@
     </script>
 </body>
 </html>
-```[cite: 2]
