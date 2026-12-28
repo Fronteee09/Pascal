@@ -507,7 +507,7 @@
             height: 100%;
             color: #24292f;
             padding: 28px 34px;
-            font-size: 1rem;
+            font-size: 16px;
             line-height: 1.55;
             overflow: hidden;
             outline: none;
@@ -1185,12 +1185,12 @@
                     <option value="monospace">Monospace</option>
                 </select>
 
-                <select id="size-select" onchange="changeFontSize(this.value)" title="Grandezza testo">
+                <select id="size-select" onchange="changeFontSizePreset(this.value)" title="Grandezza testo">
                     <option value="" disabled selected>Grandezza</option>
-                    <option value="2">Piccolo</option>
-                    <option value="3">Normale</option>
-                    <option value="5">Grande</option>
-                    <option value="6">Molto grande</option>
+                    <option value="13">Piccolo (13px)</option>
+                    <option value="16">Normale (16px)</option>
+                    <option value="22">Grande (22px)</option>
+                    <option value="28">Molto grande (28px)</option>
                 </select>
 
                 <div class="font-size-custom-wrap" title="Grandezza font manuale in px">
@@ -1420,6 +1420,7 @@
         const layoutSelect = document.getElementById('layout-select');
         const formatSelect = document.getElementById('format-select');
         const fontSelect = document.getElementById('font-select');
+        const sizeSelect = document.getElementById('size-select');
         const customFontSizePxInput = document.getElementById('custom-font-size-px');
         const zoomSlider = document.getElementById('zoom-slider');
         const zoomLabel = document.getElementById('zoom-label');
@@ -1436,6 +1437,8 @@
         let customHeightCm = 22.7;
         let currentLayout = 'standard';
         let currentFont = '';
+        let currentBaseFontSizePx = 16;
+        let savedEditorRange = null;
         let currentZoom = 1;
         let isPreviewOnly = false;
         let isDrawMode = false;
@@ -1449,6 +1452,91 @@
         }
 
         let pagesData = [makeEmptyPage()];
+
+        function captureCurrentEditorSelection() {
+            const sel = window.getSelection();
+            if (!sel || sel.rangeCount === 0) return;
+            const range = sel.getRangeAt(0);
+            const container = range.commonAncestorContainer;
+            const hostEl = container.nodeType === 1 ? container : container.parentElement;
+            const ed = hostEl ? hostEl.closest('.white-editor, .floating-text-content') : null;
+            if (ed) {
+                savedEditorRange = {
+                    range: range.cloneRange(),
+                    editorEl: ed
+                };
+            }
+        }
+
+        document.addEventListener('selectionchange', () => {
+            captureCurrentEditorSelection();
+        });
+
+        function applyStyleToSelectionOrEditor(styleProp, styleVal) {
+            const editors = Array.from(docPagesStack.querySelectorAll('.white-editor'));
+            const fallbackEd = editors[activePageIndex] || editors[0];
+            const targetEd = (savedEditorRange && savedEditorRange.editorEl && document.body.contains(savedEditorRange.editorEl))
+                ? savedEditorRange.editorEl
+                : fallbackEd;
+
+            if (!targetEd) return;
+
+            targetEd.focus();
+            const sel = window.getSelection();
+            let activeRange = null;
+
+            if (sel && sel.rangeCount > 0) {
+                const r = sel.getRangeAt(0);
+                if (targetEd.contains(r.commonAncestorContainer)) {
+                    activeRange = r;
+                }
+            }
+
+            if (!activeRange && savedEditorRange && savedEditorRange.editorEl === targetEd) {
+                activeRange = savedEditorRange.range.cloneRange();
+                if (sel) {
+                    sel.removeAllRanges();
+                    sel.addRange(activeRange);
+                }
+            }
+
+            if (activeRange && !activeRange.collapsed) {
+                const span = document.createElement('span');
+                span.style[styleProp] = styleVal;
+                try {
+                    activeRange.surroundContents(span);
+                } catch (_) {
+                    const frag = activeRange.extractContents();
+                    span.appendChild(frag);
+                    activeRange.insertNode(span);
+                }
+                if (sel) {
+                    sel.removeAllRanges();
+                    const afterRange = document.createRange();
+                    afterRange.setStartAfter(span);
+                    afterRange.collapse(true);
+                    sel.addRange(afterRange);
+                    savedEditorRange = { range: afterRange.cloneRange(), editorEl: targetEd };
+                }
+            } else {
+                if (targetEd.classList.contains('white-editor')) {
+                    if (styleProp === 'fontFamily') {
+                        currentFont = styleVal;
+                        editors.forEach(ed => { ed.style.fontFamily = styleVal; });
+                    } else if (styleProp === 'fontSize') {
+                        const pxNum = parseInt(styleVal, 10);
+                        if (Number.isFinite(pxNum)) currentBaseFontSizePx = pxNum;
+                        editors.forEach(ed => { ed.style.fontSize = styleVal; });
+                    } else {
+                        targetEd.style[styleProp] = styleVal;
+                    }
+                } else {
+                    targetEd.style[styleProp] = styleVal;
+                }
+            }
+
+            syncDomToPagesData();
+        }
 
         function parseCmValue(rawVal, fallback) {
             const cleaned = String(rawVal ?? '').replace(',', '.').trim();
@@ -1503,44 +1591,20 @@
             renderAllPages();
         };
 
+        window.changeFontSizePreset = function (pxVal) {
+            const num = parseInt(pxVal, 10);
+            if (!Number.isFinite(num)) return;
+            customFontSizePxInput.value = String(num);
+            applyStyleToSelectionOrEditor('fontSize', `${num}px`);
+        };
+
         window.applyCustomFontSizePx = function () {
             const rawVal = parseFloat(String(customFontSizePxInput.value || '').replace(',', '.'));
             if (!Number.isFinite(rawVal)) return;
             const px = Math.min(120, Math.max(8, Math.round(rawVal)));
             customFontSizePxInput.value = String(px);
-
-            const activeEd = docPagesStack.querySelectorAll('.white-editor')[activePageIndex];
-            if (!activeEd) return;
-
-            activeEd.focus();
-            const sel = window.getSelection();
-            if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
-                const range = sel.getRangeAt(0);
-                if (activeEd.contains(range.commonAncestorContainer)) {
-                    const span = document.createElement('span');
-                    span.style.fontSize = `${px}px`;
-                    try {
-                        range.surroundContents(span);
-                    } catch (_) {
-                        const frag = range.extractContents();
-                        span.appendChild(frag);
-                        range.insertNode(span);
-                    }
-                    sel.removeAllRanges();
-                    const nextRange = document.createRange();
-                    nextRange.selectNodeContents(span);
-                    nextRange.collapse(false);
-                    sel.addRange(nextRange);
-                } else {
-                    activeEd.style.fontSize = `${px}px`;
-                }
-            } else {
-                activeEd.style.fontSize = `${px}px`;
-            }
-
-            if (pagesData[activePageIndex]) {
-                pagesData[activePageIndex].content = activeEd.innerHTML;
-            }
+            sizeSelect.value = [13, 16, 22, 28].includes(px) ? String(px) : '';
+            applyStyleToSelectionOrEditor('fontSize', `${px}px`);
         };
 
         function syncPageBgPopoverUI() {
@@ -1882,33 +1946,13 @@
 
         window.changeFontFamily = function (fontVal) {
             if (!fontVal) return;
-            currentFont = fontVal;
             fontSelect.value = fontVal;
-            const activeEd = docPagesStack.querySelectorAll('.white-editor')[activePageIndex];
-            if (activeEd) {
-                activeEd.focus();
-                document.execCommand('fontName', false, fontVal);
-            }
-            docPagesStack.querySelectorAll('.white-editor').forEach(ed => {
-                ed.style.fontFamily = fontVal;
-            });
-        };
-
-        window.changeFontSize = function (size) {
-            const activeEd = docPagesStack.querySelectorAll('.white-editor')[activePageIndex];
-            if (activeEd) {
-                activeEd.focus();
-                document.execCommand('fontSize', false, size);
-            }
+            applyStyleToSelectionOrEditor('fontFamily', fontVal);
         };
 
         window.handleColorChange = function (color) {
             if (!isDrawMode) {
-                const activeEd = docPagesStack.querySelectorAll('.white-editor')[activePageIndex];
-                if (activeEd) {
-                    activeEd.focus();
-                    document.execCommand('foreColor', false, color);
-                }
+                applyStyleToSelectionOrEditor('color', color);
             }
         };
 
@@ -2370,11 +2414,15 @@
                 editorDiv.contentEditable = isPreviewOnly ? 'false' : 'true';
                 editorDiv.dataset.placeholder = idx === 0 ? 'Scrivi qui il contenuto del tuo file...' : `Continua su Pagina ${idx + 1}...`;
                 if (currentFont) editorDiv.style.fontFamily = currentFont;
+                editorDiv.style.fontSize = `${currentBaseFontSizePx}px`;
                 editorDiv.innerHTML = pData.content || '';
                 editorDiv.addEventListener('input', () => {
                     pagesData[idx].content = editorDiv.innerHTML;
+                    captureCurrentEditorSelection();
                     handlePageOverflow(editorDiv, idx);
                 });
+                editorDiv.addEventListener('keyup', captureCurrentEditorSelection);
+                editorDiv.addEventListener('mouseup', captureCurrentEditorSelection);
 
                 const fLayer = document.createElement('div');
                 fLayer.className = 'page-floating-layer';
@@ -2469,6 +2517,7 @@
                 customHeightCm,
                 layout: currentLayout,
                 fontFamily: currentFont,
+                fontSizePx: currentBaseFontSizePx,
                 pages: pagesData,
                 content: firstPage.content,
                 bgImage: firstPage.bgImage || '',
@@ -2680,6 +2729,11 @@
                 fontSelect.selectedIndex = 0;
             }
 
+            const loadedPx = parseInt(data.fontSizePx, 10);
+            currentBaseFontSizePx = (Number.isFinite(loadedPx) && loadedPx >= 8 && loadedPx <= 120) ? loadedPx : 16;
+            customFontSizePxInput.value = String(currentBaseFontSizePx);
+            sizeSelect.value = [13, 16, 22, 28].includes(currentBaseFontSizePx) ? String(currentBaseFontSizePx) : '';
+
             if (Array.isArray(data.pages) && data.pages.length > 0) {
                 pagesData = data.pages.map(p => ({
                     content: p.content || '',
@@ -2699,6 +2753,7 @@
             }
 
             activePageIndex = 0;
+            savedEditorRange = null;
             renderAllPages();
             closeProjectsModal();
         };
@@ -2753,7 +2808,7 @@
                 return `
                     <section style="${maxWStyle} ${bgStyle} margin: 0 auto 24px auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 6px; page-break-after: always;">
                         <div style="font-size:12px;color:#6b7280;margin-bottom:8px;">Pagina ${idx + 1} (${escapeHtml(getFormatBadgeText())})</div>
-                        <div style="${colStyle}">${p.content || ''}</div>
+                        <div style="${colStyle} font-size:${currentBaseFontSizePx}px;">${p.content || ''}</div>
                         ${extraBlocks.join('')}
                     </section>
                 `;
@@ -2765,7 +2820,7 @@
 <meta charset="UTF-8">
 <title>${escapeHtml(title)}</title>
 <style>
-  body { font-family: ${bodyFont}; color: #111827; padding: 20px; line-height: 1.55; }
+  body { font-family: ${bodyFont}; font-size: ${currentBaseFontSizePx}px; color: #111827; padding: 20px; line-height: 1.55; }
   h1 { font-size: 22px; margin-bottom: 16px; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
 </style>
 </head>
