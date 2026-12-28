@@ -137,7 +137,6 @@
             height: auto;
         }
 
-        /* Controlli visibilità tendine/barre in schermo intero */
         .fs-panels-bar {
             display: none;
             align-items: center;
@@ -164,6 +163,7 @@
         .editor-container.fullscreen.hide-top .editor-top,
         .editor-container.fullscreen.hide-top .input-group,
         .editor-container.fullscreen.hide-top .toolbar,
+        .editor-container.fullscreen.hide-top .custom-size-bar,
         .editor-container.fullscreen.hide-top .page-bg-popover {
             display: none;
         }
@@ -227,6 +227,35 @@
             border-radius: 6px 6px 0 0;
             border: 1px solid #30363d;
             border-bottom: none;
+        }
+
+        .custom-size-bar {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-bottom: none;
+            padding: 8px 10px;
+            font-size: 0.82rem;
+            color: #c9d1d9;
+        }
+        .custom-size-bar.open {
+            display: flex;
+        }
+        .custom-size-bar input[type="number"] {
+            width: 82px;
+            padding: 5px 8px;
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 5px;
+            color: #ffffff;
+            font-size: 0.82rem;
+            outline: none;
+        }
+        .custom-size-bar input[type="number"]:focus {
+            border-color: #58a6ff;
         }
 
         .page-bg-popover {
@@ -1143,6 +1172,7 @@
                     <option value="letter">Formato: Letter</option>
                     <option value="a5">Formato: A5</option>
                     <option value="free">Formato: Libero</option>
+                    <option value="custom">Formato: Manuale (cm)</option>
                 </select>
 
                 <select id="layout-select" onchange="changePageLayout(this.value)" title="Stile foglio">
@@ -1175,6 +1205,20 @@
                 </div>
 
                 <button class="tool-btn" id="btn-fullscreen" type="button" onclick="toggleDocFullscreen()">⛶ Schermo intero</button>
+            </div>
+
+            <div class="custom-size-bar" id="custom-size-bar">
+                <span style="font-weight:700;color:#58a6ff;">Formato manuale:</span>
+                <label style="display:flex;align-items:center;gap:4px;">
+                    Larghezza (cm):
+                    <input type="number" id="custom-width-cm" step="0.1" min="2" max="100" value="14.5" oninput="applyCustomDimensions()">
+                </label>
+                <span>×</span>
+                <label style="display:flex;align-items:center;gap:4px;">
+                    Altezza (cm):
+                    <input type="number" id="custom-height-cm" step="0.1" min="2" max="150" value="22.7" oninput="applyCustomDimensions()">
+                </label>
+                <span id="custom-size-preview" style="color:#8b949e;font-size:0.78rem;">14,5 × 22,7 cm</span>
             </div>
 
             <div class="page-bg-popover" id="page-bg-popover">
@@ -1320,6 +1364,10 @@
         const btnFullscreen = document.getElementById('btn-fullscreen');
         const btnPreviewDoc = document.getElementById('btn-preview-doc');
         const btnPageBg = document.getElementById('btn-page-bg');
+        const customSizeBar = document.getElementById('custom-size-bar');
+        const customWidthInput = document.getElementById('custom-width-cm');
+        const customHeightInput = document.getElementById('custom-height-cm');
+        const customSizePreview = document.getElementById('custom-size-preview');
         const pageBgPopover = document.getElementById('page-bg-popover');
         const pageBgTargetLabel = document.getElementById('page-bg-target-label');
         const pageBgUrlInput = document.getElementById('page-bg-url-input');
@@ -1351,6 +1399,8 @@
         let currentAuthUser = null;
         let currentUserId = 'guest_local';
         let currentFormat = 'a4';
+        let customWidthCm = 14.5;
+        let customHeightCm = 22.7;
         let currentLayout = 'standard';
         let currentFont = '';
         let currentZoom = 1;
@@ -1366,6 +1416,60 @@
         }
 
         let pagesData = [makeEmptyPage()];
+
+        function parseCmValue(rawVal, fallback) {
+            const cleaned = String(rawVal ?? '').replace(',', '.').trim();
+            const num = parseFloat(cleaned);
+            if (!Number.isFinite(num) || num <= 0) return fallback;
+            return Math.min(200, Math.max(2, Number(num.toFixed(2))));
+        }
+
+        function formatCmLabel(cm) {
+            return String(Number(cm)).replace('.', ',');
+        }
+
+        function getFormatBadgeText() {
+            if (currentFormat === 'custom') {
+                return `${formatCmLabel(customWidthCm)} × ${formatCmLabel(customHeightCm)} cm`;
+            }
+            return currentFormat.toUpperCase();
+        }
+
+        function syncCustomSizeBarUI() {
+            const isCustom = currentFormat === 'custom';
+            customSizeBar.classList.toggle('open', isCustom);
+            customWidthInput.value = String(customWidthCm);
+            customHeightInput.value = String(customHeightCm);
+            customSizePreview.textContent = `${formatCmLabel(customWidthCm)} × ${formatCmLabel(customHeightCm)} cm`;
+        }
+
+        function applyPageDimensionsToElement(pageEl) {
+            pageEl.classList.remove('format-a4', 'format-letter', 'format-a5', 'format-free', 'format-custom');
+            pageEl.style.width = '';
+            pageEl.style.height = '';
+
+            if (currentFormat === 'custom') {
+                pageEl.classList.add('format-custom');
+                // Scala leggibile sullo schermo (1 cm ≈ 28 px, con limite massimo comodo per l'area di lavoro)
+                const pxPerCm = 28;
+                const rawW = customWidthCm * pxPerCm;
+                const rawH = customHeightCm * pxPerCm;
+                const maxW = 780;
+                const ratio = rawW > maxW ? (maxW / rawW) : 1;
+                pageEl.style.width = `${Math.round(rawW * ratio)}px`;
+                pageEl.style.height = `${Math.round(rawH * ratio)}px`;
+            } else {
+                pageEl.classList.add(`format-${currentFormat}`);
+            }
+        }
+
+        window.applyCustomDimensions = function () {
+            syncDomToPagesData();
+            customWidthCm = parseCmValue(customWidthInput.value, 14.5);
+            customHeightCm = parseCmValue(customHeightInput.value, 22.7);
+            customSizePreview.textContent = `${formatCmLabel(customWidthCm)} × ${formatCmLabel(customHeightCm)} cm`;
+            renderAllPages();
+        };
 
         function syncPageBgPopoverUI() {
             const pg = pagesData[activePageIndex] || makeEmptyPage();
@@ -1693,6 +1797,7 @@
             syncDomToPagesData();
             currentFormat = fmt || 'a4';
             formatSelect.value = currentFormat;
+            syncCustomSizeBarUI();
             renderAllPages();
         };
 
@@ -2152,12 +2257,14 @@
 
         function renderAllPages() {
             renderPageSidebar();
+            syncCustomSizeBarUI();
             syncPageBgPopoverUI();
             docPagesStack.innerHTML = '';
 
             pagesData.forEach((pData, idx) => {
                 const pageEl = document.createElement('div');
-                pageEl.className = `doc-page format-${currentFormat}`;
+                pageEl.className = 'doc-page';
+                applyPageDimensionsToElement(pageEl);
                 if (currentLayout === 'columns') pageEl.classList.add('layout-columns');
                 if (currentLayout === 'lined') pageEl.classList.add('layout-lined');
                 if (isDrawMode) pageEl.classList.add('draw-active');
@@ -2181,7 +2288,7 @@
 
                 const badge = document.createElement('span');
                 badge.className = 'page-badge';
-                badge.textContent = `Pag. ${idx + 1} • ${currentFormat.toUpperCase()}`;
+                badge.textContent = `Pag. ${idx + 1} • ${getFormatBadgeText()}`;
 
                 const drawCanvas = document.createElement('canvas');
                 drawCanvas.className = 'page-draw-layer';
@@ -2286,6 +2393,8 @@
                 title: name,
                 ownerId: currentUserId,
                 format: currentFormat,
+                customWidthCm,
+                customHeightCm,
                 layout: currentLayout,
                 fontFamily: currentFont,
                 pages: pagesData,
@@ -2486,6 +2595,8 @@
             fileNameInput.value = data.title || '';
             currentFormat = data.format || 'a4';
             formatSelect.value = currentFormat;
+            customWidthCm = parseCmValue(data.customWidthCm, 14.5);
+            customHeightCm = parseCmValue(data.customHeightCm, 22.7);
             currentLayout = data.layout || 'standard';
             layoutSelect.value = currentLayout;
 
@@ -2545,7 +2656,9 @@
             syncDomToPagesData();
             const title = fileNameInput.value.trim() || 'Documento Pascal';
             const colStyle = currentLayout === 'columns' ? 'column-count:2;column-gap:24px;' : '';
-            const maxWStyle = currentFormat === 'a5' ? 'max-width:520px;' : (currentFormat === 'free' ? 'max-width:860px;' : 'max-width:680px;');
+            const maxWStyle = currentFormat === 'custom'
+                ? `max-width:${Math.round(customWidthCm * 37.8)}px;`
+                : (currentFormat === 'a5' ? 'max-width:520px;' : (currentFormat === 'free' ? 'max-width:860px;' : 'max-width:680px;'));
             const bodyFont = currentFont || 'Arial, Helvetica, sans-serif';
 
             const renderedPages = pagesData.map((p, idx) => {
@@ -2567,7 +2680,7 @@
 
                 return `
                     <section style="${maxWStyle} ${bgStyle} margin: 0 auto 24px auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 6px; page-break-after: always;">
-                        <div style="font-size:12px;color:#6b7280;margin-bottom:8px;">Pagina ${idx + 1}</div>
+                        <div style="font-size:12px;color:#6b7280;margin-bottom:8px;">Pagina ${idx + 1} (${escapeHtml(getFormatBadgeText())})</div>
                         <div style="${colStyle}">${p.content || ''}</div>
                         ${extraBlocks.join('')}
                     </section>
@@ -2987,6 +3100,7 @@
         window.addEventListener('load', () => {
             refreshOwnerBadge();
             syncFsZoneButtons();
+            syncCustomSizeBarUI();
             renderAllPages();
         });
 
