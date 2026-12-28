@@ -229,6 +229,32 @@
             border-bottom: none;
         }
 
+        .font-size-custom-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 0.78rem;
+            color: #c9d1d9;
+        }
+
+        .font-size-custom-wrap input[type="number"] {
+            width: 54px;
+            padding: 3px 5px;
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 4px;
+            color: #ffffff;
+            font-size: 0.78rem;
+            outline: none;
+        }
+        .font-size-custom-wrap input[type="number"]:focus {
+            border-color: #58a6ff;
+        }
+
         .custom-size-bar {
             display: none;
             align-items: center;
@@ -1167,6 +1193,12 @@
                     <option value="6">Molto grande</option>
                 </select>
 
+                <div class="font-size-custom-wrap" title="Grandezza font manuale in px">
+                    <span>px:</span>
+                    <input type="number" id="custom-font-size-px" min="8" max="120" step="1" value="16" onkeydown="if(event.key==='Enter'){event.preventDefault();applyCustomFontSizePx();}">
+                    <button type="button" class="img-apply-btn" style="padding:3px 6px;" onclick="applyCustomFontSizePx()">OK</button>
+                </div>
+
                 <select id="format-select" onchange="changePageFormat(this.value)" title="Formato foglio">
                     <option value="a4" selected>Formato: A4</option>
                     <option value="letter">Formato: Letter</option>
@@ -1388,6 +1420,7 @@
         const layoutSelect = document.getElementById('layout-select');
         const formatSelect = document.getElementById('format-select');
         const fontSelect = document.getElementById('font-select');
+        const customFontSizePxInput = document.getElementById('custom-font-size-px');
         const zoomSlider = document.getElementById('zoom-slider');
         const zoomLabel = document.getElementById('zoom-label');
 
@@ -1450,7 +1483,6 @@
 
             if (currentFormat === 'custom') {
                 pageEl.classList.add('format-custom');
-                // Scala leggibile sullo schermo (1 cm ≈ 28 px, con limite massimo comodo per l'area di lavoro)
                 const pxPerCm = 28;
                 const rawW = customWidthCm * pxPerCm;
                 const rawH = customHeightCm * pxPerCm;
@@ -1469,6 +1501,46 @@
             customHeightCm = parseCmValue(customHeightInput.value, 22.7);
             customSizePreview.textContent = `${formatCmLabel(customWidthCm)} × ${formatCmLabel(customHeightCm)} cm`;
             renderAllPages();
+        };
+
+        window.applyCustomFontSizePx = function () {
+            const rawVal = parseFloat(String(customFontSizePxInput.value || '').replace(',', '.'));
+            if (!Number.isFinite(rawVal)) return;
+            const px = Math.min(120, Math.max(8, Math.round(rawVal)));
+            customFontSizePxInput.value = String(px);
+
+            const activeEd = docPagesStack.querySelectorAll('.white-editor')[activePageIndex];
+            if (!activeEd) return;
+
+            activeEd.focus();
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+                const range = sel.getRangeAt(0);
+                if (activeEd.contains(range.commonAncestorContainer)) {
+                    const span = document.createElement('span');
+                    span.style.fontSize = `${px}px`;
+                    try {
+                        range.surroundContents(span);
+                    } catch (_) {
+                        const frag = range.extractContents();
+                        span.appendChild(frag);
+                        range.insertNode(span);
+                    }
+                    sel.removeAllRanges();
+                    const nextRange = document.createRange();
+                    nextRange.selectNodeContents(span);
+                    nextRange.collapse(false);
+                    sel.addRange(nextRange);
+                } else {
+                    activeEd.style.fontSize = `${px}px`;
+                }
+            } else {
+                activeEd.style.fontSize = `${px}px`;
+            }
+
+            if (pagesData[activePageIndex]) {
+                pagesData[activePageIndex].content = activeEd.innerHTML;
+            }
         };
 
         function syncPageBgPopoverUI() {
