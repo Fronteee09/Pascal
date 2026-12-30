@@ -241,7 +241,7 @@
         }
 
         .pin-setting-box input {
-            width: 130px;
+            width: 140px;
             padding: 5px 8px;
             font-size: 0.88rem;
             letter-spacing: 0.12em;
@@ -1236,7 +1236,7 @@
                 <div class="file-name-wrap">
                     <input type="text" id="file-name" placeholder="Nome del file (es. Il mio libro)">
                 </div>
-                <div class="pin-setting-box" title="Imposta un PIN di quante cifre vuoi (vuoto = nessun PIN)">
+                <div class="pin-setting-box" title="Imposta un PIN di quante cifre vuoi (necessario per poter eliminare il progetto)">
                     <span>🔑 PIN:</span>
                     <input
                         type="password"
@@ -1598,6 +1598,9 @@
             const result = await callback(entered);
             if (result === true) {
                 closePinModal();
+            } else if (typeof result === 'string' && result.length > 0) {
+                pinModalError.textContent = result;
+                pinVerifyInput.select();
             } else {
                 pinModalError.textContent = 'PIN errato. Riprova.';
                 pinVerifyInput.select();
@@ -2756,26 +2759,28 @@
                 unlockedSessionDocs.add(docId);
             }
 
-            const pinLabel = payload.pin ? ` (protetto da PIN a ${payload.pin.length} cifre)` : '';
+            const pinNote = payload.pin
+                ? ` (PIN a ${payload.pin.length} cifre impostato)`
+                : ` (nessun PIN impostato: ricordati di impostarlo per poterlo eliminare)`;
 
             if (currentAuthUser) {
                 try {
                     saveStatus.style.color = '#58a6ff';
                     saveStatus.textContent = "Salvataggio sull'account in corso...";
                     await setDoc(doc(getUserDocsCollection(), docId), payload, { merge: true });
-                    saveStatus.style.color = '#3fb950';
-                    saveStatus.textContent = `Documento "${name}" salvato sull'intero account${pinLabel}!`;
+                    saveStatus.style.color = payload.pin ? '#3fb950' : '#f59e0b';
+                    saveStatus.textContent = `Documento "${name}" salvato sull'intero account${pinNote}!`;
                 } catch (err) {
                     console.error("Errore Firestore:", err);
                     saveStatus.style.color = '#f85149';
                     saveStatus.textContent = "Salvato in locale; verifica i permessi Firestore per sincronizzare sull'account.";
                 }
             } else {
-                saveStatus.style.color = '#3fb950';
-                saveStatus.textContent = `Documento "${name}" salvato su questo dispositivo${pinLabel} (accedi per salvarlo su tutto l'account).`;
+                saveStatus.style.color = payload.pin ? '#3fb950' : '#f59e0b';
+                saveStatus.textContent = `Documento "${name}" salvato su questo dispositivo${pinNote}.`;
             }
 
-            setTimeout(() => { saveStatus.textContent = ''; }, 3500);
+            setTimeout(() => { saveStatus.textContent = ''; }, 4500);
         };
 
         window.publishCurrentDocument = async function () {
@@ -2889,7 +2894,7 @@
                     : ((tempDiv.textContent || tempDiv.innerText || "").trim() || "Documento con pagine/disegni/immagini");
                 const safeId = escapeHtml(fileData.id);
                 const title = escapeHtml(fileData.title || fileData.id);
-                const pinBadge = hasPin ? `<span class="pin-tag">🔒 PIN</span>` : '';
+                const pinBadge = hasPin ? `<span class="pin-tag">🔒 PIN</span>` : `<span class="pin-tag">⚠️ Senza PIN</span>`;
 
                 return `
                     <div class="project-item">
@@ -3006,22 +3011,47 @@
             if (!data) return;
 
             const requiredPin = data.pin ? String(data.pin).trim() : '';
-            if (requiredPin) {
+            if (!requiredPin) {
                 openPinModal({
-                    title: '🗑️ Elimina documento con PIN',
-                    desc: `Inserisci il PIN per eliminare "${data.title || docId}".`,
-                    onSuccess: async (enteredPin) => {
-                        if (enteredPin === requiredPin) {
-                            await executeDocumentDeletion(docId, data);
-                            return true;
+                    title: '🔑 PIN obbligatorio per eliminare',
+                    desc: `"${data.title || docId}" non ha un PIN impostato. Digita un nuovo PIN da impostare e confermare per poterlo eliminare.`,
+                    onSuccess: async (newPin) => {
+                        if (!newPin) {
+                            return 'Devi impostare un PIN prima di poter eliminare il progetto.';
                         }
-                        return false;
+                        const updatedRecord = { ...data, pin: newPin };
+                        const localKey = getLocalStorageKey();
+                        const localFiles = JSON.parse(localStorage.getItem(localKey)) || {};
+                        localFiles[docId] = updatedRecord;
+                        localStorage.setItem(localKey, JSON.stringify(localFiles));
+                        cachedDocsMap[docId] = updatedRecord;
+
+                        if (currentAuthUser) {
+                            try {
+                                await setDoc(doc(getUserDocsCollection(), docId), updatedRecord, { merge: true });
+                            } catch (err) {
+                                console.error("Errore salvataggio PIN cloud:", err);
+                            }
+                        }
+
+                        await executeDocumentDeletion(docId, updatedRecord);
+                        return true;
                     }
                 });
                 return;
             }
 
-            await executeDocumentDeletion(docId, data);
+            openPinModal({
+                title: '🗑️ Elimina documento con PIN',
+                desc: `Inserisci il PIN per eliminare "${data.title || docId}".`,
+                onSuccess: async (enteredPin) => {
+                    if (enteredPin === requiredPin) {
+                        await executeDocumentDeletion(docId, data);
+                        return true;
+                    }
+                    return false;
+                }
+            });
         };
 
         function buildPrintableHtml() {
