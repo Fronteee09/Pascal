@@ -202,10 +202,20 @@
         }
 
         .input-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
             margin-bottom: 14px;
         }
 
-        input[type="text"] {
+        .file-name-wrap {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        input[type="text"],
+        input[type="password"] {
             width: 100%;
             padding: 10px;
             background-color: #0d1117;
@@ -215,7 +225,27 @@
             font-size: 0.95rem;
             outline: none;
         }
-        input[type="text"]:focus { border-color: #58a6ff; }
+        input[type="text"]:focus,
+        input[type="password"]:focus { border-color: #58a6ff; }
+
+        .pin-setting-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 0.85rem;
+            color: #c9d1d9;
+        }
+
+        .pin-setting-box input {
+            width: 130px;
+            padding: 5px 8px;
+            font-size: 0.88rem;
+            letter-spacing: 0.12em;
+        }
 
         .toolbar {
             display: flex;
@@ -794,6 +824,18 @@
         }
         .btn-main:hover { background-color: #2ea043; }
 
+        .btn-lock {
+            background-color: #30363d;
+            color: #f0f6fc;
+            border: 1px solid #484f58;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+        .btn-lock:hover { background-color: #484f58; border-color: #58a6ff; }
+
         .btn-publish {
             background-color: #8957e5;
             color: #ffffff;
@@ -856,6 +898,10 @@
             flex-direction: column;
         }
 
+        .modal-box.pin-modal-box {
+            max-width: 400px;
+        }
+
         .modal-box.ppt-modal-box {
             max-width: 920px;
             max-height: 92vh;
@@ -881,6 +927,27 @@
         }
         .close-modal:hover { color: #fff; }
 
+        .pin-modal-desc {
+            font-size: 0.9rem;
+            color: #c9d1d9;
+            margin-bottom: 12px;
+            line-height: 1.45;
+        }
+
+        .pin-modal-error {
+            font-size: 0.82rem;
+            color: #f85149;
+            min-height: 18px;
+            margin-top: 8px;
+        }
+
+        .pin-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
         .projects-list {
             overflow-y: auto;
             max-height: 320px;
@@ -901,7 +968,15 @@
         }
 
         .project-info { cursor: pointer; flex: 1; }
-        .project-name { font-weight: bold; color: #58a6ff; font-size: 1rem; margin-bottom: 4px; }
+        .project-name { font-weight: bold; color: #58a6ff; font-size: 1rem; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+        .pin-tag {
+            font-size: 0.72rem;
+            color: #f59e0b;
+            background-color: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            padding: 1px 6px;
+            border-radius: 999px;
+        }
         .project-preview { font-size: 0.85rem; color: #8b949e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 280px; }
 
         .project-actions { display: flex; gap: 8px; }
@@ -1158,7 +1233,20 @@
             </div>
 
             <div class="input-group">
-                <input type="text" id="file-name" placeholder="Nome del file (es. Il mio libro)">
+                <div class="file-name-wrap">
+                    <input type="text" id="file-name" placeholder="Nome del file (es. Il mio libro)">
+                </div>
+                <div class="pin-setting-box" title="Imposta un PIN di quante cifre vuoi (vuoto = nessun PIN)">
+                    <span>🔑 PIN:</span>
+                    <input
+                        type="password"
+                        id="project-pin-input"
+                        inputmode="numeric"
+                        autocomplete="off"
+                        placeholder="Quante cifre vuoi"
+                        oninput="this.value = this.value.replace(/\D+/g, '')"
+                    >
+                </div>
             </div>
 
             <div class="toolbar">
@@ -1273,12 +1361,37 @@
 
             <div class="action-bar">
                 <button class="btn-main" onclick="saveFile()">💾 Salva sull'Account</button>
+                <button class="btn-lock" type="button" onclick="closeAndLockCurrentDocument()">🔒 Chiudi / Blocca</button>
                 <button class="btn-publish" id="btn-publish-doc" type="button" style="display:none;" onclick="publishCurrentDocument()">🚀 Pubblica</button>
                 <button class="btn-projects" onclick="openProjectsModal()">📁 I miei documenti</button>
                 <button class="btn-export" type="button" onclick="exportAsPdf()">📄 Scarica PDF</button>
                 <button class="btn-export" type="button" onclick="exportAsWordDoc()">📝 Scarica .DOC</button>
             </div>
             <p id="save-status" class="status-msg"></p>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="pin-modal">
+        <div class="modal-box pin-modal-box">
+            <div class="modal-header">
+                <span class="modal-title" id="pin-modal-title">🔑 Inserisci PIN</span>
+                <button class="close-modal" type="button" onclick="closePinModal()">×</button>
+            </div>
+            <p class="pin-modal-desc" id="pin-modal-desc">Inserisci il PIN del progetto per continuare.</p>
+            <input
+                type="password"
+                id="pin-verify-input"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="Digita il PIN"
+                oninput="this.value = this.value.replace(/\D+/g, '')"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();submitPinVerification();}"
+            >
+            <div class="pin-modal-error" id="pin-modal-error"></div>
+            <div class="pin-modal-actions">
+                <button class="tool-btn" type="button" onclick="closePinModal()">Annulla</button>
+                <button class="btn-main" style="flex:0 0 auto;" type="button" onclick="submitPinVerification()">Conferma PIN</button>
+            </div>
         </div>
     </div>
 
@@ -1405,8 +1518,14 @@
         const pageBgUrlInput = document.getElementById('page-bg-url-input');
         const btnPublishDoc = document.getElementById('btn-publish-doc');
         const fileNameInput = document.getElementById('file-name');
+        const projectPinInput = document.getElementById('project-pin-input');
         const saveStatus = document.getElementById('save-status');
         const modal = document.getElementById('projects-modal');
+        const pinModal = document.getElementById('pin-modal');
+        const pinModalTitle = document.getElementById('pin-modal-title');
+        const pinModalDesc = document.getElementById('pin-modal-desc');
+        const pinVerifyInput = document.getElementById('pin-verify-input');
+        const pinModalError = document.getElementById('pin-modal-error');
         const projectsListContainer = document.getElementById('projects-list-container');
         const docPagesStack = document.getElementById('doc-pages-stack');
         const pageListCol = document.getElementById('page-list-col');
@@ -1444,6 +1563,8 @@
         let isDrawMode = false;
         let activePageIndex = 0;
         let isAutoPaginating = false;
+        let unlockedSessionDocs = new Set();
+        let pendingPinAction = null;
 
         let fsHidden = { left: false, top: false, bottom: false };
 
@@ -1452,6 +1573,64 @@
         }
 
         let pagesData = [makeEmptyPage()];
+
+        function openPinModal({ title, desc, onSuccess }) {
+            pendingPinAction = onSuccess;
+            pinModalTitle.textContent = title || '🔑 Inserisci PIN';
+            pinModalDesc.textContent = desc || 'Inserisci il PIN del progetto per continuare.';
+            pinVerifyInput.value = '';
+            pinModalError.textContent = '';
+            pinModal.style.display = 'flex';
+            setTimeout(() => pinVerifyInput.focus(), 30);
+        }
+
+        window.closePinModal = function () {
+            pinModal.style.display = 'none';
+            pendingPinAction = null;
+            pinVerifyInput.value = '';
+            pinModalError.textContent = '';
+        };
+
+        window.submitPinVerification = async function () {
+            if (!pendingPinAction) return;
+            const entered = (pinVerifyInput.value || '').trim();
+            const callback = pendingPinAction;
+            const result = await callback(entered);
+            if (result === true) {
+                closePinModal();
+            } else {
+                pinModalError.textContent = 'PIN errato. Riprova.';
+                pinVerifyInput.select();
+            }
+        };
+
+        window.closeAndLockCurrentDocument = function () {
+            const name = fileNameInput.value.trim();
+            const slug = name ? docSlugId(name) : '';
+            if (slug) {
+                unlockedSessionDocs.delete(slug);
+            }
+            fileNameInput.value = '';
+            projectPinInput.value = '';
+            currentFormat = 'a4';
+            formatSelect.value = 'a4';
+            currentLayout = 'standard';
+            layoutSelect.value = 'standard';
+            currentFont = '';
+            fontSelect.selectedIndex = 0;
+            currentBaseFontSizePx = 16;
+            customFontSizePxInput.value = '16';
+            sizeSelect.value = '16';
+            savedEditorRange = null;
+            activePageIndex = 0;
+            pagesData = [makeEmptyPage()];
+            renderAllPages();
+            saveStatus.style.color = '#58a6ff';
+            saveStatus.textContent = slug && unlockedSessionDocs.size === 0
+                ? 'Documento chiuso e ribloccato: per riaprirlo servirà il PIN.'
+                : 'Documento chiuso. Area di lavoro pronta per un nuovo file.';
+            setTimeout(() => { saveStatus.textContent = ''; }, 3500);
+        };
 
         function captureCurrentEditorSelection() {
             const sel = window.getSelection();
@@ -1907,8 +2086,14 @@
         };
 
         window.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && editorContainer.classList.contains('fullscreen')) {
-                window.toggleDocFullscreen(false);
+            if (e.key === 'Escape') {
+                if (pinModal.style.display === 'flex') {
+                    window.closePinModal();
+                    return;
+                }
+                if (editorContainer.classList.contains('fullscreen')) {
+                    window.toggleDocFullscreen(false);
+                }
             }
         });
 
@@ -2509,8 +2694,10 @@
         function buildDocumentPayload(name) {
             syncDomToPagesData();
             const firstPage = pagesData[0] || makeEmptyPage();
+            const cleanPin = (projectPinInput.value || '').replace(/\D+/g, '').trim();
             return {
                 title: name,
+                pin: cleanPin,
                 ownerId: currentUserId,
                 format: currentFormat,
                 customWidthCm,
@@ -2565,13 +2752,19 @@
             localFiles[docId] = { id: docId, ...payload };
             localStorage.setItem(localKey, JSON.stringify(localFiles));
 
+            if (payload.pin) {
+                unlockedSessionDocs.add(docId);
+            }
+
+            const pinLabel = payload.pin ? ` (protetto da PIN a ${payload.pin.length} cifre)` : '';
+
             if (currentAuthUser) {
                 try {
                     saveStatus.style.color = '#58a6ff';
                     saveStatus.textContent = "Salvataggio sull'account in corso...";
                     await setDoc(doc(getUserDocsCollection(), docId), payload, { merge: true });
                     saveStatus.style.color = '#3fb950';
-                    saveStatus.textContent = `Documento "${name}" salvato sull'intero account!`;
+                    saveStatus.textContent = `Documento "${name}" salvato sull'intero account${pinLabel}!`;
                 } catch (err) {
                     console.error("Errore Firestore:", err);
                     saveStatus.style.color = '#f85149';
@@ -2579,7 +2772,7 @@
                 }
             } else {
                 saveStatus.style.color = '#3fb950';
-                saveStatus.textContent = `Documento "${name}" salvato su questo dispositivo (accedi per salvarlo su tutto l'account).`;
+                saveStatus.textContent = `Documento "${name}" salvato su questo dispositivo${pinLabel} (accedi per salvarlo su tutto l'account).`;
             }
 
             setTimeout(() => { saveStatus.textContent = ''; }, 3500);
@@ -2685,19 +2878,23 @@
             });
 
             projectsListContainer.innerHTML = list.map(fileData => {
+                const hasPin = Boolean(fileData.pin && String(fileData.pin).trim().length > 0);
                 const rawHtml = Array.isArray(fileData.pages) && fileData.pages[0]
                     ? (fileData.pages[0].content || '')
                     : (fileData.content || '');
                 const tempDiv = document.createElement('div');
                 tempDiv.innerHTML = rawHtml;
-                const previewText = (tempDiv.textContent || tempDiv.innerText || "").trim() || "Documento con pagine/disegni/immagini";
+                const previewText = hasPin
+                    ? "Contenuto protetto da PIN"
+                    : ((tempDiv.textContent || tempDiv.innerText || "").trim() || "Documento con pagine/disegni/immagini");
                 const safeId = escapeHtml(fileData.id);
                 const title = escapeHtml(fileData.title || fileData.id);
+                const pinBadge = hasPin ? `<span class="pin-tag">🔒 PIN</span>` : '';
 
                 return `
                     <div class="project-item">
                         <div class="project-info" onclick="loadFileById('${safeId}')">
-                            <div class="project-name">${title}</div>
+                            <div class="project-name">${title} ${pinBadge}</div>
                             <div class="project-preview">${escapeHtml(previewText)}</div>
                         </div>
                         <div class="project-actions">
@@ -2709,11 +2906,9 @@
             }).join('');
         }
 
-        window.loadFileById = function (docId) {
-            const data = cachedDocsMap[docId];
-            if (!data) return;
-
+        function applyLoadedDocumentData(data, docId) {
             fileNameInput.value = data.title || '';
+            projectPinInput.value = data.pin ? String(data.pin) : '';
             currentFormat = data.format || 'a4';
             formatSelect.value = currentFormat;
             customWidthCm = parseCmValue(data.customWidthCm, 14.5);
@@ -2752,14 +2947,40 @@
                 }];
             }
 
+            if (data.pin) {
+                unlockedSessionDocs.add(docId);
+            }
+
             activePageIndex = 0;
             savedEditorRange = null;
             renderAllPages();
             closeProjectsModal();
+        }
+
+        window.loadFileById = function (docId) {
+            const data = cachedDocsMap[docId];
+            if (!data) return;
+
+            const requiredPin = data.pin ? String(data.pin).trim() : '';
+            if (requiredPin && !unlockedSessionDocs.has(docId)) {
+                openPinModal({
+                    title: '🔓 Apri documento con PIN',
+                    desc: `Inserisci il PIN per aprire "${data.title || docId}".`,
+                    onSuccess: (enteredPin) => {
+                        if (enteredPin === requiredPin) {
+                            applyLoadedDocumentData(data, docId);
+                            return true;
+                        }
+                        return false;
+                    }
+                });
+                return;
+            }
+
+            applyLoadedDocumentData(data, docId);
         };
 
-        window.deleteFileById = async function (docId) {
-            const data = cachedDocsMap[docId];
+        async function executeDocumentDeletion(docId, data) {
             const label = data?.title || docId;
             if (!confirm(`Vuoi davvero eliminare il documento "${label}"?`)) return;
 
@@ -2767,6 +2988,7 @@
             const localFiles = JSON.parse(localStorage.getItem(localKey)) || {};
             delete localFiles[docId];
             localStorage.setItem(localKey, JSON.stringify(localFiles));
+            unlockedSessionDocs.delete(docId);
 
             if (currentAuthUser) {
                 try {
@@ -2777,6 +2999,29 @@
             }
 
             renderProjectsList();
+        }
+
+        window.deleteFileById = async function (docId) {
+            const data = cachedDocsMap[docId];
+            if (!data) return;
+
+            const requiredPin = data.pin ? String(data.pin).trim() : '';
+            if (requiredPin) {
+                openPinModal({
+                    title: '🗑️ Elimina documento con PIN',
+                    desc: `Inserisci il PIN per eliminare "${data.title || docId}".`,
+                    onSuccess: async (enteredPin) => {
+                        if (enteredPin === requiredPin) {
+                            await executeDocumentDeletion(docId, data);
+                            return true;
+                        }
+                        return false;
+                    }
+                });
+                return;
+            }
+
+            await executeDocumentDeletion(docId, data);
         };
 
         function buildPrintableHtml() {
@@ -3237,6 +3482,9 @@
             }
             if (event.target == pptModal) {
                 pptModal.style.display = 'none';
+            }
+            if (event.target == pinModal) {
+                closePinModal();
             }
         };
     </script>
