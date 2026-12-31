@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pascal - PowerPoint</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <meta name="theme-color" content="#0d1117">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #0d1117;
+            color: #e6edf3;
+            min-height: 100vh;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .app-shell {
+            max-width: 1220px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-bottom: 1px solid #30363d;
+            padding-bottom: 12px;
+        }
+
+        h1 {
+            font-size: 1.55rem;
+            color: #ffffff;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: #58a6ff;
+            text-decoration: none;
+            font-size: 0.92rem;
+        }
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+
+        .panel {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 14px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+        }
+
+        .top-file-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .top-file-bar input[type="text"] {
+            flex: 1;
+            min-width: 220px;
+            padding: 9px 12px;
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            color: #ffffff;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .top-file-bar input[type="text"]:focus {
+            border-color: #58a6ff;
+        }
+
+        .btn {
+            background-color: #21262d;
+            color: #e6edf3;
+            border: 1px solid #30363d;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn:hover {
+            background-color: #30363d;
+            border-color: #58a6ff;
+        }
+        .btn.active {
+            background-color: #1f6feb;
+            border-color: #58a6ff;
+            color: #ffffff;
+        }
+        .btn-green {
+            background-color: #238636;
+            border-color: #2ea043;
+            color: #ffffff;
+        }
+        .btn-green:hover {
+            background-color: #2ea043;
+        }
+        .btn-purple {
+            background-color: #8957e5;
+            border-color: #a371f7;
+            color: #ffffff;
+        }
+        .btn-purple:hover {
+            background-color: #a371f7;
+        }
+        .btn-danger {
+            background-color: transparent;
+            border-color: #da3633;
+            color: #f85149;
+        }
+        .btn-danger:hover {
+            background-color: #da3633;
+            color: #ffffff;
+        }
+
+        .slides-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 8px 10px;
+            margin-bottom: 12px;
+        }
+
+        .slides-list {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            flex: 1;
+            padding-bottom: 2px;
+        }
+
+        .slide-chip {
+            background-color: #161b22;
+            color: #c9d1d9;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .slide-chip.active {
+            background-color: #1f6feb;
+            border-color: #58a6ff;
+            color: #ffffff;
+        }
+
+        .editor-toolbar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            background-color: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 9px 10px;
+            margin-bottom: 10px;
+        }
+
+        .style-inspector {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 9px 10px;
+            margin-bottom: 12px;
+            font-size: 0.8rem;
+            color: #c9d1d9;
+        }
+
+        .ctrl-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        select,
+        input[type="number"] {
+            background-color: #161b22;
+            color: #e6edf3;
+            border: 1px solid #30363d;
+            border-radius: 5px;
+            padding: 5px 7px;
+            font-size: 0.8rem;
+            outline: none;
+        }
+        select:focus,
+        input[type="number"]:focus {
+            border-color: #58a6ff;
+        }
+
+        input[type="number"] {
+            width: 68px;
+        }
+
+        input[type="color"] {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .workspace {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+        }
+
+        .stage-wrap {
+            flex: 1;
+            min-width: 0;
+            background-color: #262c36;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: auto;
+        }
+
+        .slide-stage {
+            position: relative;
+            width: 840px;
+            height: 472px;
+            background-color: #ffffff;
+            border-radius: 6px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .slide-stage.presenting {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            border-radius: 0;
+            z-index: 4000;
+        }
+
+        .slide-canvas-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .slide-stage.draw-active .slide-canvas-bg {
+            z-index: 3;
+            pointer-events: auto;
+            cursor: crosshair;
+        }
+
+        .slide-items-layer {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Animazioni dinamiche oggetti */
+        @keyframes animFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes animSlideUp {
+            from { opacity: 0; transform: translateY(28px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes animZoomIn {
+            from { opacity: 0; transform: scale(0.75); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes animPopIn {
+            0% { opacity: 0; transform: scale(0.65); }
+            70% { opacity: 1; transform: scale(1.06); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .play-fade { animation: animFadeIn 0.65s ease-out both; }
+        .play-slide-up { animation: animSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .play-zoom { animation: animZoomIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .play-pop { animation: animPopIn 0.65s ease-out both; }
+
+        .slide-obj {
+            position: absolute;
+            pointer-events: auto;
+            user-select: none;
+            border-radius: 6px;
+        }
+
+        .slide-obj.selected {
+            outline: 2px solid #1f6feb;
+            outline-offset: 2px;
+        }
+
+        .obj-drag-handle {
+            position: absolute;
+            top: -22px;
+            left: 0;
+            background-color: #1f6feb;
+            color: #ffffff;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 4px 4px 0 0;
+            cursor: grab;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            z-index: 10;
+        }
+        .obj-drag-handle:active {
+            cursor: grabbing;
+        }
+
+        .slide-obj.selected .obj-drag-handle,
+        .slide-obj:hover .obj-drag-handle {
+            display: inline-flex;
+        }
+
+        .obj-del-mini {
+            background: transparent;
+            border: none;
+            color: #ffd6d6;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.75rem;
+            line-height: 1;
+        }
+
+        .text-box-inner {
+            width: 100%;
+            height: 100%;
+            padding: 10px 12px;
+            outline: none;
+            overflow: hidden;
+            word-break: break-word;
+        }
+
+        .image-box-inner {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 4px;
+        }
+
+        .image-box-inner img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        /* Levette laterali per modellare / ridimensionare */
+        .resize-handle {
+            position: absolute;
+            background-color: #ffffff;
+            border: 2px solid #1f6feb;
+            border-radius: 4px;
+            display: none;
+            z-index: 11;
+        }
+        .slide-obj.selected .resize-handle {
+            display: block;
+        }
+        .handle-e {
+            width: 10px;
+            height: 24px;
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: ew-resize;
+        }
+        .handle-w {
+            width: 10px;
+            height: 24px;
+            left: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: ew-resize;
+        }
+        .handle-s {
+            width: 24px;
+            height: 10px;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            cursor: ns-resize;
+        }
+        .handle-n {
+            width: 24px;
+            height: 10px;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            cursor: ns-resize;
+        }
+        .handle-se {
+            width: 12px;
+            height: 12px;
+            right: -6px;
+            bottom: -6px;
+            cursor: nwse-resize;
+        }
+
+        /* Mouse simulato */
+        .fake-mouse {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            z-index: 25;
+            cursor: grab;
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .fake-mouse:active {
+            cursor: grabbing;
+        }
+        .fake-mouse.static-mode {
+            cursor: default;
+        }
+        .fake-mouse svg {
+            width: 24px;
+            height: 24px;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+            transition: transform 0.12s ease;
+        }
+        .fake-mouse.clicking svg {
+            transform: scale(0.82);
+        }
+        .click-ripple {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid #1f6feb;
+            background-color: rgba(31, 111, 235, 0.22);
+            transform: scale(0.3);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .click-ripple.pulse {
+            animation: mouseClickPulse 0.45s ease-out forwards;
+        }
+        @keyframes mouseClickPulse {
+            0% { transform: scale(0.35); opacity: 0.95; }
+            100% { transform: scale(1.7); opacity: 0; }
+        }
+
+        .slide-stage.presenting .obj-drag-handle,
+        .slide-stage.presenting .resize-handle,
+        .slide-stage.presenting .slide-obj.selected {
+            display: none !important;
+            outline: none !important;
+        }
+
+        .present-controls {
+            display: none;
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 4100;
+            background-color: rgba(22, 27, 34, 0.94);
+            border: 1px solid #30363d;
+            border-radius: 999px;
+            padding: 8px 16px;
+            gap: 10px;
+            align-items: center;
+        }
+        .present-controls.active {
+            display: flex;
+        }
+
+        .status-line {
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: #3fb950;
+            min-height: 20px;
+        }
+
+        /* Modale file salvati */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.72);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+            padding: 18px;
+        }
+        .modal-card {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            max-width: 540px;
+            width: 100%;
+            max-height: 80vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #30363d;
+            padding-bottom: 10px;
+        }
+        .saved-list {
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .saved-row {
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .saved-title {
+            font-weight: 700;
+            color: #58a6ff;
+            font-size: 0.95rem;
+        }
+        .saved-meta {
+            font-size: 0.78rem;
+            color: #8b949e;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <header>
+            <h1>Pascal PowerPoint</h1>
+            <nav class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="files.html">Documenti</a>
+                <a href="pubblicati.html">Pubblicati</a>
+                <a href="account.html">Account</a>
+            </nav>
+        </header>
+
+        <section class="panel">
+            <div class="top-file-bar">
+                <input type="text" id="deck-title" placeholder="Nome presentazione (es. Lezione di scienze)">
+                <button type="button" class="btn btn-green" id="btn-save-deck">💾 Salva file</button>
+                <button type="button" class="btn" id="btn-open-deck-modal">📁 Apri / Elimina file</button>
+                <button type="button" class="btn btn-purple" id="btn-present">▶ Anteprima / Presenta</button>
+            </div>
+
+            <div class="slides-strip">
+                <div class="slides-list" id="slides-list"></div>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn" id="btn-add-slide">+ Nuova slide</button>
+                    <button type="button" class="btn" id="btn-dup-slide">❐ Copia slide</button>
+                    <button type="button" class="btn btn-danger" id="btn-del-slide">🗑 Elimina slide</button>
+                </div>
+            </div>
+
+            <div class="editor-toolbar">
+                <button type="button" class="btn" id="btn-add-text">💬 Box scritta</button>
+                <button type="button" class="btn" id="btn-add-image">🖼️ Immagine link Google</button>
+                <button type="button" class="btn" id="btn-toggle-draw">✏️ Disegna</button>
+                <button type="button" class="btn" id="btn-clear-draw">Pulisci disegno</button>
+
+                <span class="ctrl-group" style="color:#c9d1d9; font-size:0.82rem;">
+                    Sfondo slide:
+                    <input type="color" id="slide-bg-picker" value="#ffffff">
+                </span>
+
+                <button type="button" class="btn" id="btn-toggle-mouse">🖱️ Mouse: Attivo</button>
+                <button type="button" class="btn" id="btn-static-mouse">📌 Rendi mouse statico</button>
+                <button type="button" class="btn" id="btn-replay-anim">✨ Ripeti animazioni</button>
+            </div>
+
+            <div class="style-inspector" id="style-inspector">
+                <span class="ctrl-group">
+                    Font:
+                    <select id="prop-font">
+                        <option value="Arial, Helvetica, sans-serif">Arial</option>
+                        <option value="Georgia, 'Times New Roman', serif">Georgia</option>
+                        <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+                        <option value="'Courier New', Courier, monospace">Courier New</option>
+                        <option value="Verdana, Geneva, sans-serif">Verdana</option>
+                    </select>
+                </span>
+
+                <span class="ctrl-group">
+                    Spessore scritta:
+                    <select id="prop-weight">
+                        <option value="300">Leggero (300)</option>
+                        <option value="400" selected>Normale (400)</option>
+                        <option value="600">Medio (600)</option>
+                        <option value="700">Grassetto (700)</option>
+                        <option value="900">Extra pesante (900)</option>
+                    </select>
+                </span>
+
+                <span class="ctrl-group">
+                    Grandezza:
+                    <input type="number" id="prop-size" min="10" max="96" value="22"> px
+                </span>
+
+                <span class="ctrl-group">
+                    Colore testo:
+                    <input type="color" id="prop-text-color" value="#111827">
+                </span>
+
+                <span class="ctrl-group">
+                    Colore interno:
+                    <input type="color" id="prop-bg-color" value="#ffffff">
+                </span>
+
+                <span class="ctrl-group">
+                    Colore bordo:
+                    <input type="color" id="prop-border-color" value="#1f6feb">
+                </span>
+
+                <span class="ctrl-group">
+                    Spessore bordo:
+                    <input type="number" id="prop-border-width" min="0" max="16" value="2"> px
+                </span>
+
+                <span class="ctrl-group">
+                    Ombra:
+                    <select id="prop-shadow">
+                        <option value="none">Nessuna</option>
+                        <option value="0 4px 12px rgba(0,0,0,0.18)" selected>Morbida</option>
+                        <option value="0 10px 24px rgba(0,0,0,0.35)">Profonda</option>
+                        <option value="4px 4px 0px rgba(15,23,42,0.85)">Netta</option>
+                    </select>
+                </span>
+
+                <span class="ctrl-group">
+                    Animazione:
+                    <select id="prop-anim">
+                        <option value="fade">Dissolvenza (Fade)</option>
+                        <option value="slide-up" selected>Scorri su (Slide Up)</option>
+                        <option value="zoom">Zoom dinamico</option>
+                        <option value="pop">Rimbalzo (Pop)</option>
+                        <option value="none">Nessuna</option>
+                    </select>
+                </span>
+            </div>
+
+            <div class="workspace">
+                <div class="stage-wrap">
+                    <div class="slide-stage" id="slide-stage">
+                        <canvas class="slide-canvas-bg" id="slide-canvas-bg"></canvas>
+                        <div class="slide-items-layer" id="slide-items-layer"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="status-line" id="status-line"></div>
+        </section>
+    </div>
+
+    <div class="present-controls" id="present-controls">
+        <button type="button" class="btn" id="btn-prev-slide">◀ Indietro</button>
+        <span id="present-counter" style="font-size:0.86rem; font-weight:700;">Slide 1 / 1</span>
+        <button type="button" class="btn" id="btn-next-slide">Avanti ▶</button>
+        <button type="button" class="btn" id="btn-present-replay">✨ Animazioni</button>
+        <button type="button" class="btn btn-danger" id="btn-exit-present">Esci</button>
+    </div>
+
+    <div class="modal-backdrop" id="decks-modal">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3>Presentazioni salvate</h3>
+                <button type="button" class="btn" id="btn-close-modal">✕</button>
+            </div>
+            <div class="saved-list" id="saved-decks-list"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBiTdOYbEMcxcFECQcl6aJWTZaei4lmQ3E",
+            authDomain: "pascal-b0d51.firebaseapp.com",
+            projectId: "pascal-b0d51",
+            storageBucket: "pascal-b0d51.firebasestorage.app",
+            messagingSenderId: "216010606072",
+            appId: "1:216010606072:web:faeecf8f2f806ce9c3820d",
+            measurementId: "G-SCN8C392NJ"
+        };
+
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUser = null;
+        let clientFallbackId = localStorage.getItem('pascal_ppt_client_id');
+        if (!clientFallbackId) {
+            clientFallbackId = 'ppt_' + Math.random().toString(36).slice(2, 11);
+            localStorage.setItem('pascal_ppt_client_id', clientFallbackId);
+        }
+
+        function storageKey() {
+            const uid = currentUser ? currentUser.uid : clientFallbackId;
+            return `pascal_powerpoint_files_${uid}`;
+        }
+
+        function slugifyTitle(title) {
+            return encodeURIComponent(title.trim().toLowerCase().replace(/\s+/g, '_'));
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user || null;
+        });
+
+        function createDefaultSlide() {
+            return {
+                bg: '#ffffff',
+                strokes: [],
+                items: [
+                    {
+                        id: 'obj_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                        type: 'text',
+                        text: 'Titolo della slide',
+                        x: 70,
+                        y: 60,
+                        w: 360,
+                        h: 85,
+                        fontFamily: 'Arial, Helvetica, sans-serif',
+                        fontWeight: '700',
+                        fontSize: 32,
+                        color: '#111827',
+                        bgColor: '#ffffff',
+                        borderColor: '#1f6feb',
+                        borderWidth: 2,
+                        shadow: '0 4px 12px rgba(0,0,0,0.18)',
+                        anim: 'slide-up'
+                    }
+                ],
+                mouse: {
+                    enabled: true,
+                    isStatic: false,
+                    x: 420,
+                    y: 250
+                }
+            };
+        }
+
+        let slides = [createDefaultSlide()];
+        let activeSlideIdx = 0;
+        let selectedItemId = null;
+        let isDrawing = false;
+        let drawMode = false;
+        let activeStroke = null;
+        let isPresenting = false;
+        let replayNonce = 0;
+
+        const deckTitleInput = document.getElementById('deck-title');
+        const slidesListEl = document.getElementById('slides-list');
+        const stageEl = document.getElementById('slide-stage');
+        const canvasEl = document.getElementById('slide-canvas-bg');
+        const ctx = canvasEl.getContext('2d');
+        const itemsLayerEl = document.getElementById('slide-items-layer');
+        const statusEl = document.getElementById('status-line');
+
+        const slideBgPicker = document.getElementById('slide-bg-picker');
+        const propFont = document.getElementById('prop-font');
+        const propWeight = document.getElementById('prop-weight');
+        const propSize = document.getElementById('prop-size');
+        const propTextColor = document.getElementById('prop-text-color');
+        const propBgColor = document.getElementById('prop-bg-color');
+        const propBorderColor = document.getElementById('prop-border-color');
+        const propBorderWidth = document.getElementById('prop-border-width');
+        const propShadow = document.getElementById('prop-shadow');
+        const propAnim = document.getElementById('prop-anim');
+
+        function setStatus(msg, isError = false) {
+            statusEl.style.color = isError ? '#f85149' : '#3fb950';
+            statusEl.textContent = msg;
+            if (msg) {
+                clearTimeout(setStatus._t);
+                setStatus._t = setTimeout(() => { statusEl.textContent = ''; }, 3800);
+            }
+        }
+
+        function currentSlide() {
+            return slides[activeSlideIdx];
+        }
+
+        function getSelectedItem() {
+            const slide = currentSlide();
+            return slide.items.find(it => it.id === selectedItemId) || null;
+        }
+
+        function syncCanvasSize() {
+            const rect = stageEl.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                canvasEl.width = Math.round(rect.width);
+                canvasEl.height = Math.round(rect.height);
+                redrawCanvas();
+            }
+        }
+
+        function redrawCanvas() {
+            ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+            const slide = currentSlide();
+            (slide.strokes || []).forEach(st => {
+                if (!st.points || st.points.length === 0) return;
+                ctx.save();
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.strokeStyle = st.color || '#1f6feb';
+                ctx.lineWidth = st.size || 4;
+                ctx.beginPath();
+                ctx.moveTo(st.points[0].x, st.points[0].y);
+                for (let i = 1; i < st.points.length; i++) {
+                    ctx.lineTo(st.points[i].x, st.points[i].y);
+                }
+                ctx.stroke();
+                ctx.restore();
+            });
+        }
+
+        function animClassName(animType) {
+            if (animType === 'fade') return 'play-fade';
+            if (animType === 'slide-up') return 'play-slide-up';
+            if (animType === 'zoom') return 'play-zoom';
+            if (animType === 'pop') return 'play-pop';
+            return '';
+        }
+
+        function renderSlideChips() {
+            slidesListEl.innerHTML = '';
+            slides.forEach((sl, idx) => {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'slide-chip' + (idx === activeSlideIdx ? ' active' : '');
+                chip.textContent = `Slide ${idx + 1}`;
+                chip.addEventListener('click', () => {
+                    activeSlideIdx = idx;
+                    selectedItemId = null;
+                    renderAll();
+                });
+                slidesListEl.appendChild(chip);
+            });
+        }
+
+        function syncInspectorFromSelection() {
+            const item = getSelectedItem();
+            if (!item) return;
+            propFont.value = item.fontFamily || 'Arial, Helvetica, sans-serif';
+            propWeight.value = item.fontWeight || '400';
+            propSize.value = item.fontSize || 22;
+            propTextColor.value = item.color || '#111827';
+            propBgColor.value = item.bgColor || '#ffffff';
+            propBorderColor.value = item.borderColor || '#1f6feb';
+            propBorderWidth.value = item.borderWidth ?? 2;
+            propShadow.value = item.shadow || 'none';
+            propAnim.value = item.anim || 'slide-up';
+        }
+
+        function attachDrag(el, handleEl, onPositionChange) {
+            let dragging = false;
+            let startX = 0, startY = 0, origX = 0, origY = 0;
+
+            const onDown = (e) => {
+                if (isPresenting) return;
+                if (e.target.classList.contains('obj-del-mini')) return;
+                e.preventDefault();
+                e.stopPropagation();
+                dragging = true;
+                const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                startX = cx;
+                startY = cy;
+                origX = parseFloat(el.style.left) || 0;
+                origY = parseFloat(el.style.top) || 0;
+            };
+
+            const onMove = (e) => {
+                if (!dragging) return;
+                const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                const maxX = Math.max(0, stageEl.clientWidth - 30);
+                const maxY = Math.max(0, stageEl.clientHeight - 30);
+                const nx = Math.min(maxX, Math.max(0, origX + (cx - startX)));
+                const ny = Math.min(maxY, Math.max(0, origY + (cy - startY)));
+                el.style.left = `${Math.round(nx)}px`;
+                el.style.top = `${Math.round(ny)}px`;
+            };
+
+            const onUp = () => {
+                if (!dragging) return;
+                dragging = false;
+                if (onPositionChange) {
+                    onPositionChange(parseFloat(el.style.left) || 0, parseFloat(el.style.top) || 0);
+                }
+            };
+
+            handleEl.addEventListener('mousedown', onDown);
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+            handleEl.addEventListener('touchstart', onDown, { passive: false });
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onUp);
+        }
+
+        function attachResizeHandles(el, item) {
+            const dirs = ['n', 's', 'e', 'w', 'se'];
+            dirs.forEach(dir => {
+                const h = document.createElement('div');
+                h.className = `resize-handle handle-${dir}`;
+                let resizing = false;
+                let sx = 0, sy = 0, sw = 0, sh = 0, ox = 0, oy = 0;
+
+                h.addEventListener('mousedown', (e) => {
+                    if (isPresenting) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    resizing = true;
+                    sx = e.clientX;
+                    sy = e.clientY;
+                    sw = item.w;
+                    sh = item.h;
+                    ox = item.x;
+                    oy = item.y;
+                });
+
+                const onMove = (e) => {
+                    if (!resizing) return;
+                    const dx = e.clientX - sx;
+                    const dy = e.clientY - sy;
+
+                    if (dir.includes('e')) {
+                        item.w = Math.max(60, Math.round(sw + dx));
+                    }
+                    if (dir.includes('w')) {
+                        const nextW = Math.max(60, Math.round(sw - dx));
+                        item.x = Math.round(ox + (sw - nextW));
+                        item.w = nextW;
+                    }
+                    if (dir.includes('s')) {
+                        item.h = Math.max(36, Math.round(sh + dy));
+                    }
+                    if (dir.includes('n')) {
+                        const nextH = Math.max(36, Math.round(sh - dy));
+                        item.y = Math.round(oy + (sh - nextH));
+                        item.h = nextH;
+                    }
+
+                    el.style.left = `${item.x}px`;
+                    el.style.top = `${item.y}px`;
+                    el.style.width = `${item.w}px`;
+                    el.style.height = `${item.h}px`;
+                };
+
+                const onUp = () => {
+                    resizing = false;
+                };
+
+                window.addEventListener('mousemove', onMove);
+                window.addEventListener('mouseup', onUp);
+                el.appendChild(h);
+            });
+        }
+
+        function renderSlideItems() {
+            itemsLayerEl.innerHTML = '';
+            const slide = currentSlide();
+
+            (slide.items || []).forEach(item => {
+                const box = document.createElement('div');
+                box.className = 'slide-obj';
+                if (item.id === selectedItemId) {
+                    box.classList.add('selected');
+                }
+                const aClass = animClassName(item.anim);
+                if (aClass) {
+                    box.classList.add(aClass);
+                }
+                box.dataset.animKey = `${replayNonce}`;
+
+                box.style.left = `${item.x}px`;
+                box.style.top = `${item.y}px`;
+                box.style.width = `${item.w}px`;
+                box.style.height = `${item.h}px`;
+                box.style.backgroundColor = item.bgColor || 'transparent';
+                box.style.border = `${item.borderWidth ?? 0}px solid ${item.borderColor || 'transparent'}`;
+                box.style.boxShadow = item.shadow && item.shadow !== 'none' ? item.shadow : 'none';
+
+                const handle = document.createElement('div');
+                handle.className = 'obj-drag-handle';
+                handle.innerHTML = `<span>${item.type === 'image' ? '🖼️ Immagine' : '💬 Scritta'}</span>`;
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'obj-del-mini';
+                delBtn.textContent = '✕';
+                delBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    slide.items = slide.items.filter(x => x.id !== item.id);
+                    if (selectedItemId === item.id) selectedItemId = null;
+                    renderSlideItems();
+                });
+                handle.appendChild(delBtn);
+                box.appendChild(handle);
+
+                box.addEventListener('mousedown', (e) => {
+                    if (isPresenting) return;
+                    e.stopPropagation();
+                    selectedItemId = item.id;
+                    syncInspectorFromSelection();
+                    document.querySelectorAll('.slide-obj.selected').forEach(n => n.classList.remove('selected'));
+                    box.classList.add('selected');
+                });
+
+                attachDrag(box, handle, (nx, ny) => {
+                    item.x = nx;
+                    item.y = ny;
+                });
+
+                if (item.type === 'text') {
+                    const inner = document.createElement('div');
+                    inner.className = 'text-box-inner';
+                    inner.contentEditable = isPresenting ? 'false' : 'true';
+                    inner.style.fontFamily = item.fontFamily || 'Arial, Helvetica, sans-serif';
+                    inner.style.fontWeight = item.fontWeight || '400';
+                    inner.style.fontSize = `${item.fontSize || 22}px`;
+                    inner.style.color = item.color || '#111827';
+                    inner.textContent = item.text || '';
+                    inner.addEventListener('input', () => {
+                        item.text = inner.textContent;
+                    });
+                    box.appendChild(inner);
+                } else if (item.type === 'image') {
+                    const inner = document.createElement('div');
+                    inner.className = 'image-box-inner';
+                    const img = document.createElement('img');
+                    img.src = item.src || '';
+                    img.alt = 'Immagine slide';
+                    inner.appendChild(img);
+                    box.appendChild(inner);
+                }
+
+                attachResizeHandles(box, item);
+                itemsLayerEl.appendChild(box);
+            });
+
+            renderFakeMouse();
+        }
+
+        function renderFakeMouse() {
+            const slide = currentSlide();
+            if (!slide.mouse) {
+                slide.mouse = { enabled: true, isStatic: false, x: 420, y: 250 };
+            }
+            const btnToggle = document.getElementById('btn-toggle-mouse');
+            const btnStatic = document.getElementById('btn-static-mouse');
+            btnToggle.textContent = slide.mouse.enabled ? '🖱️ Mouse: Attivo' : '🖱️ Mouse: Nascosto';
+            btnToggle.classList.toggle('active', slide.mouse.enabled);
+            btnStatic.textContent = slide.mouse.isStatic ? '📌 Mouse statico (Attivo)' : '📌 Rendi mouse statico';
+            btnStatic.classList.toggle('active', slide.mouse.isStatic);
+
+            if (!slide.mouse.enabled) return;
+
+            const mouseEl = document.createElement('div');
+            mouseEl.className = 'fake-mouse' + (slide.mouse.isStatic ? ' static-mode' : '');
+            mouseEl.style.left = `${slide.mouse.x}px`;
+            mouseEl.style.top = `${slide.mouse.y}px`;
+            mouseEl.title = slide.mouse.isStatic ? 'Mouse statico' : 'Trascina il mouse o clicca per simulare il clic';
+
+            const ripple = document.createElement('div');
+            ripple.className = 'click-ripple';
+
+            mouseEl.innerHTML = `
+                <svg viewBox="0 0 24 24" fill="#ffffff" stroke="#111827" stroke-width="1.6">
+                    <path d="M4 2l16 10-7 2 4 7-3 1.5-4-7-5 5V2z"/>
+                </svg>
+            `;
+            mouseEl.appendChild(ripple);
+
+            const triggerClickAnimation = () => {
+                mouseEl.classList.remove('clicking');
+                ripple.classList.remove('pulse');
+                void mouseEl.offsetWidth;
+                mouseEl.classList.add('clicking');
+                ripple.classList.add('pulse');
+                setTimeout(() => {
+                    mouseEl.classList.remove('clicking');
+                }, 180);
+            };
+
+            if (!slide.mouse.isStatic) {
+                attachDrag(mouseEl, mouseEl, (nx, ny) => {
+                    slide.mouse.x = nx;
+                    slide.mouse.y = ny;
+                });
+            }
+
+            mouseEl.addEventListener('click', (e) => {
+                e.stopPropagation();
+                triggerClickAnimation();
+            });
+
+            itemsLayerEl.appendChild(mouseEl);
+        }
+
+        function renderAll() {
+            const slide = currentSlide();
+            stageEl.style.backgroundColor = slide.bg || '#ffffff';
+            slideBgPicker.value = slide.bg || '#ffffff';
+            renderSlideChips();
+            renderSlideItems();
+            syncCanvasSize();
+            document.getElementById('present-counter').textContent = `Slide ${activeSlideIdx + 1} / ${slides.length}`;
+        }
+
+        stageEl.addEventListener('mousedown', (e) => {
+            if (isPresenting) return;
+            if (!drawMode) {
+                selectedItemId = null;
+                document.querySelectorAll('.slide-obj.selected').forEach(n => n.classList.remove('selected'));
+            }
+        });
+
+        // Disegno a mano libera
+        canvasEl.addEventListener('mousedown', (e) => {
+            if (!drawMode || isPresenting) return;
+            const rect = canvasEl.getBoundingClientRect();
+            isDrawing = true;
+            activeStroke = {
+                color: propBorderColor.value || '#1f6feb',
+                size: 4,
+                points: [{ x: e.clientX - rect.left, y: e.clientY - rect.top }]
+            };
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isDrawing || !activeStroke) return;
+            const rect = canvasEl.getBoundingClientRect();
+            activeStroke.points.push({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+            redrawCanvas();
+            const ctxTemp = canvasEl.getContext('2d');
+            ctxTemp.save();
+            ctxTemp.lineCap = 'round';
+            ctxTemp.lineJoin = 'round';
+            ctxTemp.strokeStyle = activeStroke.color;
+            ctxTemp.lineWidth = activeStroke.size;
+            ctxTemp.beginPath();
+            ctxTemp.moveTo(activeStroke.points[0].x, activeStroke.points[0].y);
+            for (let i = 1; i < activeStroke.points.length; i++) {
+                ctxTemp.lineTo(activeStroke.points[i].x, activeStroke.points[i].y);
+            }
+            ctxTemp.stroke();
+            ctxTemp.restore();
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (!isDrawing) return;
+            isDrawing = false;
+            if (activeStroke) {
+                const slide = currentSlide();
+                slide.strokes = slide.strokes || [];
+                slide.strokes.push(activeStroke);
+                activeStroke = null;
+                redrawCanvas();
+            }
+        });
+
+        document.getElementById('btn-toggle-draw').addEventListener('click', (e) => {
+            drawMode = !drawMode;
+            stageEl.classList.toggle('draw-active', drawMode);
+            e.currentTarget.classList.toggle('active', drawMode);
+        });
+
+        document.getElementById('btn-clear-draw').addEventListener('click', () => {
+            currentSlide().strokes = [];
+            redrawCanvas();
+        });
+
+        // Slide: aggiungi, copia, elimina, sfondo
+        document.getElementById('btn-add-slide').addEventListener('click', () => {
+            slides.push(createDefaultSlide());
+            activeSlideIdx = slides.length - 1;
+            selectedItemId = null;
+            renderAll();
+        });
+
+        document.getElementById('btn-dup-slide').addEventListener('click', () => {
+            const copy = JSON.parse(JSON.stringify(currentSlide()));
+            copy.items = (copy.items || []).map(it => ({
+                ...it,
+                id: 'obj_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)
+            }));
+            slides.splice(activeSlideIdx + 1, 0, copy);
+            activeSlideIdx += 1;
+            selectedItemId = null;
+            renderAll();
+            setStatus('Slide copiata.');
+        });
+
+        document.getElementById('btn-del-slide').addEventListener('click', () => {
+            if (slides.length <= 1) {
+                setStatus('Deve restare almeno una slide.', true);
+                return;
+            }
+            slides.splice(activeSlideIdx, 1);
+            activeSlideIdx = Math.max(0, activeSlideIdx - 1);
+            selectedItemId = null;
+            renderAll();
+        });
+
+        slideBgPicker.addEventListener('input', (e) => {
+            currentSlide().bg = e.target.value;
+            stageEl.style.backgroundColor = e.target.value;
+        });
+
+        // Aggiungi box scritta o immagine link Google
+        document.getElementById('btn-add-text').addEventListener('click', () => {
+            const slide = currentSlide();
+            const newItem = {
+                id: 'obj_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                type: 'text',
+                text: 'Nuova scritta',
+                x: 110,
+                y: 130,
+                w: 280,
+                h: 75,
+                fontFamily: propFont.value,
+                fontWeight: propWeight.value,
+                fontSize: parseInt(propSize.value, 10) || 22,
+                color: propTextColor.value,
+                bgColor: propBgColor.value,
+                borderColor: propBorderColor.value,
+                borderWidth: parseInt(propBorderWidth.value, 10) || 0,
+                shadow: propShadow.value,
+                anim: propAnim.value
+            };
+            slide.items.push(newItem);
+            selectedItemId = newItem.id;
+            renderSlideItems();
+        });
+
+        document.getElementById('btn-add-image').addEventListener('click', () => {
+            const url = prompt('Incolla il link Google o URL dell\'immagine:');
+            if (!url || !url.trim()) return;
+            const slide = currentSlide();
+            const newItem = {
+                id: 'obj_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                type: 'image',
+                src: url.trim(),
+                x: 180,
+                y: 110,
+                w: 260,
+                h: 180,
+                fontFamily: propFont.value,
+                fontWeight: propWeight.value,
+                fontSize: parseInt(propSize.value, 10) || 22,
+                color: propTextColor.value,
+                bgColor: propBgColor.value,
+                borderColor: propBorderColor.value,
+                borderWidth: parseInt(propBorderWidth.value, 10) || 2,
+                shadow: propShadow.value,
+                anim: propAnim.value
+            };
+            slide.items.push(newItem);
+            selectedItemId = newItem.id;
+            renderSlideItems();
+        });
+
+        // Aggiorna proprietà elemento selezionato
+        function updateSelectedFromInspector() {
+            const item = getSelectedItem();
+            if (!item) return;
+            item.fontFamily = propFont.value;
+            item.fontWeight = propWeight.value;
+            item.fontSize = Math.max(10, Math.min(120, parseInt(propSize.value, 10) || 22));
+            item.color = propTextColor.value;
+            item.bgColor = propBgColor.value;
+            item.borderColor = propBorderColor.value;
+            item.borderWidth = Math.max(0, Math.min(20, parseInt(propBorderWidth.value, 10) || 0));
+            item.shadow = propShadow.value;
+            item.anim = propAnim.value;
+            renderSlideItems();
+        }
+
+        [propFont, propWeight, propSize, propTextColor, propBgColor, propBorderColor, propBorderWidth, propShadow, propAnim].forEach(ctrl => {
+            ctrl.addEventListener('change', updateSelectedFromInspector);
+            ctrl.addEventListener('input', updateSelectedFromInspector);
+        });
+
+        // Mouse simulato
+        document.getElementById('btn-toggle-mouse').addEventListener('click', () => {
+            const m = currentSlide().mouse;
+            m.enabled = !m.enabled;
+            renderSlideItems();
+        });
+
+        document.getElementById('btn-static-mouse').addEventListener('click', () => {
+            const m = currentSlide().mouse;
+            m.isStatic = !m.isStatic;
+            renderSlideItems();
+        });
+
+        function replayAnimations() {
+            replayNonce += 1;
+            renderSlideItems();
+        }
+        document.getElementById('btn-replay-anim').addEventListener('click', replayAnimations);
+        document.getElementById('btn-present-replay').addEventListener('click', replayAnimations);
+
+        // Anteprima / Presentazione
+        function enterPresentMode() {
+            isPresenting = true;
+            stageEl.classList.add('presenting');
+            document.getElementById('present-controls').classList.add('active');
+            renderAll();
+            replayAnimations();
+        }
+
+        function exitPresentMode() {
+            isPresenting = false;
+            stageEl.classList.remove('presenting');
+            document.getElementById('present-controls').classList.remove('active');
+            renderAll();
+        }
+
+        document.getElementById('btn-present').addEventListener('click', enterPresentMode);
+        document.getElementById('btn-exit-present').addEventListener('click', exitPresentMode);
+        document.getElementById('btn-prev-slide').addEventListener('click', () => {
+            if (activeSlideIdx > 0) {
+                activeSlideIdx -= 1;
+                renderAll();
+                replayAnimations();
+            }
+        });
+        document.getElementById('btn-next-slide').addEventListener('click', () => {
+            if (activeSlideIdx < slides.length - 1) {
+                activeSlideIdx += 1;
+                renderAll();
+                replayAnimations();
+            }
+        });
+
+        // Salva / Apri / Elimina presentazioni
+        document.getElementById('btn-save-deck').addEventListener('click', async () => {
+            const title = (deckTitleInput.value || '').trim();
+            if (!title) {
+                setStatus('Inserisci un nome per la presentazione prima di salvare.', true);
+                return;
+            }
+            const id = slugifyTitle(title) || ('deck_' + Date.now());
+            const payload = {
+                id,
+                title,
+                slides,
+                updatedAt: new Date().toISOString()
+            };
+
+            const map = JSON.parse(localStorage.getItem(storageKey())) || {};
+            map[id] = payload;
+            localStorage.setItem(storageKey(), JSON.stringify(map));
+
+            if (currentUser) {
+                try {
+                    await setDoc(doc(collection(db, 'users', currentUser.uid, 'presentations'), id), payload, { merge: true });
+                    setStatus(`Presentazione "${title}" salvata su account e dispositivo.`);
+                } catch (err) {
+                    console.error(err);
+                    setStatus(`Presentazione "${title}" salvata su dispositivo.`);
+                }
+            } else {
+                setStatus(`Presentazione "${title}" salvata su questo dispositivo.`);
+            }
+        });
+
+        const decksModal = document.getElementById('decks-modal');
+        const savedDecksList = document.getElementById('saved-decks-list');
+
+        async function loadSavedDecks() {
+            const map = JSON.parse(localStorage.getItem(storageKey())) || {};
+            const merged = { ...map };
+
+            if (currentUser) {
+                try {
+                    const snap = await getDocs(collection(db, 'users', currentUser.uid, 'presentations'));
+                    snap.forEach(d => {
+                        merged[d.id] = { id: d.id, ...d.data() };
+                    });
+                } catch (err) {
+                    console.error(err);
+                }
+            }
+
+            const entries = Object.values(merged);
+            savedDecksList.innerHTML = '';
+
+            if (!entries.length) {
+                savedDecksList.innerHTML = `<p style="color:#8b949e; text-align:center; padding:16px;">Nessuna presentazione salvata.</p>`;
+                return;
+            }
+
+            entries.forEach(entry => {
+                const row = document.createElement('div');
+                row.className = 'saved-row';
+
+                const info = document.createElement('div');
+                const countSlides = Array.isArray(entry.slides) ? entry.slides.length : 1;
+                info.innerHTML = `
+                    <div class="saved-title">${escapeText(entry.title || entry.id)}</div>
+                    <div class="saved-meta">${countSlides} slide</div>
+                `;
+
+                const actions = document.createElement('div');
+                actions.style.display = 'flex';
+                actions.style.gap = '8px';
+
+                const openBtn = document.createElement('button');
+                openBtn.type = 'button';
+                openBtn.className = 'btn btn-green';
+                openBtn.textContent = 'Apri';
+                openBtn.addEventListener('click', () => {
+                    deckTitleInput.value = entry.title || '';
+                    slides = Array.isArray(entry.slides) && entry.slides.length ? entry.slides : [createDefaultSlide()];
+                    activeSlideIdx = 0;
+                    selectedItemId = null;
+                    decksModal.style.display = 'none';
+                    renderAll();
+                    setStatus(`Aperta "${entry.title}".`);
+                });
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'btn btn-danger';
+                delBtn.textContent = 'Elimina';
+                delBtn.addEventListener('click', async () => {
+                    const currentMap = JSON.parse(localStorage.getItem(storageKey())) || {};
+                    delete currentMap[entry.id];
+                    localStorage.setItem(storageKey(), JSON.stringify(currentMap));
+
+                    if (currentUser) {
+                        try {
+                            await deleteDoc(doc(collection(db, 'users', currentUser.uid, 'presentations'), entry.id));
+                        } catch (err) {
+                            console.error(err);
+                        }
+                    }
+                    loadSavedDecks();
+                });
+
+                actions.appendChild(openBtn);
+                actions.appendChild(delBtn);
+                row.appendChild(info);
+                row.appendChild(actions);
+                savedDecksList.appendChild(row);
+            });
+        }
+
+        document.getElementById('btn-open-deck-modal').addEventListener('click', () => {
+            decksModal.style.display = 'flex';
+            loadSavedDecks();
+        });
+        document.getElementById('btn-close-modal').addEventListener('click', () => {
+            decksModal.style.display = 'none';
+        });
+        decksModal.addEventListener('click', (e) => {
+            if (e.target === decksModal) decksModal.style.display = 'none';
+        });
+
+        function escapeText(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        window.addEventListener('resize', () => {
+            syncCanvasSize();
+        });
+
+        window.addEventListener('load', () => {
+            renderAll();
+        });
+    </script>
+</body>
+</html>
