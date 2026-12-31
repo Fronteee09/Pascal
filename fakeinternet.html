@@ -34,13 +34,33 @@
            SFONDI E TEMI PER ANNO
            ========================================================= */
 
-        /* 2004-2010: Windows 7 Aero puro, azzurro acceso */
+        /* 2004-2010: Windows 7 Beta / Build 6801 Aero super vivo */
         body.era-2004 {
             background:
-                radial-gradient(circle at 22% 28%, rgba(0, 229, 255, 0.75) 0%, transparent 48%),
-                radial-gradient(circle at 78% 22%, rgba(0, 140, 255, 0.8) 0%, transparent 50%),
-                radial-gradient(circle at 50% 80%, rgba(0, 255, 198, 0.45) 0%, transparent 52%),
-                linear-gradient(135deg, #0052a5 0%, #009dff 42%, #00c6ff 70%, #0066cc 100%);
+                radial-gradient(ellipse at 18% 92%, rgba(255, 255, 160, 0.92) 0%, rgba(163, 230, 53, 0.65) 24%, transparent 56%),
+                radial-gradient(ellipse at 82% 78%, rgba(0, 212, 255, 0.95) 0%, rgba(0, 140, 255, 0.72) 34%, transparent 62%),
+                radial-gradient(ellipse at 52% 18%, rgba(0, 255, 213, 0.55) 0%, transparent 55%),
+                linear-gradient(125deg, #0b5d47 0%, #0d7a63 28%, #0077b6 64%, #00b4d8 100%);
+            position: relative;
+        }
+
+        /* Nastri luminosi Aero sullo sfondo stile screenshot */
+        .aero-ribbons {
+            display: none;
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        body.era-2004 .aero-ribbons {
+            display: block;
+        }
+        .aero-ribbons svg {
+            width: 100%;
+            height: 100%;
+            opacity: 0.78;
+            filter: blur(0.4px);
         }
 
         /* 2015: Squadrato senza sfumature (flat) */
@@ -67,9 +87,9 @@
             z-index: 200;
             font-size: 0.84rem;
             color: #ffffff;
-            background: rgba(10, 20, 35, 0.72);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(10, 20, 35, 0.62);
+            backdrop-filter: blur(14px) saturate(160%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.35);
         }
 
         body.era-2015 .top-era-bar {
@@ -91,8 +111,8 @@
         }
 
         .era-btn {
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.38);
+            background: rgba(255, 255, 255, 0.16);
             color: inherit;
             padding: 5px 11px;
             font-size: 0.8rem;
@@ -101,7 +121,10 @@
             transition: all 0.2s ease;
         }
 
-        body.era-2004 .era-btn { border-radius: 4px; }
+        body.era-2004 .era-btn {
+            border-radius: 4px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+        }
         body.era-2015 .era-btn { border-radius: 0; border-color: #475569; background: #1e293b; color: #fff; }
         body.era-2027 .era-btn { border-radius: 999px; border-color: #cbd5e1; background: #f8fafc; color: #0f172a; }
 
@@ -109,7 +132,7 @@
             background: #009dff;
             border-color: #7dd3fc;
             color: #ffffff;
-            box-shadow: 0 0 10px rgba(0, 157, 255, 0.55);
+            box-shadow: 0 0 12px rgba(0, 157, 255, 0.65);
         }
         body.era-2015 .era-btn.active {
             background: #2563eb;
@@ -157,29 +180,136 @@
             align-items: center;
             justify-content: center;
             padding: 18px;
+            z-index: 10;
+        }
+
+        /* Icone desktop Aero a sinistra stile screenshot */
+        .desktop-icons {
+            display: none;
+            position: absolute;
+            top: 14px;
+            left: 16px;
+            flex-direction: column;
+            gap: 18px;
+            z-index: 5;
+            user-select: none;
+        }
+        body.era-2004 .desktop-icons {
+            display: flex;
+        }
+        .d-icon {
+            width: 74px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 3px;
+            color: #ffffff;
+            font-size: 0.76rem;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85), 0 0 8px rgba(0, 0, 0, 0.45);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            border: 1px solid transparent;
+        }
+        .d-icon:hover {
+            background: rgba(255, 255, 255, 0.22);
+            border-color: rgba(255, 255, 255, 0.55);
+        }
+        .d-icon .glyph {
+            font-size: 2rem;
+            filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45));
+        }
+
+        /* Gadget Calendario e CPU Meter in alto a destra stile Windows 7 */
+        .desktop-gadgets {
+            display: none;
+            position: absolute;
+            top: 14px;
+            right: 18px;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            z-index: 5;
+            user-select: none;
+        }
+        body.era-2004 .desktop-gadgets {
+            display: flex;
+        }
+        .gadget-calendar {
+            width: 112px;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            color: #1e293b;
+            text-align: center;
+        }
+        .gadget-cal-head {
+            background: linear-gradient(to bottom, #334155, #0f172a);
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 0;
+        }
+        .gadget-cal-day {
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.1;
+            padding-top: 6px;
+        }
+        .gadget-cal-meta {
+            font-size: 0.68rem;
+            color: #475569;
+            padding-bottom: 7px;
+        }
+
+        .gadget-meter {
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 28%, #ffffff 0%, #cbd5e1 62%, #64748b 100%);
+            border: 3px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #0f172a;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+        .gadget-meter .pct {
+            font-size: 1.1rem;
+            color: #dc2626;
         }
 
         .window-frame {
             width: 100%;
-            max-width: 960px;
+            max-width: 900px;
             height: calc(100vh - 46px - var(--taskbar-h) - 36px);
             display: flex;
             flex-direction: column;
             overflow: hidden;
             transition: all 0.25s ease;
+            z-index: 12;
         }
 
-        /* Stile finestra 2004-2010 Aero */
+        /* Stile finestra 2004-2010 Aero Glass super lucido */
         body.era-2004 .window-frame {
-            border-radius: 8px;
-            background: color-mix(in srgb, var(--aero-color) 42%, rgba(255, 255, 255, 0.22));
-            backdrop-filter: blur(18px) saturate(165%);
-            border: 1px solid rgba(255, 255, 255, 0.75);
+            border-radius: 9px;
+            background:
+                linear-gradient(160deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0.06) 100%),
+                color-mix(in srgb, var(--aero-color) 46%, rgba(10, 45, 85, 0.28));
+            backdrop-filter: blur(22px) saturate(190%);
+            border: 1px solid rgba(255, 255, 255, 0.85);
             box-shadow:
-                0 16px 40px rgba(0, 0, 0, 0.42),
-                inset 0 1px 0 rgba(255, 255, 255, 0.9),
-                inset 0 0 22px rgba(255, 255, 255, 0.28);
-            padding: 7px;
+                0 20px 52px rgba(0, 0, 0, 0.48),
+                inset 0 1px 0 rgba(255, 255, 255, 0.96),
+                inset 0 0 28px rgba(255, 255, 255, 0.34);
+            padding: 8px;
         }
 
         /* Stile finestra 2015 squadrato flat */
@@ -205,14 +335,14 @@
             align-items: center;
             justify-content: space-between;
             padding: 6px 10px;
-            font-size: 0.85rem;
+            font-size: 0.86rem;
             font-weight: 700;
             user-select: none;
         }
 
         body.era-2004 .window-titlebar {
             color: #ffffff;
-            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.55), 0 1px 4px rgba(0, 0, 0, 0.75);
         }
         body.era-2015 .window-titlebar {
             background: #0284c7;
@@ -235,12 +365,13 @@
         }
 
         body.era-2004 .window-content {
-            border-radius: 4px;
-            border: 1px solid rgba(0, 0, 0, 0.25);
+            border-radius: 5px;
+            border: 1px solid rgba(0, 0, 0, 0.28);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
         }
         body.era-2004 .window-content.keep-aero {
-            background: color-mix(in srgb, var(--aero-color) 20%, rgba(255, 255, 255, 0.72));
-            backdrop-filter: blur(12px);
+            background: color-mix(in srgb, var(--aero-color) 18%, rgba(255, 255, 255, 0.72));
+            backdrop-filter: blur(14px);
         }
         body.era-2015 .window-content { border-radius: 0; }
         body.era-2027 .window-content { border-radius: 0 0 20px 20px; }
@@ -251,8 +382,8 @@
             gap: 8px;
             align-items: center;
             padding: 10px 14px;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-            background: rgba(255, 255, 255, 0.55);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+            background: rgba(255, 255, 255, 0.58);
         }
         body.era-2015 .browser-bar { background: #f1f5f9; border-bottom: 1px solid #cbd5e1; }
         body.era-2027 .browser-bar { background: #ffffff; border-bottom: 1px solid #f1f5f9; }
@@ -266,7 +397,7 @@
             background: #ffffff;
             color: #0f172a;
         }
-        body.era-2004 .search-input { border-radius: 4px; }
+        body.era-2004 .search-input { border-radius: 4px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.12); }
         body.era-2015 .search-input { border-radius: 0; border-color: #64748b; }
         body.era-2027 .search-input { border-radius: 999px; border-color: #e2e8f0; background: #f8fafc; padding: 8px 16px; }
 
@@ -281,8 +412,8 @@
         }
         body.era-2004 .action-btn {
             border-radius: 4px;
-            background: linear-gradient(to bottom, #38bdf8 0%, #0284c7 50%, #0369a1 100%);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            background: linear-gradient(to bottom, #67e8f9 0%, #0ea5e9 48%, #0284c7 52%, #0369a1 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 1px 3px rgba(0,0,0,0.25);
         }
         body.era-2015 .action-btn { border-radius: 0; background: #0284c7; box-shadow: none; }
         body.era-2027 .action-btn { border-radius: 999px; background: #0f172a; border-color: #0f172a; box-shadow: none; }
@@ -300,12 +431,12 @@
         .composer-card {
             padding: 12px;
             border: 1px solid rgba(0, 0, 0, 0.14);
-            background: rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.86);
             display: flex;
             flex-direction: column;
             gap: 8px;
         }
-        body.era-2004 .composer-card { border-radius: 6px; }
+        body.era-2004 .composer-card { border-radius: 6px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.9); }
         body.era-2015 .composer-card { border-radius: 0; border-color: #cbd5e1; background: #f8fafc; }
         body.era-2027 .composer-card { border-radius: 14px; border-color: #e2e8f0; background: #f8fafc; }
 
@@ -356,7 +487,7 @@
         }
         body.era-2004 .post-card {
             border-radius: 6px;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.09);
         }
         body.era-2015 .post-card {
             border-radius: 0;
@@ -425,10 +556,10 @@
 
         body.era-2004 .folder-modal {
             border-radius: 8px;
-            background: color-mix(in srgb, var(--aero-color) 45%, rgba(255, 255, 255, 0.25));
-            backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, 0.78);
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+            background: color-mix(in srgb, var(--aero-color) 48%, rgba(255, 255, 255, 0.28));
+            backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.82);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255,255,255,0.9);
             padding: 6px;
         }
         body.era-2015 .folder-modal {
@@ -477,7 +608,7 @@
             position: fixed;
             bottom: calc(var(--taskbar-h) + 8px);
             right: 12px;
-            width: 260px;
+            width: 268px;
             background: rgba(15, 23, 42, 0.94);
             color: #f8fafc;
             border: 1px solid rgba(255, 255, 255, 0.25);
@@ -490,8 +621,9 @@
         .time-popover.open { display: flex; }
         body.era-2004 .time-popover {
             border-radius: 8px;
-            background: color-mix(in srgb, var(--aero-color) 35%, rgba(10, 25, 47, 0.86));
-            backdrop-filter: blur(16px);
+            background: color-mix(in srgb, var(--aero-color) 40%, rgba(10, 25, 47, 0.86));
+            backdrop-filter: blur(18px);
+            border-color: rgba(255, 255, 255, 0.65);
         }
         body.era-2015 .time-popover { border-radius: 0; background: #0f172a; }
         body.era-2027 .time-popover { border-radius: 14px; background: #ffffff; color: #0f172a; border-color: #e2e8f0; box-shadow: 0 12px 28px rgba(0,0,0,0.16); }
@@ -519,11 +651,11 @@
 
         body.era-2004 .taskbar {
             background:
-                linear-gradient(to bottom, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(0, 0, 0, 0.18) 100%),
-                color-mix(in srgb, var(--aero-color) 52%, rgba(8, 32, 62, 0.68));
-            backdrop-filter: blur(16px) saturate(180%);
-            border-top: 1px solid rgba(255, 255, 255, 0.65);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.14) 44%, rgba(0, 0, 0, 0.24) 48%, rgba(0, 0, 0, 0.34) 100%),
+                color-mix(in srgb, var(--aero-color) 52%, rgba(8, 32, 62, 0.72));
+            backdrop-filter: blur(20px) saturate(195%);
+            border-top: 1px solid rgba(255, 255, 255, 0.78);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58);
             color: #ffffff;
         }
         body.era-2015 .taskbar {
@@ -547,10 +679,13 @@
             font-weight: 700;
             cursor: pointer;
             color: inherit;
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            background: rgba(255, 255, 255, 0.18);
         }
-        body.era-2004 .taskbar-file-btn { border-radius: 4px; }
+        body.era-2004 .taskbar-file-btn {
+            border-radius: 4px;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.55);
+        }
         body.era-2015 .taskbar-file-btn { border-radius: 0; background: #1e293b; border-color: #475569; }
         body.era-2027 .taskbar-file-btn { border-radius: 999px; background: #f1f5f9; border-color: #cbd5e1; color: #0f172a; }
 
@@ -575,13 +710,34 @@
             border-radius: 4px;
         }
         .tray-clock:hover {
-            background: rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.2);
         }
         .tray-clock .time-line { font-weight: 600; }
         .tray-clock .date-line { font-size: 0.74rem; opacity: 0.95; }
     </style>
 </head>
 <body class="era-2004">
+    <!-- Nastri luminosi Aero sullo sfondo stile Windows 7 Beta / Build 6801 -->
+    <div class="aero-ribbons" aria-hidden="true">
+        <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
+            <defs>
+                <linearGradient id="ribbon1" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#a3e635" stop-opacity="0.72"/>
+                    <stop offset="45%" stop-color="#ffffff" stop-opacity="0.52"/>
+                    <stop offset="100%" stop-color="#00d4ff" stop-opacity="0.18"/>
+                </linearGradient>
+                <linearGradient id="ribbon2" x1="100%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.55"/>
+                    <stop offset="60%" stop-color="#fef08a" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#22c55e" stop-opacity="0.1"/>
+                </linearGradient>
+            </defs>
+            <path d="M-80,220 C260,520 680,760 1520,580 L1520,760 C720,900 260,640 -80,310 Z" fill="url(#ribbon1)"/>
+            <path d="M-40,340 C380,680 860,820 1480,360 L1480,440 C860,910 380,760 -40,410 Z" fill="url(#ribbon2)"/>
+            <path d="M1260,-40 C1180,280 940,560 540,920 L620,920 C1020,560 1260,280 1340,-40 Z" fill="rgba(255,255,255,0.18)"/>
+        </svg>
+    </div>
+
     <!-- Barra superiore selezione anno e colori -->
     <div class="top-era-bar">
         <div class="top-group">
@@ -610,6 +766,26 @@
 
     <!-- Area Desktop -->
     <div class="desktop-area">
+        <!-- Icone Desktop Aero -->
+        <div class="desktop-icons" aria-hidden="true">
+            <div class="d-icon"><span class="glyph">🖥️</span><span>Computer</span></div>
+            <div class="d-icon"><span class="glyph">🗑️</span><span>Cestino</span></div>
+            <div class="d-icon"><span class="glyph">🌐</span><span>FakeNet</span></div>
+        </div>
+
+        <!-- Gadget Destra Aero (Calendario + CPU) -->
+        <div class="desktop-gadgets" aria-hidden="true">
+            <div class="gadget-calendar">
+                <div class="gadget-cal-head" id="gadget-month">Oct 08</div>
+                <div class="gadget-cal-day" id="gadget-day">29</div>
+                <div class="gadget-cal-meta" id="gadget-year">2008</div>
+            </div>
+            <div class="gadget-meter">
+                <span class="pct" id="gadget-cpu">33%</span>
+                <span>CPU</span>
+            </div>
+        </div>
+
         <!-- Cartella aperta dal tasto "File" -->
         <div class="folder-modal" id="folder-modal">
             <div class="window-titlebar">
@@ -636,7 +812,7 @@
         <div class="window-frame">
             <div class="window-titlebar">
                 <span>🌐 FakeInternet — Rete Storica</span>
-                <span id="era-badge" style="font-size:0.75rem; opacity:0.9;">Stile 2004-2010 Aero</span>
+                <span id="era-badge" style="font-size:0.75rem; opacity:0.95;">Stile 2004-2010 Aero Glass</span>
             </div>
             <div class="window-content keep-aero" id="window-content">
                 <div class="browser-bar">
@@ -683,7 +859,7 @@
             <input type="time" id="custom-time-input" value="09:54" style="width:100%; margin-top:3px;">
         </label>
         <div style="display:flex; gap:6px; justify-content:flex-end; margin-top:4px;">
-            <button type="button" class="mini-btn" id="btn-time-reset">Oggi</button>
+            <button type="button" class="mini-btn" id="btn-time-reset">Oggi (Live)</button>
             <button type="button" class="action-btn" id="btn-time-apply">Applica</button>
         </div>
     </div>
@@ -746,13 +922,16 @@
                 date: '10/14/2009',
                 time: '4:20 PM',
                 likes: 19,
-                text: 'Clicca sull\'orologio in basso a destra per tornare indietro nel tempo.'
+                text: 'L'orologio in basso a destra ora scorre in tempo reale: cliccalo se vuoi viaggiare indietro nel tempo.'
             }
         ];
 
         let posts = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultPosts;
         let currentUser = null;
         let isAuthorized = false;
+
+        // Offset temporale dinamico in millisecondi rispetto all'orologio di sistema
+        let timeOffsetMs = 0;
 
         const postsContainer = document.getElementById('posts-container');
         const composerCard = document.getElementById('composer-card');
@@ -772,6 +951,13 @@
         const customDateInput = document.getElementById('custom-date-input');
         const customTimeInput = document.getElementById('custom-time-input');
 
+        const gadgetMonthEl = document.getElementById('gadget-month');
+        const gadgetDayEl = document.getElementById('gadget-day');
+        const gadgetYearEl = document.getElementById('gadget-year');
+        const gadgetCpuEl = document.getElementById('gadget-cpu');
+
+        const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
         function savePosts() {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
         }
@@ -783,6 +969,36 @@
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;');
         }
+
+        function getVirtualNow() {
+            return new Date(Date.now() + timeOffsetMs);
+        }
+
+        function updateDynamicClock() {
+            const now = getVirtualNow();
+            const hh = now.getHours();
+            const mm = now.getMinutes();
+            const ampm = hh >= 12 ? 'PM' : 'AM';
+            const h12 = hh % 12 || 12;
+
+            clockTimeEl.textContent = `${h12}:${String(mm).padStart(2, '0')} ${ampm}`;
+            clockDateEl.textContent = `${now.getMonth() + 1}/${now.getDate()}/${now.getFullYear()}`;
+
+            // Aggiorna anche il gadget calendario Aero
+            gadgetMonthEl.textContent = `${MONTHS_SHORT[now.getMonth()]} ${String(now.getFullYear()).slice(-2)}`;
+            gadgetDayEl.textContent = String(now.getDate());
+            gadgetYearEl.textContent = String(now.getFullYear());
+        }
+
+        // Aggiorna dinamicamente l'orologio ogni secondo così al cambio minuto si aggiorna subito
+        updateDynamicClock();
+        setInterval(updateDynamicClock, 1000);
+
+        // Piccola variazione realistica del gadget CPU Aero
+        setInterval(() => {
+            const val = 18 + Math.floor(Math.random() * 28);
+            gadgetCpuEl.textContent = `${val}%`;
+        }, 3200);
 
         function renderPosts(filter = '') {
             const q = filter.trim().toLowerCase();
@@ -812,7 +1028,7 @@
                     </div>
                     <div class="post-body">${escapeHtml(post.text)}</div>
                     <div class="post-foot">
-                        <span>👍 <strong>${Number(post.likes) || 0}</strong> like</span>
+                        <span>👍︎ <strong>${Number(post.likes) || 0}</strong> like</span>
                         ${isAuthorized ? `<div style="display:flex; gap:6px;">
                             <button type="button" class="mini-btn" data-edit="${post.id}">Modifica</button>
                             <button type="button" class="mini-btn" data-del="${post.id}">Elimina</button>
@@ -919,7 +1135,7 @@
                 document.querySelectorAll('.era-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
 
-                if (era === '2004') eraBadge.textContent = 'Stile 2004-2010 Aero';
+                if (era === '2004') eraBadge.textContent = 'Stile 2004-2010 Aero Glass';
                 if (era === '2015') eraBadge.textContent = 'Stile 2015 Squadrato';
                 if (era === '2027') eraBadge.textContent = 'Stile 2027 Minimal';
             });
@@ -955,37 +1171,35 @@
             folderModal.classList.remove('open');
         });
 
-        // Orologio e viaggio nel tempo
-        function formatClockFromInputs(dateVal, timeVal) {
-            if (dateVal) {
-                const [y, m, d] = dateVal.split('-').map(Number);
-                clockDateEl.textContent = `${m}/${d}/${y}`;
-            }
-            if (timeVal) {
-                const [hh, mm] = timeVal.split(':').map(Number);
-                const ampm = hh >= 12 ? 'PM' : 'AM';
-                const h12 = hh % 12 || 12;
-                clockTimeEl.textContent = `${h12}:${String(mm).padStart(2, '0')} ${ampm}`;
-            }
-        }
-
+        // Orologio e viaggio nel tempo (dinamico)
         document.getElementById('tray-clock').addEventListener('click', () => {
-            timePopover.classList.toggle('open');
-        });
-        document.getElementById('btn-time-apply').addEventListener('click', () => {
-            formatClockFromInputs(customDateInput.value, customTimeInput.value);
-            timePopover.classList.remove('open');
-        });
-        document.getElementById('btn-time-reset').addEventListener('click', () => {
-            const now = new Date();
-            const yyyy = now.getFullYear();
-            const mm = String(now.getMonth() + 1).padStart(2, '0');
-            const dd = String(now.getDate()).padStart(2, '0');
-            const hh = String(now.getHours()).padStart(2, '0');
-            const min = String(now.getMinutes()).padStart(2, '0');
+            const vNow = getVirtualNow();
+            const yyyy = vNow.getFullYear();
+            const mm = String(vNow.getMonth() + 1).padStart(2, '0');
+            const dd = String(vNow.getDate()).padStart(2, '0');
+            const hh = String(vNow.getHours()).padStart(2, '0');
+            const min = String(vNow.getMinutes()).padStart(2, '0');
             customDateInput.value = `${yyyy}-${mm}-${dd}`;
             customTimeInput.value = `${hh}:${min}`;
-            formatClockFromInputs(customDateInput.value, customTimeInput.value);
+            timePopover.classList.toggle('open');
+        });
+
+        document.getElementById('btn-time-apply').addEventListener('click', () => {
+            const dVal = customDateInput.value;
+            const tVal = customTimeInput.value;
+            if (dVal && tVal) {
+                const [y, m, d] = dVal.split('-').map(Number);
+                const [hh, mm] = tVal.split(':').map(Number);
+                const target = new Date(y, m - 1, d, hh, mm, 0, 0);
+                timeOffsetMs = target.getTime() - Date.now();
+                updateDynamicClock();
+            }
+            timePopover.classList.remove('open');
+        });
+
+        document.getElementById('btn-time-reset').addEventListener('click', () => {
+            timeOffsetMs = 0;
+            updateDynamicClock();
             timePopover.classList.remove('open');
         });
 
