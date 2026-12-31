@@ -384,14 +384,13 @@
             border-radius: 4px;
         }
 
-        /* Quando la modalità selezione scritte è disattivata */
-        .map-stage:not(.text-select-enabled) .map-obj[data-type="text"] {
-            pointer-events: none;
-            cursor: inherit;
+        /* Modalità scritta: drag vs selezione/modifica testo */
+        .map-stage.text-mode-select .map-obj[data-type="text"] {
+            cursor: text;
         }
-        .map-stage:not(.text-select-enabled) .map-obj[data-type="text"] .plain-map-text {
-            user-select: none;
-            cursor: inherit;
+        .map-stage.text-mode-select .map-obj[data-type="text"] .plain-map-text {
+            user-select: text;
+            cursor: text;
         }
 
         .flag-wrap {
@@ -553,7 +552,11 @@
                 <div class="tools-bar">
                     <button type="button" class="btn btn-blue" id="btn-toggle-fullscreen">⛶ Full screen</button>
 
-                    <button type="button" class="btn" id="btn-toggle-text-select">✏️ Modifica scritte: OFF</button>
+                    <span class="ctrl-group">
+                        Scritta:
+                        <button type="button" class="btn active" id="btn-text-mode-drag">✋ Drag</button>
+                        <button type="button" class="btn" id="btn-text-mode-select">✏️ Seleziona</button>
+                    </span>
 
                     <span class="ctrl-group">
                         Mappa:
@@ -722,7 +725,9 @@
         let slides = [createInitialSlide()];
         let activeIdx = 0;
         let selectedId = null;
-        let textSelectEnabled = false;
+
+        // 'drag' = trascina e seleziona oggetto senza modificare testo | 'select' = seleziona e modifica testo
+        let textInteractionMode = 'drag';
 
         let mapZoom = 1;
         let panX = 0;
@@ -748,7 +753,8 @@
         const zoomLabelEl = document.getElementById('zoom-label');
         const statusEl = document.getElementById('status-msg');
         const btnToggleFullscreen = document.getElementById('btn-toggle-fullscreen');
-        const btnToggleTextSelect = document.getElementById('btn-toggle-text-select');
+        const btnTextModeDrag = document.getElementById('btn-text-mode-drag');
+        const btnTextModeSelect = document.getElementById('btn-text-mode-select');
 
         const previewOverlayEl = document.getElementById('preview-overlay');
         const previewHostEl = document.getElementById('preview-stage-host');
@@ -787,28 +793,26 @@
             return 'Satellite con confini';
         }
 
-        function applyTextSelectMode() {
-            mapStageEl.classList.toggle('text-select-enabled', textSelectEnabled);
-            btnToggleTextSelect.classList.toggle('active', textSelectEnabled);
-            btnToggleTextSelect.textContent = textSelectEnabled
-                ? '✏️ Modifica scritte: ON'
-                : '✏️ Modifica scritte: OFF';
+        function applyTextInteractionMode() {
+            const isSelect = textInteractionMode === 'select';
+            mapStageEl.classList.toggle('text-mode-select', isSelect);
+            btnTextModeDrag.classList.toggle('active', !isSelect);
+            btnTextModeSelect.classList.toggle('active', isSelect);
 
-            if (!textSelectEnabled) {
-                const sel = getSelectedObj();
-                if (sel && sel.type === 'text') {
-                    selectedId = null;
-                }
-                if (document.activeElement && document.activeElement.classList.contains('plain-map-text')) {
-                    document.activeElement.blur();
-                }
+            if (!isSelect && document.activeElement && document.activeElement.classList.contains('plain-map-text')) {
+                document.activeElement.blur();
             }
             buildObjectsIntoLayer(currSlide(), mapLayerEl, { editable: true, scope: 'edit' });
         }
 
-        btnToggleTextSelect.addEventListener('click', () => {
-            textSelectEnabled = !textSelectEnabled;
-            applyTextSelectMode();
+        btnTextModeDrag.addEventListener('click', () => {
+            textInteractionMode = 'drag';
+            applyTextInteractionMode();
+        });
+
+        btnTextModeSelect.addEventListener('click', () => {
+            textInteractionMode = 'select';
+            applyTextInteractionMode();
         });
 
         function toggleMapFullscreen(forceState = null) {
@@ -1001,10 +1005,12 @@
             let sx = 0, sy = 0, ox = 0, oy = 0;
 
             const onDown = (e) => {
-                if (item.type === 'text' && !textSelectEnabled) {
-                    return;
-                }
-                if (e.target.classList.contains('plain-map-text') && document.activeElement === e.target) {
+                if (item.type === 'text' && textInteractionMode === 'select') {
+                    e.stopPropagation();
+                    selectedId = item.id;
+                    syncControlsWithSelection();
+                    document.querySelectorAll('.map-obj.selected').forEach(n => n.classList.remove('selected'));
+                    el.classList.add('selected');
                     return;
                 }
                 e.stopPropagation();
@@ -1092,8 +1098,7 @@
                 const wrap = document.createElement('div');
                 wrap.className = 'map-obj';
                 wrap.dataset.type = item.type;
-                const canSelectThis = editable && (item.type !== 'text' || textSelectEnabled);
-                if (canSelectThis && item.id === selectedId) {
+                if (editable && item.id === selectedId) {
                     wrap.classList.add('selected');
                 }
 
@@ -1115,7 +1120,7 @@
                     const txtEl = document.createElement('div');
                     txtEl.className = 'plain-map-text';
                     txtEl.dataset.scope = scope;
-                    const canEditText = editable && textSelectEnabled;
+                    const canEditText = editable && textInteractionMode === 'select';
                     txtEl.contentEditable = canEditText ? 'true' : 'false';
                     txtEl.style.fontWeight = '700';
 
@@ -1469,9 +1474,7 @@
                 color: textColorInput.value || '#ffffff'
             };
             currSlide().items.push(item);
-            if (textSelectEnabled) {
-                selectedId = item.id;
-            }
+            selectedId = item.id;
             buildObjectsIntoLayer(currSlide(), mapLayerEl, { editable: true, scope: 'edit' });
         });
 
@@ -1704,7 +1707,7 @@
             applyCameraTransform();
             renderSlideTabs();
             applyMapBackgroundToElements(currSlide(), mapStageEl, mapBgEl, mapCustomImgEl, mapModeBadgeEl);
-            applyTextSelectMode();
+            applyTextInteractionMode();
         });
     </script>
 </body>
