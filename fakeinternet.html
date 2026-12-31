@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pascal - FakeInternet</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <style>
+        :root {
+            --aero-color: #009dff;
+            --page-bg: rgba(255, 255, 255, 0.86);
+            --taskbar-h: 44px;
+            --font-ui: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-ui);
+        }
+
+        body {
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background: #0d1b2a;
+            color: #111827;
+            transition: background 0.35s ease;
+        }
+
+        /* =========================================================
+           SFONDI E TEMI PER ANNO
+           ========================================================= */
+
+        /* 2004-2010: Windows 7 Aero puro, azzurro acceso */
+        body.era-2004 {
+            background:
+                radial-gradient(circle at 22% 28%, rgba(0, 229, 255, 0.75) 0%, transparent 48%),
+                radial-gradient(circle at 78% 22%, rgba(0, 140, 255, 0.8) 0%, transparent 50%),
+                radial-gradient(circle at 50% 80%, rgba(0, 255, 198, 0.45) 0%, transparent 52%),
+                linear-gradient(135deg, #0052a5 0%, #009dff 42%, #00c6ff 70%, #0066cc 100%);
+        }
+
+        /* 2015: Squadrato senza sfumature (flat) */
+        body.era-2015 {
+            background: #1e293b;
+        }
+
+        /* 2027: Arrotondato e minimalista */
+        body.era-2027 {
+            background: #f1f5f9;
+        }
+
+        /* =========================================================
+           BARRA SUPERIORE CONTROLLO ERA & STILE
+           ========================================================= */
+        .top-era-bar {
+            height: 46px;
+            padding: 0 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            z-index: 200;
+            font-size: 0.84rem;
+            color: #ffffff;
+            background: rgba(10, 20, 35, 0.72);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+        }
+
+        body.era-2015 .top-era-bar {
+            background: #0f172a;
+            backdrop-filter: none;
+            border-bottom: 1px solid #334155;
+        }
+
+        body.era-2027 .top-era-bar {
+            background: #ffffff;
+            color: #0f172a;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .top-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .era-btn {
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.14);
+            color: inherit;
+            padding: 5px 11px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        body.era-2004 .era-btn { border-radius: 4px; }
+        body.era-2015 .era-btn { border-radius: 0; border-color: #475569; background: #1e293b; color: #fff; }
+        body.era-2027 .era-btn { border-radius: 999px; border-color: #cbd5e1; background: #f8fafc; color: #0f172a; }
+
+        .era-btn.active {
+            background: #009dff;
+            border-color: #7dd3fc;
+            color: #ffffff;
+            box-shadow: 0 0 10px rgba(0, 157, 255, 0.55);
+        }
+        body.era-2015 .era-btn.active {
+            background: #2563eb;
+            border-color: #2563eb;
+            box-shadow: none;
+        }
+        body.era-2027 .era-btn.active {
+            background: #0f172a;
+            border-color: #0f172a;
+            color: #ffffff;
+            box-shadow: none;
+        }
+
+        .color-ctrl {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.78rem;
+        }
+        .color-ctrl input[type="color"] {
+            width: 24px;
+            height: 22px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .nav-home-link {
+            color: #7dd3fc;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        body.era-2027 .nav-home-link { color: #2563eb; }
+
+        /* =========================================================
+           DESKTOP E FINESTRA PRINCIPALE (FAKE INTERNET)
+           ========================================================= */
+        .desktop-area {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+
+        .window-frame {
+            width: 100%;
+            max-width: 960px;
+            height: calc(100vh - 46px - var(--taskbar-h) - 36px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.25s ease;
+        }
+
+        /* Stile finestra 2004-2010 Aero */
+        body.era-2004 .window-frame {
+            border-radius: 8px;
+            background: color-mix(in srgb, var(--aero-color) 42%, rgba(255, 255, 255, 0.22));
+            backdrop-filter: blur(18px) saturate(165%);
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            box-shadow:
+                0 16px 40px rgba(0, 0, 0, 0.42),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9),
+                inset 0 0 22px rgba(255, 255, 255, 0.28);
+            padding: 7px;
+        }
+
+        /* Stile finestra 2015 squadrato flat */
+        body.era-2015 .window-frame {
+            border-radius: 0;
+            background: #ffffff;
+            border: 2px solid #0284c7;
+            box-shadow: none;
+            padding: 0;
+        }
+
+        /* Stile finestra 2027 arrotondato e minimalista */
+        body.era-2027 .window-frame {
+            border-radius: 20px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+            padding: 0;
+        }
+
+        .window-titlebar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            user-select: none;
+        }
+
+        body.era-2004 .window-titlebar {
+            color: #ffffff;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+        }
+        body.era-2015 .window-titlebar {
+            background: #0284c7;
+            color: #ffffff;
+        }
+        body.era-2027 .window-titlebar {
+            background: #f8fafc;
+            color: #0f172a;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 10px 16px;
+        }
+
+        .window-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--page-bg);
+            transition: background 0.25s ease;
+        }
+
+        body.era-2004 .window-content {
+            border-radius: 4px;
+            border: 1px solid rgba(0, 0, 0, 0.25);
+        }
+        body.era-2004 .window-content.keep-aero {
+            background: color-mix(in srgb, var(--aero-color) 20%, rgba(255, 255, 255, 0.72));
+            backdrop-filter: blur(12px);
+        }
+        body.era-2015 .window-content { border-radius: 0; }
+        body.era-2027 .window-content { border-radius: 0 0 20px 20px; }
+
+        /* Barra ricerca browser */
+        .browser-bar {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            padding: 10px 14px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            background: rgba(255, 255, 255, 0.55);
+        }
+        body.era-2015 .browser-bar { background: #f1f5f9; border-bottom: 1px solid #cbd5e1; }
+        body.era-2027 .browser-bar { background: #ffffff; border-bottom: 1px solid #f1f5f9; }
+
+        .search-input {
+            flex: 1;
+            padding: 7px 12px;
+            border: 1px solid #94a3b8;
+            font-size: 0.9rem;
+            outline: none;
+            background: #ffffff;
+            color: #0f172a;
+        }
+        body.era-2004 .search-input { border-radius: 4px; }
+        body.era-2015 .search-input { border-radius: 0; border-color: #64748b; }
+        body.era-2027 .search-input { border-radius: 999px; border-color: #e2e8f0; background: #f8fafc; padding: 8px 16px; }
+
+        .action-btn {
+            padding: 7px 12px;
+            border: 1px solid #0284c7;
+            background: #0284c7;
+            color: #ffffff;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        body.era-2004 .action-btn {
+            border-radius: 4px;
+            background: linear-gradient(to bottom, #38bdf8 0%, #0284c7 50%, #0369a1 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        }
+        body.era-2015 .action-btn { border-radius: 0; background: #0284c7; box-shadow: none; }
+        body.era-2027 .action-btn { border-radius: 999px; background: #0f172a; border-color: #0f172a; box-shadow: none; }
+
+        .feed-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Pannello pubblicazione (solo UID autorizzati) */
+        .composer-card {
+            padding: 12px;
+            border: 1px solid rgba(0, 0, 0, 0.14);
+            background: rgba(255, 255, 255, 0.85);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        body.era-2004 .composer-card { border-radius: 6px; }
+        body.era-2015 .composer-card { border-radius: 0; border-color: #cbd5e1; background: #f8fafc; }
+        body.era-2027 .composer-card { border-radius: 14px; border-color: #e2e8f0; background: #f8fafc; }
+
+        .composer-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .composer-row input,
+        .composer-card textarea {
+            padding: 6px 10px;
+            border: 1px solid #cbd5e1;
+            font-size: 0.84rem;
+            background: #ffffff;
+            color: #0f172a;
+            outline: none;
+        }
+        body.era-2027 .composer-row input,
+        body.era-2027 .composer-card textarea {
+            border-radius: 10px;
+        }
+        .composer-card textarea {
+            width: 100%;
+            min-height: 60px;
+            resize: vertical;
+        }
+
+        .uid-banner {
+            font-size: 0.78rem;
+            padding: 6px 10px;
+            background: rgba(15, 23, 42, 0.08);
+            color: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        /* Card post */
+        .post-card {
+            padding: 13px 15px;
+            background: #ffffff;
+            border: 1px solid rgba(0, 0, 0, 0.12);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        body.era-2004 .post-card {
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+        body.era-2015 .post-card {
+            border-radius: 0;
+            border-color: #cbd5e1;
+            box-shadow: none;
+        }
+        body.era-2027 .post-card {
+            border-radius: 14px;
+            border-color: #e2e8f0;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        }
+
+        .post-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
+        }
+        .post-user {
+            font-weight: 700;
+            color: #0369a1;
+        }
+        .post-meta {
+            color: #64748b;
+            font-size: 0.76rem;
+        }
+        .post-body {
+            font-size: 0.94rem;
+            line-height: 1.45;
+            color: #0f172a;
+            white-space: pre-wrap;
+        }
+        .post-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 4px;
+            font-size: 0.8rem;
+            color: #475569;
+        }
+
+        .mini-btn {
+            background: transparent;
+            border: 1px solid #cbd5e1;
+            padding: 3px 8px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            color: #0f172a;
+        }
+        body.era-2004 .mini-btn { border-radius: 4px; }
+        body.era-2015 .mini-btn { border-radius: 0; }
+        body.era-2027 .mini-btn { border-radius: 999px; }
+
+        /* Finestra Cartella "File" */
+        .folder-modal {
+            display: none;
+            position: absolute;
+            top: 42px;
+            left: 24px;
+            width: 340px;
+            z-index: 300;
+            overflow: hidden;
+        }
+        .folder-modal.open { display: flex; flex-direction: column; }
+
+        body.era-2004 .folder-modal {
+            border-radius: 8px;
+            background: color-mix(in srgb, var(--aero-color) 45%, rgba(255, 255, 255, 0.25));
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.78);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+            padding: 6px;
+        }
+        body.era-2015 .folder-modal {
+            border-radius: 0;
+            background: #ffffff;
+            border: 2px solid #0284c7;
+        }
+        body.era-2027 .folder-modal {
+            border-radius: 16px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
+        }
+
+        .folder-items {
+            background: #ffffff;
+            padding: 12px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        body.era-2004 .folder-items { border-radius: 4px; }
+
+        .folder-entry {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 4px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            border: 1px solid transparent;
+            text-align: center;
+        }
+        .folder-entry:hover {
+            background: #e0f2fe;
+            border-color: #7dd3fc;
+        }
+        .folder-entry .icon {
+            font-size: 1.65rem;
+        }
+
+        /* Popover viaggia nel tempo (orologio taskbar) */
+        .time-popover {
+            display: none;
+            position: fixed;
+            bottom: calc(var(--taskbar-h) + 8px);
+            right: 12px;
+            width: 260px;
+            background: rgba(15, 23, 42, 0.94);
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 12px;
+            z-index: 400;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.8rem;
+        }
+        .time-popover.open { display: flex; }
+        body.era-2004 .time-popover {
+            border-radius: 8px;
+            background: color-mix(in srgb, var(--aero-color) 35%, rgba(10, 25, 47, 0.86));
+            backdrop-filter: blur(16px);
+        }
+        body.era-2015 .time-popover { border-radius: 0; background: #0f172a; }
+        body.era-2027 .time-popover { border-radius: 14px; background: #ffffff; color: #0f172a; border-color: #e2e8f0; box-shadow: 0 12px 28px rgba(0,0,0,0.16); }
+
+        .time-popover input {
+            padding: 5px 8px;
+            border: 1px solid #64748b;
+            background: #ffffff;
+            color: #0f172a;
+            font-size: 0.8rem;
+        }
+
+        /* =========================================================
+           BARRA DELLE APPLICAZIONI (TASKBAR)
+           ========================================================= */
+        .taskbar {
+            height: var(--taskbar-h);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 12px;
+            z-index: 250;
+            user-select: none;
+        }
+
+        body.era-2004 .taskbar {
+            background:
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(0, 0, 0, 0.18) 100%),
+                color-mix(in srgb, var(--aero-color) 52%, rgba(8, 32, 62, 0.68));
+            backdrop-filter: blur(16px) saturate(180%);
+            border-top: 1px solid rgba(255, 255, 255, 0.65);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            color: #ffffff;
+        }
+        body.era-2015 .taskbar {
+            background: #0f172a;
+            border-top: 1px solid #334155;
+            color: #ffffff;
+        }
+        body.era-2027 .taskbar {
+            background: rgba(255, 255, 255, 0.92);
+            border-top: 1px solid #e2e8f0;
+            color: #0f172a;
+            backdrop-filter: blur(14px);
+        }
+
+        .taskbar-file-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: inherit;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.16);
+        }
+        body.era-2004 .taskbar-file-btn { border-radius: 4px; }
+        body.era-2015 .taskbar-file-btn { border-radius: 0; background: #1e293b; border-color: #475569; }
+        body.era-2027 .taskbar-file-btn { border-radius: 999px; background: #f1f5f9; border-color: #cbd5e1; color: #0f172a; }
+
+        .tray-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .tray-icons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            opacity: 0.92;
+        }
+        .tray-clock {
+            text-align: right;
+            line-height: 1.15;
+            font-size: 0.78rem;
+            cursor: pointer;
+            padding: 3px 6px;
+            border-radius: 4px;
+        }
+        .tray-clock:hover {
+            background: rgba(255, 255, 255, 0.16);
+        }
+        .tray-clock .time-line { font-weight: 600; }
+        .tray-clock .date-line { font-size: 0.74rem; opacity: 0.95; }
+    </style>
+</head>
+<body class="era-2004">
+    <!-- Barra superiore selezione anno e colori -->
+    <div class="top-era-bar">
+        <div class="top-group">
+            <strong>Anno / Stile:</strong>
+            <button type="button" class="era-btn active" data-era="2004">2004-2010 (Win7 Aero)</button>
+            <button type="button" class="era-btn" data-era="2015">2015 (Squadrato)</button>
+            <button type="button" class="era-btn" data-era="2027">2027 (Minimal)</button>
+        </div>
+
+        <div class="top-group">
+            <label class="color-ctrl">
+                Colore Aero:
+                <input type="color" id="aero-color-picker" value="#009dff">
+            </label>
+            <label class="color-ctrl">
+                Colore pagina:
+                <input type="color" id="page-color-picker" value="#ffffff">
+            </label>
+            <label class="color-ctrl" style="cursor:pointer;">
+                <input type="checkbox" id="keep-aero-check" checked>
+                Lascia Aero
+            </label>
+            <a href="index.html" class="nav-home-link">← Home</a>
+        </div>
+    </div>
+
+    <!-- Area Desktop -->
+    <div class="desktop-area">
+        <!-- Cartella aperta dal tasto "File" -->
+        <div class="folder-modal" id="folder-modal">
+            <div class="window-titlebar">
+                <span>📁 File - Esplora risorse</span>
+                <button type="button" class="mini-btn" id="btn-close-folder" style="color:inherit; border-color:rgba(255,255,255,0.4);">✕</button>
+            </div>
+            <div class="folder-items">
+                <div class="folder-entry" id="open-desktop">
+                    <span class="icon">🖥️</span>
+                    <span>Desktop</span>
+                </div>
+                <div class="folder-entry" id="open-cartella1">
+                    <span class="icon">📂</span>
+                    <span>Cartella1</span>
+                </div>
+                <div class="folder-entry" id="open-browser">
+                    <span class="icon">🌐</span>
+                    <span>Browser</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Finestra principale Browser FakeInternet -->
+        <div class="window-frame">
+            <div class="window-titlebar">
+                <span>🌐 FakeInternet — Rete Storica</span>
+                <span id="era-badge" style="font-size:0.75rem; opacity:0.9;">Stile 2004-2010 Aero</span>
+            </div>
+            <div class="window-content keep-aero" id="window-content">
+                <div class="browser-bar">
+                    <input type="text" class="search-input" id="search-input" placeholder="Cerca post, username o parole chiave...">
+                    <button type="button" class="action-btn" id="btn-search">Cerca</button>
+                    <button type="button" class="mini-btn" id="btn-reset-search">Tutti</button>
+                </div>
+
+                <div class="feed-scroll">
+                    <div class="uid-banner">
+                        <span id="auth-status-text">Accesso: Verifica UID in corso...</span>
+                        <span style="font-size:0.72rem; opacity:0.85;">Solo UID autorizzati possono pubblicare</span>
+                    </div>
+
+                    <!-- Composer visibile solo agli UID autorizzati -->
+                    <div class="composer-card" id="composer-card" style="display:none;">
+                        <div class="composer-row">
+                            <input type="text" id="post-username" placeholder="Username" style="flex:1; min-width:130px;">
+                            <input type="text" id="post-date" placeholder="Data (es. 5/25/2011)" style="width:135px;">
+                            <input type="text" id="post-time" placeholder="Ora (es. 9:54 AM)" style="width:115px;">
+                            <input type="number" id="post-likes" placeholder="Like" value="0" min="0" style="width:85px;">
+                        </div>
+                        <textarea id="post-text" placeholder="Scrivi il contenuto del post..."></textarea>
+                        <div style="display:flex; justify-content:flex-end; gap:8px;">
+                            <button type="button" class="action-btn" id="btn-publish-post">Pubblica post</button>
+                        </div>
+                    </div>
+
+                    <div id="posts-container" style="display:flex; flex-direction:column; gap:10px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popover per tornare indietro nel tempo -->
+    <div class="time-popover" id="time-popover">
+        <strong>🕒 Viaggia nel tempo</strong>
+        <label>
+            Data (es. 2011-05-25):
+            <input type="date" id="custom-date-input" value="2011-05-25" style="width:100%; margin-top:3px;">
+        </label>
+        <label>
+            Ora (es. 09:54):
+            <input type="time" id="custom-time-input" value="09:54" style="width:100%; margin-top:3px;">
+        </label>
+        <div style="display:flex; gap:6px; justify-content:flex-end; margin-top:4px;">
+            <button type="button" class="mini-btn" id="btn-time-reset">Oggi</button>
+            <button type="button" class="action-btn" id="btn-time-apply">Applica</button>
+        </div>
+    </div>
+
+    <!-- Barra delle applicazioni inferiore -->
+    <footer class="taskbar">
+        <button type="button" class="taskbar-file-btn" id="btn-taskbar-file">📁 File</button>
+
+        <div class="tray-area">
+            <div class="tray-icons" title="Area di notifica">
+                <span>▲</span>
+                <span>🏳️</span>
+                <span>🖥️</span>
+                <span>🔊</span>
+            </div>
+            <div class="tray-clock" id="tray-clock" title="Clicca per modificare data e ora">
+                <div class="time-line" id="clock-time">9:54 AM</div>
+                <div class="date-line" id="clock-date">5/25/2011</div>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBiTdOYbEMcxcFECQcl6aJWTZaei4lmQ3E",
+            authDomain: "pascal-b0d51.firebaseapp.com",
+            projectId: "pascal-b0d51",
+            storageBucket: "pascal-b0d51.firebasestorage.app",
+            messagingSenderId: "216010606072",
+            appId: "1:216010606072:web:faeecf8f2f806ce9c3820d",
+            measurementId: "G-SCN8C392NJ"
+        };
+
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        const ALLOWED_UIDS = [
+            'HVgGGmskwYfE2uv2tKxyl7PLWz52',
+            'RDazAVYByPNOQWKLNBSeLNittRn1',
+            '3TKHK0kqj4QzxHfswJ1J2kguLXz1'
+        ];
+
+        const STORAGE_KEY = 'pascal_fakeinternet_posts_v1';
+
+        const defaultPosts = [
+            {
+                id: 'p1',
+                username: 'Admin2011',
+                date: '5/25/2011',
+                time: '9:54 AM',
+                likes: 42,
+                text: 'Benvenuto su FakeInternet! Puoi cambiare stile in alto tra 2004-2010 Aero, 2015 e 2027.'
+            },
+            {
+                id: 'p2',
+                username: 'PascalArchivio',
+                date: '10/14/2009',
+                time: '4:20 PM',
+                likes: 19,
+                text: 'Clicca sull\'orologio in basso a destra per tornare indietro nel tempo.'
+            }
+        ];
+
+        let posts = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultPosts;
+        let currentUser = null;
+        let isAuthorized = false;
+
+        const postsContainer = document.getElementById('posts-container');
+        const composerCard = document.getElementById('composer-card');
+        const authStatusText = document.getElementById('auth-status-text');
+        const searchInput = document.getElementById('search-input');
+
+        const windowContent = document.getElementById('window-content');
+        const aeroColorPicker = document.getElementById('aero-color-picker');
+        const pageColorPicker = document.getElementById('page-color-picker');
+        const keepAeroCheck = document.getElementById('keep-aero-check');
+        const eraBadge = document.getElementById('era-badge');
+
+        const folderModal = document.getElementById('folder-modal');
+        const timePopover = document.getElementById('time-popover');
+        const clockTimeEl = document.getElementById('clock-time');
+        const clockDateEl = document.getElementById('clock-date');
+        const customDateInput = document.getElementById('custom-date-input');
+        const customTimeInput = document.getElementById('custom-time-input');
+
+        function savePosts() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+        }
+
+        function escapeHtml(s) {
+            return String(s || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function renderPosts(filter = '') {
+            const q = filter.trim().toLowerCase();
+            postsContainer.innerHTML = '';
+
+            const filtered = posts.filter(p => {
+                if (!q) return true;
+                return (
+                    (p.username || '').toLowerCase().includes(q) ||
+                    (p.text || '').toLowerCase().includes(q) ||
+                    (p.date || '').toLowerCase().includes(q)
+                );
+            });
+
+            if (!filtered.length) {
+                postsContainer.innerHTML = `<p style="color:#64748b; text-align:center; padding:18px;">Nessun risultato trovato.</p>`;
+                return;
+            }
+
+            filtered.forEach(post => {
+                const card = document.createElement('div');
+                card.className = 'post-card';
+                card.innerHTML = `
+                    <div class="post-head">
+                        <span class="post-user">@${escapeHtml(post.username)}</span>
+                        <span class="post-meta">${escapeHtml(post.date)} · ${escapeHtml(post.time)}</span>
+                    </div>
+                    <div class="post-body">${escapeHtml(post.text)}</div>
+                    <div class="post-foot">
+                        <span>👍 <strong>${Number(post.likes) || 0}</strong> like</span>
+                        ${isAuthorized ? `<div style="display:flex; gap:6px;">
+                            <button type="button" class="mini-btn" data-edit="${post.id}">Modifica</button>
+                            <button type="button" class="mini-btn" data-del="${post.id}">Elimina</button>
+                        </div>` : ''}
+                    </div>
+                `;
+
+                if (isAuthorized) {
+                    const editBtn = card.querySelector(`[data-edit="${post.id}"]`);
+                    const delBtn = card.querySelector(`[data-del="${post.id}"]`);
+
+                    if (editBtn) {
+                        editBtn.addEventListener('click', () => {
+                            const newUser = prompt('Username:', post.username);
+                            if (newUser === null) return;
+                            const newDate = prompt('Data:', post.date);
+                            if (newDate === null) return;
+                            const newTime = prompt('Ora:', post.time);
+                            if (newTime === null) return;
+                            const newLikes = prompt('Like:', String(post.likes || 0));
+                            if (newLikes === null) return;
+                            const newText = prompt('Testo del post:', post.text);
+                            if (newText === null) return;
+
+                            post.username = newUser.trim() || post.username;
+                            post.date = newDate.trim() || post.date;
+                            post.time = newTime.trim() || post.time;
+                            post.likes = Math.max(0, parseInt(newLikes, 10) || 0);
+                            post.text = newText;
+                            savePosts();
+                            renderPosts(searchInput.value);
+                        });
+                    }
+
+                    if (delBtn) {
+                        delBtn.addEventListener('click', () => {
+                            posts = posts.filter(x => x.id !== post.id);
+                            savePosts();
+                            renderPosts(searchInput.value);
+                        });
+                    }
+                }
+
+                postsContainer.appendChild(card);
+            });
+        }
+
+        // Autenticazione UID autorizzati
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user || null;
+            isAuthorized = !!(currentUser && ALLOWED_UIDS.includes(currentUser.uid));
+
+            if (isAuthorized) {
+                composerCard.style.display = 'flex';
+                authStatusText.textContent = `Accesso autorizzato (${currentUser.uid.slice(0, 8)}...) — Puoi postare e modificare.`;
+                document.getElementById('post-date').value = clockDateEl.textContent;
+                document.getElementById('post-time').value = clockTimeEl.textContent;
+            } else if (currentUser) {
+                composerCard.style.display = 'none';
+                authStatusText.textContent = `Sola lettura: il tuo UID non è tra quelli autorizzati a postare.`;
+            } else {
+                composerCard.style.display = 'none';
+                authStatusText.textContent = `Sola lettura: accedi con un UID autorizzato per pubblicare.`;
+            }
+            renderPosts(searchInput.value);
+        });
+
+        document.getElementById('btn-publish-post').addEventListener('click', () => {
+            if (!isAuthorized) return;
+            const username = document.getElementById('post-username').value.trim() || 'Utente';
+            const date = document.getElementById('post-date').value.trim() || clockDateEl.textContent;
+            const time = document.getElementById('post-time').value.trim() || clockTimeEl.textContent;
+            const likes = Math.max(0, parseInt(document.getElementById('post-likes').value, 10) || 0);
+            const text = document.getElementById('post-text').value.trim();
+            if (!text) return;
+
+            posts.unshift({
+                id: 'p_' + Date.now(),
+                username,
+                date,
+                time,
+                likes,
+                text
+            });
+            savePosts();
+            document.getElementById('post-text').value = '';
+            renderPosts(searchInput.value);
+        });
+
+        // Ricerca
+        document.getElementById('btn-search').addEventListener('click', () => renderPosts(searchInput.value));
+        document.getElementById('btn-reset-search').addEventListener('click', () => {
+            searchInput.value = '';
+            renderPosts('');
+        });
+        searchInput.addEventListener('input', () => renderPosts(searchInput.value));
+
+        // Cambio Era / Stile
+        document.querySelectorAll('.era-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const era = btn.dataset.era;
+                document.body.classList.remove('era-2004', 'era-2015', 'era-2027');
+                document.body.classList.add(`era-${era}`);
+                document.querySelectorAll('.era-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                if (era === '2004') eraBadge.textContent = 'Stile 2004-2010 Aero';
+                if (era === '2015') eraBadge.textContent = 'Stile 2015 Squadrato';
+                if (era === '2027') eraBadge.textContent = 'Stile 2027 Minimal';
+            });
+        });
+
+        // Colori Aero e Pagina
+        aeroColorPicker.addEventListener('input', (e) => {
+            document.documentElement.style.setProperty('--aero-color', e.target.value);
+        });
+        pageColorPicker.addEventListener('input', (e) => {
+            document.documentElement.style.setProperty('--page-bg', e.target.value);
+            keepAeroCheck.checked = false;
+            windowContent.classList.remove('keep-aero');
+        });
+        keepAeroCheck.addEventListener('change', (e) => {
+            windowContent.classList.toggle('keep-aero', e.target.checked);
+        });
+
+        // Cartella "File" nella taskbar
+        document.getElementById('btn-taskbar-file').addEventListener('click', () => {
+            folderModal.classList.toggle('open');
+        });
+        document.getElementById('btn-close-folder').addEventListener('click', () => {
+            folderModal.classList.remove('open');
+        });
+        document.getElementById('open-desktop').addEventListener('click', () => {
+            alert('Cartella Desktop aperta.');
+        });
+        document.getElementById('open-cartella1').addEventListener('click', () => {
+            alert('Cartella1 aperta.');
+        });
+        document.getElementById('open-browser').addEventListener('click', () => {
+            folderModal.classList.remove('open');
+        });
+
+        // Orologio e viaggio nel tempo
+        function formatClockFromInputs(dateVal, timeVal) {
+            if (dateVal) {
+                const [y, m, d] = dateVal.split('-').map(Number);
+                clockDateEl.textContent = `${m}/${d}/${y}`;
+            }
+            if (timeVal) {
+                const [hh, mm] = timeVal.split(':').map(Number);
+                const ampm = hh >= 12 ? 'PM' : 'AM';
+                const h12 = hh % 12 || 12;
+                clockTimeEl.textContent = `${h12}:${String(mm).padStart(2, '0')} ${ampm}`;
+            }
+        }
+
+        document.getElementById('tray-clock').addEventListener('click', () => {
+            timePopover.classList.toggle('open');
+        });
+        document.getElementById('btn-time-apply').addEventListener('click', () => {
+            formatClockFromInputs(customDateInput.value, customTimeInput.value);
+            timePopover.classList.remove('open');
+        });
+        document.getElementById('btn-time-reset').addEventListener('click', () => {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const hh = String(now.getHours()).padStart(2, '0');
+            const min = String(now.getMinutes()).padStart(2, '0');
+            customDateInput.value = `${yyyy}-${mm}-${dd}`;
+            customTimeInput.value = `${hh}:${min}`;
+            formatClockFromInputs(customDateInput.value, customTimeInput.value);
+            timePopover.classList.remove('open');
+        });
+
+        renderPosts('');
+    </script>
+</body>
+</html>
