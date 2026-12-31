@@ -262,7 +262,8 @@
             position: relative;
             width: 840px;
             height: 472px;
-            background-color: #ffffff;
+            --page-color: #ffffff;
+            background-color: var(--page-color);
             border-radius: 6px;
             box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
             overflow: hidden;
@@ -276,6 +277,64 @@
             height: 100vh;
             border-radius: 0;
             z-index: 4000;
+        }
+
+        /* Layer di sfondo pagina (carta normale, stropicciata, foglio a righe con fori e margine) */
+        .slide-paper-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            background-color: var(--page-color);
+        }
+
+        .slide-paper-bg.paper-crumpled {
+            background-color: var(--page-color);
+            background-image:
+                radial-gradient(circle at 18% 24%, rgba(0, 0, 0, 0.12) 0%, transparent 28%),
+                radial-gradient(circle at 72% 31%, rgba(255, 255, 255, 0.48) 0%, transparent 32%),
+                radial-gradient(circle at 46% 74%, rgba(0, 0, 0, 0.14) 0%, transparent 35%),
+                radial-gradient(circle at 84% 78%, rgba(0, 0, 0, 0.10) 0%, transparent 26%),
+                repeating-linear-gradient(38deg, rgba(0, 0, 0, 0.045) 0px, rgba(0, 0, 0, 0.045) 2px, transparent 2px, transparent 17px),
+                repeating-linear-gradient(-52deg, rgba(255, 255, 255, 0.28) 0px, rgba(255, 255, 255, 0.28) 2px, transparent 2px, transparent 21px),
+                repeating-linear-gradient(118deg, rgba(0, 0, 0, 0.05) 0px, rgba(0, 0, 0, 0.05) 1.5px, transparent 1.5px, transparent 29px);
+        }
+
+        .slide-paper-bg.paper-ruled-hole {
+            background-color: var(--page-color);
+            background-image:
+                repeating-linear-gradient(
+                    to bottom,
+                    transparent 0px,
+                    transparent 27px,
+                    rgba(59, 130, 246, 0.32) 27px,
+                    rgba(59, 130, 246, 0.32) 28.5px
+                );
+            background-size: 100% 28.5px;
+            background-position: 0 22px;
+        }
+        .slide-paper-bg.paper-ruled-hole::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 84px;
+            width: 1.5px;
+            background-color: rgba(239, 68, 68, 0.52);
+        }
+        .slide-paper-bg.paper-ruled-hole::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 44px;
+            background-image:
+                radial-gradient(circle at 20px 14px, rgba(15, 23, 42, 0.22) 7px, rgba(255, 255, 255, 0.72) 8.5px, transparent 9.5px);
+            background-size: 44px 36px;
+            background-repeat: repeat-y;
         }
 
         .slide-canvas-bg {
@@ -333,6 +392,10 @@
             border-radius: 6px;
         }
 
+        .slide-obj.boxless-text {
+            border-radius: 0;
+        }
+
         .slide-obj.selected {
             outline: 2px solid #1f6feb;
             outline-offset: 2px;
@@ -380,6 +443,12 @@
             outline: none;
             overflow: hidden;
             word-break: break-word;
+        }
+
+        .boxless-text .text-box-inner {
+            padding: 2px 4px;
+            background: transparent !important;
+            border: none !important;
         }
 
         .image-box-inner {
@@ -616,12 +685,22 @@
 
             <div class="editor-toolbar">
                 <button type="button" class="btn" id="btn-add-text">💬 Box scritta</button>
+                <button type="button" class="btn" id="btn-add-free-text">📝 Testo libero</button>
                 <button type="button" class="btn" id="btn-add-image">🖼️ Immagine link Google</button>
                 <button type="button" class="btn" id="btn-toggle-draw">✏️ Disegna</button>
                 <button type="button" class="btn" id="btn-clear-draw">Pulisci disegno</button>
 
                 <span class="ctrl-group" style="color:#c9d1d9; font-size:0.82rem;">
-                    Sfondo slide:
+                    Tipo pagina:
+                    <select id="slide-paper-select">
+                        <option value="plain">Carta normale bianca</option>
+                        <option value="crumpled">Carta stropicciata</option>
+                        <option value="ruled-hole">Foglio a righe / fori</option>
+                    </select>
+                </span>
+
+                <span class="ctrl-group" style="color:#c9d1d9; font-size:0.82rem;">
+                    Colore pagina:
                     <input type="color" id="slide-bg-picker" value="#ffffff">
                 </span>
 
@@ -656,6 +735,7 @@
                     Font:
                     <select id="prop-font">
                         <option value="Arial, Helvetica, sans-serif">Arial</option>
+                        <option value="'Comic Sans MS', 'Comic Sans', cursive">Comic Sans</option>
                         <option value="Georgia, 'Times New Roman', serif">Georgia</option>
                         <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
                         <option value="'Courier New', Courier, monospace">Courier New</option>
@@ -724,6 +804,7 @@
             <div class="workspace">
                 <div class="stage-wrap">
                     <div class="slide-stage" id="slide-stage">
+                        <div class="slide-paper-bg" id="slide-paper-bg"></div>
                         <canvas class="slide-canvas-bg" id="slide-canvas-bg"></canvas>
                         <div class="slide-items-layer" id="slide-items-layer"></div>
                     </div>
@@ -794,11 +875,13 @@
         function createDefaultSlide() {
             return {
                 bg: '#ffffff',
+                paperType: 'plain',
                 strokes: [],
                 items: [
                     {
                         id: 'obj_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                         type: 'text',
+                        boxless: false,
                         text: 'Titolo della slide',
                         x: 70,
                         y: 60,
@@ -839,11 +922,13 @@
         const deckTitleInput = document.getElementById('deck-title');
         const slidesListEl = document.getElementById('slides-list');
         const stageEl = document.getElementById('slide-stage');
+        const paperBgEl = document.getElementById('slide-paper-bg');
         const canvasEl = document.getElementById('slide-canvas-bg');
         const ctx = canvasEl.getContext('2d');
         const itemsLayerEl = document.getElementById('slide-items-layer');
         const statusEl = document.getElementById('status-line');
 
+        const slidePaperSelect = document.getElementById('slide-paper-select');
         const slideBgPicker = document.getElementById('slide-bg-picker');
         const mouseFillPicker = document.getElementById('mouse-fill-picker');
         const mouseStrokePicker = document.getElementById('mouse-stroke-picker');
@@ -874,6 +959,23 @@
         function getSelectedItem() {
             const slide = currentSlide();
             return slide.items.find(it => it.id === selectedItemId) || null;
+        }
+
+        function applySlidePaperAppearance() {
+            const slide = currentSlide();
+            const pageColor = slide.bg || '#ffffff';
+            const paperType = slide.paperType || 'plain';
+
+            stageEl.style.setProperty('--page-color', pageColor);
+            stageEl.style.backgroundColor = pageColor;
+            paperBgEl.style.backgroundColor = pageColor;
+            paperBgEl.classList.remove('paper-crumpled', 'paper-ruled-hole');
+
+            if (paperType === 'crumpled') {
+                paperBgEl.classList.add('paper-crumpled');
+            } else if (paperType === 'ruled-hole') {
+                paperBgEl.classList.add('paper-ruled-hole');
+            }
         }
 
         function syncCanvasSize() {
@@ -1061,7 +1163,8 @@
 
             (slide.items || []).forEach(item => {
                 const box = document.createElement('div');
-                box.className = 'slide-obj';
+                const isBoxlessText = item.type === 'text' && !!item.boxless;
+                box.className = 'slide-obj' + (isBoxlessText ? ' boxless-text' : '');
                 if (item.id === selectedItemId) {
                     box.classList.add('selected');
                 }
@@ -1075,13 +1178,23 @@
                 box.style.top = `${item.y}px`;
                 box.style.width = `${item.w}px`;
                 box.style.height = `${item.h}px`;
-                box.style.backgroundColor = item.bgColor || 'transparent';
-                box.style.border = `${item.borderWidth ?? 0}px solid ${item.borderColor || 'transparent'}`;
-                box.style.boxShadow = item.shadow && item.shadow !== 'none' ? item.shadow : 'none';
+
+                if (isBoxlessText) {
+                    box.style.backgroundColor = 'transparent';
+                    box.style.border = 'none';
+                    box.style.boxShadow = 'none';
+                } else {
+                    box.style.backgroundColor = item.bgColor || 'transparent';
+                    box.style.border = `${item.borderWidth ?? 0}px solid ${item.borderColor || 'transparent'}`;
+                    box.style.boxShadow = item.shadow && item.shadow !== 'none' ? item.shadow : 'none';
+                }
 
                 const handle = document.createElement('div');
                 handle.className = 'obj-drag-handle';
-                handle.innerHTML = `<span>${item.type === 'image' ? '🖼️ Immagine' : '💬 Scritta'}</span>`;
+                const labelText = item.type === 'image'
+                    ? '🖼️ Immagine'
+                    : (isBoxlessText ? '📝 Testo libero' : '💬 Scritta');
+                handle.innerHTML = `<span>${labelText}</span>`;
 
                 const delBtn = document.createElement('button');
                 delBtn.type = 'button';
@@ -1219,8 +1332,9 @@
 
         function renderAll() {
             const slide = currentSlide();
-            stageEl.style.backgroundColor = slide.bg || '#ffffff';
             slideBgPicker.value = slide.bg || '#ffffff';
+            slidePaperSelect.value = slide.paperType || 'plain';
+            applySlidePaperAppearance();
             renderSlideChips();
             renderSlideItems();
             syncCanvasSize();
@@ -1320,9 +1434,14 @@
             renderAll();
         });
 
+        slidePaperSelect.addEventListener('change', (e) => {
+            currentSlide().paperType = e.target.value;
+            applySlidePaperAppearance();
+        });
+
         slideBgPicker.addEventListener('input', (e) => {
             currentSlide().bg = e.target.value;
-            stageEl.style.backgroundColor = e.target.value;
+            applySlidePaperAppearance();
         });
 
         [mouseFillPicker, mouseStrokePicker, mouseShadowSelect].forEach(ctrl => {
@@ -1347,6 +1466,7 @@
             const newItem = {
                 id: 'obj_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                 type: 'text',
+                boxless: false,
                 text: 'Nuova scritta',
                 x: 110,
                 y: 130,
@@ -1360,6 +1480,32 @@
                 borderColor: propBorderColor.value,
                 borderWidth: parseInt(propBorderWidth.value, 10) || 0,
                 shadow: propShadow.value,
+                anim: propAnim.value
+            };
+            slide.items.push(newItem);
+            selectedItemId = newItem.id;
+            renderSlideItems();
+        });
+
+        document.getElementById('btn-add-free-text').addEventListener('click', () => {
+            const slide = currentSlide();
+            const newItem = {
+                id: 'obj_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                type: 'text',
+                boxless: true,
+                text: 'Scrivi qui senza box...',
+                x: 130,
+                y: 170,
+                w: 300,
+                h: 56,
+                fontFamily: propFont.value,
+                fontWeight: propWeight.value,
+                fontSize: parseInt(propSize.value, 10) || 24,
+                color: propTextColor.value,
+                bgColor: 'transparent',
+                borderColor: 'transparent',
+                borderWidth: 0,
+                shadow: 'none',
                 anim: propAnim.value
             };
             slide.items.push(newItem);
@@ -1401,10 +1547,12 @@
             item.fontWeight = propWeight.value;
             item.fontSize = Math.max(10, Math.min(120, parseInt(propSize.value, 10) || 22));
             item.color = propTextColor.value;
-            item.bgColor = propBgColor.value;
-            item.borderColor = propBorderColor.value;
-            item.borderWidth = Math.max(0, Math.min(20, parseInt(propBorderWidth.value, 10) || 0));
-            item.shadow = propShadow.value;
+            if (!item.boxless) {
+                item.bgColor = propBgColor.value;
+                item.borderColor = propBorderColor.value;
+                item.borderWidth = Math.max(0, Math.min(20, parseInt(propBorderWidth.value, 10) || 0));
+                item.shadow = propShadow.value;
+            }
             item.anim = propAnim.value;
             renderSlideItems();
         }
