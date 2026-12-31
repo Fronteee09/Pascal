@@ -239,7 +239,6 @@
             min-height: 525px;
         }
 
-        /* Modalità Full Screen editor */
         body.map-is-fullscreen {
             overflow: hidden;
         }
@@ -377,7 +376,7 @@
             cursor: grabbing;
         }
         .map-obj.moving-anim {
-            transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1), top 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1), top 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .map-obj.selected {
             outline: 2px solid #58a6ff;
@@ -406,6 +405,10 @@
             outline: none;
             white-space: nowrap;
             text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+            transform-origin: center center;
+        }
+        .plain-map-text.text-style-anim {
+            transition: color 0.65s ease, font-size 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .arrow-obj {
@@ -570,7 +573,12 @@
 
                     <span class="ctrl-group">
                         Dim. testo:
-                        <input type="number" id="text-size-input" min="12" max="96" value="28"> px
+                        <input type="number" id="text-size-input" min="12" max="120" value="28"> px
+                    </span>
+
+                    <span class="ctrl-group">
+                        Rot. testo:
+                        <input type="number" id="text-angle-input" min="-180" max="180" value="0">°
                     </span>
 
                     <span class="ctrl-group">
@@ -692,6 +700,7 @@
                         x: 60,
                         y: 36,
                         size: 36,
+                        angle: 0,
                         color: '#ffffff'
                     }
                 ]
@@ -734,6 +743,7 @@
 
         const flagSizeInput = document.getElementById('flag-size-input');
         const textSizeInput = document.getElementById('text-size-input');
+        const textAngleInput = document.getElementById('text-angle-input');
         const textColorInput = document.getElementById('text-color-input');
         const arrowAngleInput = document.getElementById('arrow-angle-input');
         const arrowColorInput = document.getElementById('arrow-color-input');
@@ -1003,6 +1013,7 @@
             if (sel.type === 'flag') flagSizeInput.value = sel.size || 32;
             if (sel.type === 'text') {
                 textSizeInput.value = sel.size || 28;
+                textAngleInput.value = sel.angle || 0;
                 textColorInput.value = sel.color || '#ffffff';
             }
             if (sel.type === 'arrow') {
@@ -1030,6 +1041,7 @@
                 editable = true,
                 movedFromMap = new Map(),
                 numberTransitions = new Map(),
+                textStyleAnimMap = new Map(),
                 scope = 'edit'
             } = options;
 
@@ -1061,9 +1073,20 @@
                     txtEl.className = 'plain-map-text';
                     txtEl.dataset.scope = scope;
                     txtEl.contentEditable = editable ? 'true' : 'false';
-                    txtEl.style.fontSize = `${item.size || 28}px`;
                     txtEl.style.fontWeight = '700';
-                    txtEl.style.color = item.color || '#ffffff';
+
+                    const prevStyle = textStyleAnimMap.get(item.id);
+                    const startSize = prevStyle ? (prevStyle.size || 28) : (item.size || 28);
+                    const startAngle = prevStyle ? (prevStyle.angle || 0) : (item.angle || 0);
+                    const startColor = prevStyle ? (prevStyle.color || '#ffffff') : (item.color || '#ffffff');
+
+                    const targetSize = item.size || 28;
+                    const targetAngle = item.angle || 0;
+                    const targetColor = item.color || '#ffffff';
+
+                    txtEl.style.fontSize = `${startSize}px`;
+                    txtEl.style.color = startColor;
+                    txtEl.style.transform = `rotate(${startAngle}deg)`;
 
                     if (numberTransitions.has(item.id)) {
                         const { fromParsed, toParsed } = numberTransitions.get(item.id);
@@ -1078,6 +1101,16 @@
                         });
                     }
                     wrap.appendChild(txtEl);
+
+                    if (prevStyle) {
+                        void txtEl.offsetWidth;
+                        requestAnimationFrame(() => {
+                            txtEl.classList.add('text-style-anim');
+                            txtEl.style.fontSize = `${targetSize}px`;
+                            txtEl.style.color = targetColor;
+                            txtEl.style.transform = `rotate(${targetAngle}deg)`;
+                        });
+                    }
                 } else if (item.type === 'arrow') {
                     wrap.classList.add('arrow-obj');
                     wrap.style.width = '88px';
@@ -1112,6 +1145,7 @@
             const prevById = new Map((prevSlide.items || []).map(it => [it.id, it]));
             const movedFromMap = new Map();
             const numberTransitions = new Map();
+            const textStyleAnimMap = new Map();
 
             (targetSlide.items || []).forEach(it => {
                 const prev = prevById.get(it.id);
@@ -1125,18 +1159,29 @@
                         if (fromParsed && toParsed && Math.round(fromParsed.val) !== Math.round(toParsed.val)) {
                             numberTransitions.set(it.id, { fromParsed, toParsed });
                         }
+                        if (
+                            (prev.angle || 0) !== (it.angle || 0) ||
+                            (prev.color || '#ffffff') !== (it.color || '#ffffff') ||
+                            (prev.size || 28) !== (it.size || 28)
+                        ) {
+                            textStyleAnimMap.set(it.id, {
+                                size: prev.size || 28,
+                                angle: prev.angle || 0,
+                                color: prev.color || '#ffffff'
+                            });
+                        }
                     }
                 }
             });
 
-            return { movedFromMap, numberTransitions };
+            return { movedFromMap, numberTransitions, textStyleAnimMap };
         }
 
         function switchToSlide(nextIdx) {
             if (nextIdx < 0 || nextIdx >= slides.length || nextIdx === activeIdx) return;
             const prevSlide = currSlide();
             const targetSlide = slides[nextIdx];
-            const { movedFromMap, numberTransitions } = computeSlideDiff(prevSlide, targetSlide);
+            const { movedFromMap, numberTransitions, textStyleAnimMap } = computeSlideDiff(prevSlide, targetSlide);
 
             activeIdx = nextIdx;
             mapModeSelect.value = targetSlide.mapMode || 'sat-borders';
@@ -1146,6 +1191,7 @@
                 editable: true,
                 movedFromMap,
                 numberTransitions,
+                textStyleAnimMap,
                 scope: 'edit'
             });
         }
@@ -1162,7 +1208,7 @@
             const targetSlide = slides[previewIdx];
             const diff = prevSlideForDiff
                 ? computeSlideDiff(prevSlideForDiff, targetSlide)
-                : { movedFromMap: new Map(), numberTransitions: new Map() };
+                : { movedFromMap: new Map(), numberTransitions: new Map(), textStyleAnimMap: new Map() };
 
             const sw = targetSlide.mapWidth || 880;
             const sh = targetSlide.mapHeight || 495;
@@ -1192,6 +1238,7 @@
                 editable: false,
                 movedFromMap: diff.movedFromMap,
                 numberTransitions: diff.numberTransitions,
+                textStyleAnimMap: diff.textStyleAnimMap,
                 scope: 'preview'
             });
 
@@ -1374,6 +1421,7 @@
                 x: Math.round(((mapStageEl.clientWidth / 2) - panX) / mapZoom),
                 y: Math.round(((mapStageEl.clientHeight / 2) - panY) / mapZoom),
                 size: parseInt(textSizeInput.value, 10) || 28,
+                angle: parseInt(textAngleInput.value, 10) || 0,
                 color: textColorInput.value || '#ffffff'
             };
             currSlide().items.push(item);
@@ -1407,6 +1455,14 @@
             const sel = getSelectedObj();
             if (sel && sel.type === 'text') {
                 sel.size = Math.max(12, Math.min(120, parseInt(textSizeInput.value, 10) || 28));
+                buildObjectsIntoLayer(currSlide(), mapLayerEl, { editable: true, scope: 'edit' });
+            }
+        });
+
+        textAngleInput.addEventListener('input', () => {
+            const sel = getSelectedObj();
+            if (sel && sel.type === 'text') {
+                sel.angle = parseInt(textAngleInput.value, 10) || 0;
                 buildObjectsIntoLayer(currSlide(), mapLayerEl, { editable: true, scope: 'edit' });
             }
         });
