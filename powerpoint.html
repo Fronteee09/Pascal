@@ -451,7 +451,7 @@
             cursor: nwse-resize;
         }
 
-        /* Mouse simulato */
+        /* Mouse simulato stile Windows */
         .fake-mouse {
             position: absolute;
             width: 28px;
@@ -470,9 +470,8 @@
             cursor: default;
         }
         .fake-mouse svg {
-            width: 24px;
-            height: 24px;
-            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+            width: 26px;
+            height: 26px;
             transition: transform 0.12s ease;
         }
         .fake-mouse.clicking svg {
@@ -628,6 +627,27 @@
 
                 <button type="button" class="btn" id="btn-toggle-mouse">🖱️ Mouse: Attivo</button>
                 <button type="button" class="btn" id="btn-static-mouse">📌 Rendi mouse statico</button>
+
+                <span class="ctrl-group" style="color:#c9d1d9; font-size:0.82rem;">
+                    Mouse interno:
+                    <input type="color" id="mouse-fill-picker" value="#ffffff">
+                </span>
+
+                <span class="ctrl-group" style="color:#c9d1d9; font-size:0.82rem;">
+                    Mouse bordo:
+                    <input type="color" id="mouse-stroke-picker" value="#111827">
+                </span>
+
+                <span class="ctrl-group" style="color:#c9d1d9; font-size:0.82rem;">
+                    Ombra mouse:
+                    <select id="mouse-shadow-select">
+                        <option value="none">Nessuna</option>
+                        <option value="drop-shadow(0 2px 4px rgba(0,0,0,0.45))" selected>Morbida</option>
+                        <option value="drop-shadow(0 6px 12px rgba(0,0,0,0.65))">Profonda</option>
+                        <option value="drop-shadow(3px 3px 0px rgba(0,0,0,0.9))">Netta</option>
+                    </select>
+                </span>
+
                 <button type="button" class="btn" id="btn-replay-anim">✨ Ripeti animazioni</button>
             </div>
 
@@ -799,7 +819,10 @@
                     enabled: true,
                     isStatic: false,
                     x: 420,
-                    y: 250
+                    y: 250,
+                    fill: '#ffffff',
+                    stroke: '#111827',
+                    shadow: 'drop-shadow(0 2px 4px rgba(0,0,0,0.45))'
                 }
             };
         }
@@ -822,6 +845,9 @@
         const statusEl = document.getElementById('status-line');
 
         const slideBgPicker = document.getElementById('slide-bg-picker');
+        const mouseFillPicker = document.getElementById('mouse-fill-picker');
+        const mouseStrokePicker = document.getElementById('mouse-stroke-picker');
+        const mouseShadowSelect = document.getElementById('mouse-shadow-select');
         const propFont = document.getElementById('prop-font');
         const propWeight = document.getElementById('prop-weight');
         const propSize = document.getElementById('prop-size');
@@ -915,6 +941,13 @@
             propBorderWidth.value = item.borderWidth ?? 2;
             propShadow.value = item.shadow || 'none';
             propAnim.value = item.anim || 'slide-up';
+        }
+
+        function syncMousePickersFromSlide() {
+            const m = currentSlide().mouse || {};
+            mouseFillPicker.value = m.fill || '#ffffff';
+            mouseStrokePicker.value = m.stroke || '#111827';
+            mouseShadowSelect.value = m.shadow || 'drop-shadow(0 2px 4px rgba(0,0,0,0.45))';
         }
 
         function attachDrag(el, handleEl, onPositionChange) {
@@ -1110,8 +1143,18 @@
         function renderFakeMouse() {
             const slide = currentSlide();
             if (!slide.mouse) {
-                slide.mouse = { enabled: true, isStatic: false, x: 420, y: 250 };
+                slide.mouse = {
+                    enabled: true,
+                    isStatic: false,
+                    x: 420,
+                    y: 250,
+                    fill: '#ffffff',
+                    stroke: '#111827',
+                    shadow: 'drop-shadow(0 2px 4px rgba(0,0,0,0.45))'
+                };
             }
+            syncMousePickersFromSlide();
+
             const btnToggle = document.getElementById('btn-toggle-mouse');
             const btnStatic = document.getElementById('btn-static-mouse');
             btnToggle.textContent = slide.mouse.enabled ? '🖱️ Mouse: Attivo' : '🖱️ Mouse: Nascosto';
@@ -1129,10 +1172,21 @@
 
             const ripple = document.createElement('div');
             ripple.className = 'click-ripple';
+            ripple.style.borderColor = slide.mouse.stroke || '#1f6feb';
+
+            const filterVal = slide.mouse.shadow && slide.mouse.shadow !== 'none'
+                ? slide.mouse.shadow
+                : 'none';
 
             mouseEl.innerHTML = `
-                <svg viewBox="0 0 24 24" fill="#ffffff" stroke="#111827" stroke-width="1.6">
-                    <path d="M4 2l16 10-7 2 4 7-3 1.5-4-7-5 5V2z"/>
+                <svg viewBox="0 0 24 24" style="filter:${filterVal};">
+                    <polygon
+                        points="5,2 5,19 9.5,14.5 13,21 15.8,19.6 12.4,13.1 18.5,13.1"
+                        fill="${slide.mouse.fill || '#ffffff'}"
+                        stroke="${slide.mouse.stroke || '#111827'}"
+                        stroke-width="1.6"
+                        stroke-linejoin="round"
+                    />
                 </svg>
             `;
             mouseEl.appendChild(ripple);
@@ -1173,7 +1227,7 @@
             document.getElementById('present-counter').textContent = `Slide ${activeSlideIdx + 1} / ${slides.length}`;
         }
 
-        stageEl.addEventListener('mousedown', (e) => {
+        stageEl.addEventListener('mousedown', () => {
             if (isPresenting) return;
             if (!drawMode) {
                 selectedItemId = null;
@@ -1181,7 +1235,6 @@
             }
         });
 
-        // Disegno a mano libera
         canvasEl.addEventListener('mousedown', (e) => {
             if (!drawMode || isPresenting) return;
             const rect = canvasEl.getBoundingClientRect();
@@ -1236,7 +1289,6 @@
             redrawCanvas();
         });
 
-        // Slide: aggiungi, copia, elimina, sfondo
         document.getElementById('btn-add-slide').addEventListener('click', () => {
             slides.push(createDefaultSlide());
             activeSlideIdx = slides.length - 1;
@@ -1273,7 +1325,23 @@
             stageEl.style.backgroundColor = e.target.value;
         });
 
-        // Aggiungi box scritta o immagine link Google
+        [mouseFillPicker, mouseStrokePicker, mouseShadowSelect].forEach(ctrl => {
+            ctrl.addEventListener('input', () => {
+                const m = currentSlide().mouse;
+                m.fill = mouseFillPicker.value;
+                m.stroke = mouseStrokePicker.value;
+                m.shadow = mouseShadowSelect.value;
+                renderSlideItems();
+            });
+            ctrl.addEventListener('change', () => {
+                const m = currentSlide().mouse;
+                m.fill = mouseFillPicker.value;
+                m.stroke = mouseStrokePicker.value;
+                m.shadow = mouseShadowSelect.value;
+                renderSlideItems();
+            });
+        });
+
         document.getElementById('btn-add-text').addEventListener('click', () => {
             const slide = currentSlide();
             const newItem = {
@@ -1326,7 +1394,6 @@
             renderSlideItems();
         });
 
-        // Aggiorna proprietà elemento selezionato
         function updateSelectedFromInspector() {
             const item = getSelectedItem();
             if (!item) return;
@@ -1347,7 +1414,6 @@
             ctrl.addEventListener('input', updateSelectedFromInspector);
         });
 
-        // Mouse simulato
         document.getElementById('btn-toggle-mouse').addEventListener('click', () => {
             const m = currentSlide().mouse;
             m.enabled = !m.enabled;
@@ -1367,7 +1433,6 @@
         document.getElementById('btn-replay-anim').addEventListener('click', replayAnimations);
         document.getElementById('btn-present-replay').addEventListener('click', replayAnimations);
 
-        // Anteprima / Presentazione
         function enterPresentMode() {
             isPresenting = true;
             stageEl.classList.add('presenting');
@@ -1400,7 +1465,6 @@
             }
         });
 
-        // Salva / Apri / Elimina presentazioni
         document.getElementById('btn-save-deck').addEventListener('click', async () => {
             const title = (deckTitleInput.value || '').trim();
             if (!title) {
