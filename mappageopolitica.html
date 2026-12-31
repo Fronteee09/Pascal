@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pascal - Mappa Geopolitica</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <meta name="theme-color" content="#0d1117">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #0d1117;
+            color: #e6edf3;
+            min-height: 100vh;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .app-wrap {
+            max-width: 1240px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-bottom: 1px solid #30363d;
+            padding-bottom: 12px;
+        }
+
+        h1 {
+            font-size: 1.55rem;
+            color: #ffffff;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: #58a6ff;
+            text-decoration: none;
+            font-size: 0.92rem;
+        }
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+
+        .panel {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 14px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+        }
+
+        .top-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .top-bar input[type="text"] {
+            flex: 1;
+            min-width: 220px;
+            padding: 9px 12px;
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            color: #ffffff;
+            font-size: 0.94rem;
+            outline: none;
+        }
+        .top-bar input[type="text"]:focus {
+            border-color: #58a6ff;
+        }
+
+        .btn {
+            background-color: #21262d;
+            color: #e6edf3;
+            border: 1px solid #30363d;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.83rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn:hover {
+            background-color: #30363d;
+            border-color: #58a6ff;
+        }
+        .btn.active {
+            background-color: #1f6feb;
+            border-color: #58a6ff;
+            color: #ffffff;
+        }
+        .btn-green {
+            background-color: #238636;
+            border-color: #2ea043;
+            color: #ffffff;
+        }
+        .btn-green:hover {
+            background-color: #2ea043;
+        }
+        .btn-danger {
+            background-color: transparent;
+            border-color: #da3633;
+            color: #f85149;
+        }
+        .btn-danger:hover {
+            background-color: #da3633;
+            color: #ffffff;
+        }
+
+        .slides-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 8px 10px;
+            margin-bottom: 12px;
+        }
+
+        .slides-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            flex: 1;
+        }
+
+        .slide-tab {
+            background-color: #161b22;
+            color: #c9d1d9;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .slide-tab.active {
+            background-color: #1f6feb;
+            border-color: #58a6ff;
+            color: #ffffff;
+        }
+
+        .tools-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            background-color: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 9px 10px;
+            margin-bottom: 12px;
+            font-size: 0.82rem;
+            color: #c9d1d9;
+        }
+
+        select,
+        input[type="number"],
+        input[type="color"] {
+            background-color: #161b22;
+            color: #e6edf3;
+            border: 1px solid #30363d;
+            border-radius: 5px;
+            padding: 5px 7px;
+            font-size: 0.82rem;
+            outline: none;
+        }
+        input[type="number"] {
+            width: 72px;
+        }
+        input[type="color"] {
+            width: 30px;
+            height: 28px;
+            padding: 1px;
+            cursor: pointer;
+        }
+
+        .map-viewport {
+            background-color: #262c36;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: auto;
+        }
+
+        .map-stage {
+            position: relative;
+            width: 880px;
+            height: 495px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+            flex-shrink: 0;
+            background-color: #132238;
+        }
+
+        /* Sfondo mappa */
+        .map-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .map-bg.mode-sat-borders {
+            background:
+                radial-gradient(circle at 26% 36%, rgba(46, 125, 50, 0.52) 0%, rgba(21, 101, 192, 0.25) 45%, transparent 70%),
+                radial-gradient(circle at 68% 42%, rgba(85, 139, 47, 0.55) 0%, rgba(13, 71, 161, 0.28) 50%, transparent 75%),
+                linear-gradient(160deg, #0b2545 0%, #134074 55%, #0a192f 100%);
+        }
+        .map-bg.mode-sat-borders::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.22) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.22) 1px, transparent 1px);
+            background-size: 72px 72px;
+        }
+
+        .map-bg.mode-sat-noborders {
+            background:
+                radial-gradient(circle at 28% 38%, rgba(56, 142, 60, 0.58) 0%, rgba(25, 118, 210, 0.22) 48%, transparent 72%),
+                radial-gradient(circle at 70% 44%, rgba(104, 159, 56, 0.58) 0%, rgba(13, 71, 161, 0.24) 52%, transparent 76%),
+                linear-gradient(160deg, #0b2545 0%, #134074 55%, #0a192f 100%);
+        }
+
+        .map-bg.mode-provinces {
+            background-color: #eef3f8;
+            background-image:
+                linear-gradient(to right, rgba(30, 58, 95, 0.25) 1.5px, transparent 1.5px),
+                linear-gradient(to bottom, rgba(30, 58, 95, 0.25) 1.5px, transparent 1.5px),
+                radial-gradient(circle at 48% 50%, rgba(59, 130, 246, 0.14), rgba(148, 163, 184, 0.22));
+            background-size: 56px 56px, 56px 56px, 100% 100%;
+        }
+
+        .map-custom-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+            pointer-events: none;
+        }
+        .map-custom-img.visible {
+            display: block;
+        }
+
+        .map-mode-badge {
+            position: absolute;
+            bottom: 10px;
+            left: 12px;
+            z-index: 2;
+            background-color: rgba(13, 17, 23, 0.78);
+            color: #e6edf3;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            pointer-events: none;
+        }
+
+        .map-layer {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .map-obj {
+            position: absolute;
+            pointer-events: auto;
+            user-select: none;
+            cursor: grab;
+        }
+        .map-obj:active {
+            cursor: grabbing;
+        }
+        .map-obj.moving-anim {
+            transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1), top 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .map-obj.selected {
+            outline: 2px solid #58a6ff;
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+
+        /* Bandierina immagine */
+        .flag-wrap {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .flag-img {
+            display: block;
+            object-fit: cover;
+            border-radius: 3px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+            pointer-events: none;
+        }
+        .flag-pole {
+            width: 3px;
+            height: 14px;
+            background-color: #f8fafc;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+        }
+
+        /* Testo semplice (senza box) */
+        .plain-map-text {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            padding: 2px 4px;
+            outline: none;
+            white-space: nowrap;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+        }
+
+        /* Freccia per indicare */
+        .arrow-obj {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .arrow-obj svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            pointer-events: none;
+        }
+
+        .status-msg {
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: #3fb950;
+            min-height: 20px;
+        }
+
+        /* Modale progetti */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.72);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+            padding: 18px;
+        }
+        .modal-box {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            max-width: 520px;
+            width: 100%;
+            max-height: 80vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .modal-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #30363d;
+            padding-bottom: 10px;
+        }
+        .proj-list {
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .proj-row {
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-wrap">
+        <header>
+            <h1>Pascal Mappa Geopolitica</h1>
+            <nav class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="files.html">Documenti</a>
+                <a href="powerpoint.html">PowerPoint</a>
+                <a href="account.html">Account</a>
+            </nav>
+        </header>
+
+        <section class="panel">
+            <div class="top-bar">
+                <input type="text" id="proj-title" placeholder="Nome progetto mappa (es. Espansione 1914)">
+                <button type="button" class="btn btn-green" id="btn-save-proj">💾 Salva progetto</button>
+                <button type="button" class="btn" id="btn-open-proj">📁 Apri / Elimina</button>
+            </div>
+
+            <div class="slides-row">
+                <div class="slides-tabs" id="slides-tabs"></div>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn" id="btn-add-slide">+ Nuova slide</button>
+                    <button type="button" class="btn" id="btn-copy-slide">❐ Copia slide</button>
+                    <button type="button" class="btn btn-danger" id="btn-del-slide">🗑 Elimina slide</button>
+                </div>
+            </div>
+
+            <div class="tools-bar">
+                <label>
+                    Mappa:
+                    <select id="map-mode-select">
+                        <option value="sat-borders">Satellite con confini</option>
+                        <option value="sat-noborders">Satellite senza confini</option>
+                        <option value="provinces">A province</option>
+                    </select>
+                </label>
+
+                <button type="button" class="btn" id="btn-map-img-url">🗺️ Link mappa</button>
+                <button type="button" class="btn" id="btn-add-flag">🚩 Bandierina (link)</button>
+
+                <label>
+                    Dim. bandierina:
+                    <input type="number" id="flag-size-input" min="20" max="160" value="44"> px
+                </label>
+
+                <button type="button" class="btn" id="btn-add-text">🔤 Testo</button>
+
+                <label>
+                    Dim. testo:
+                    <input type="number" id="text-size-input" min="12" max="96" value="28"> px
+                </label>
+
+                <label>
+                    Colore testo:
+                    <input type="color" id="text-color-input" value="#ffffff">
+                </label>
+
+                <button type="button" class="btn" id="btn-add-arrow">➔ Freccia</button>
+
+                <label>
+                    Angolo freccia:
+                    <input type="number" id="arrow-angle-input" min="-180" max="180" value="0">°
+                </label>
+
+                <label>
+                    Colore freccia:
+                    <input type="color" id="arrow-color-input" value="#ef4444">
+                </label>
+
+                <button type="button" class="btn" id="btn-copy-selected">❐ Copia oggetto</button>
+                <button type="button" class="btn btn-danger" id="btn-del-selected">Elimina oggetto</button>
+            </div>
+
+            <div class="map-viewport">
+                <div class="map-stage" id="map-stage">
+                    <div class="map-bg mode-sat-borders" id="map-bg">
+                        <img class="map-custom-img" id="map-custom-img" alt="Mappa personalizzata">
+                    </div>
+                    <div class="map-mode-badge" id="map-mode-badge">Satellite con confini</div>
+                    <div class="map-layer" id="map-layer"></div>
+                </div>
+            </div>
+
+            <div class="status-msg" id="status-msg"></div>
+        </section>
+    </div>
+
+    <div class="modal-backdrop" id="proj-modal">
+        <div class="modal-box">
+            <div class="modal-top">
+                <h3>Progetti salvati</h3>
+                <button type="button" class="btn" id="btn-close-proj">✕</button>
+            </div>
+            <div class="proj-list" id="proj-list"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBiTdOYbEMcxcFECQcl6aJWTZaei4lmQ3E",
+            authDomain: "pascal-b0d51.firebaseapp.com",
+            projectId: "pascal-b0d51",
+            storageBucket: "pascal-b0d51.firebasestorage.app",
+            messagingSenderId: "216010606072",
+            appId: "1:216010606072:web:faeecf8f2f806ce9c3820d",
+            measurementId: "G-SCN8C392NJ"
+        };
+
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUser = null;
+        let localClientId = localStorage.getItem('pascal_geopol_client_id');
+        if (!localClientId) {
+            localClientId = 'geo_' + Math.random().toString(36).slice(2, 10);
+            localStorage.setItem('pascal_geopol_client_id', localClientId);
+        }
+
+        function storageKey() {
+            const uid = currentUser ? currentUser.uid : localClientId;
+            return `pascal_geopol_projects_${uid}`;
+        }
+
+        function slugify(str) {
+            return encodeURIComponent(str.trim().toLowerCase().replace(/\s+/g, '_'));
+        }
+
+        onAuthStateChanged(auth, (u) => {
+            currentUser = u || null;
+        });
+
+        function uidObj() {
+            return 'el_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        }
+
+        function createInitialSlide() {
+            return {
+                mapMode: 'sat-borders',
+                mapCustomUrl: '',
+                items: [
+                    {
+                        id: 'counter_main',
+                        type: 'text',
+                        text: '100',
+                        x: 60,
+                        y: 36,
+                        size: 36,
+                        color: '#ffffff'
+                    }
+                ]
+            };
+        }
+
+        let slides = [createInitialSlide()];
+        let activeIdx = 0;
+        let selectedId = null;
+
+        const projTitleInput = document.getElementById('proj-title');
+        const slidesTabsEl = document.getElementById('slides-tabs');
+        const mapModeSelect = document.getElementById('map-mode-select');
+        const mapBgEl = document.getElementById('map-bg');
+        const mapCustomImgEl = document.getElementById('map-custom-img');
+        const mapModeBadgeEl = document.getElementById('map-mode-badge');
+        const mapLayerEl = document.getElementById('map-layer');
+        const mapStageEl = document.getElementById('map-stage');
+        const statusEl = document.getElementById('status-msg');
+
+        const flagSizeInput = document.getElementById('flag-size-input');
+        const textSizeInput = document.getElementById('text-size-input');
+        const textColorInput = document.getElementById('text-color-input');
+        const arrowAngleInput = document.getElementById('arrow-angle-input');
+        const arrowColorInput = document.getElementById('arrow-color-input');
+
+        const activeNumberTimers = new Map();
+
+        function setStatus(msg, isErr = false) {
+            statusEl.style.color = isErr ? '#f85149' : '#3fb950';
+            statusEl.textContent = msg;
+            if (msg) {
+                clearTimeout(setStatus._t);
+                setStatus._t = setTimeout(() => { statusEl.textContent = ''; }, 3500);
+            }
+        }
+
+        function currSlide() {
+            return slides[activeIdx];
+        }
+
+        function getSelectedObj() {
+            return currSlide().items.find(i => i.id === selectedId) || null;
+        }
+
+        function modeLabel(mode) {
+            if (mode === 'sat-noborders') return 'Satellite senza confini';
+            if (mode === 'provinces') return 'A province';
+            return 'Satellite con confini';
+        }
+
+        function applyMapBackground(slide) {
+            const mode = slide.mapMode || 'sat-borders';
+            mapModeSelect.value = mode;
+            mapBgEl.classList.remove('mode-sat-borders', 'mode-sat-noborders', 'mode-provinces');
+            mapBgEl.classList.add(`mode-${mode}`);
+            mapModeBadgeEl.textContent = modeLabel(mode);
+
+            const customUrl = (slide.mapCustomUrl || '').trim();
+            if (customUrl) {
+                mapCustomImgEl.src = customUrl;
+                mapCustomImgEl.classList.add('visible');
+            } else {
+                mapCustomImgEl.removeAttribute('src');
+                mapCustomImgEl.classList.remove('visible');
+            }
+        }
+
+        function extractSingleNumber(str) {
+            const trimmed = String(str ?? '').trim();
+            if (/^-?\d+$/.test(trimmed)) {
+                return parseInt(trimmed, 10);
+            }
+            return null;
+        }
+
+        function animateCounterText(el, item, fromNum, toNum) {
+            if (activeNumberTimers.has(item.id)) {
+                clearInterval(activeNumberTimers.get(item.id));
+            }
+            if (fromNum === toNum) {
+                el.textContent = String(toNum);
+                return;
+            }
+            const step = toNum > fromNum ? 1 : -1;
+            let current = fromNum;
+            el.textContent = String(current);
+
+            const intervalMs = Math.max(8, Math.min(24, Math.round(350 / Math.max(1, Math.abs(toNum - fromNum)))));
+            const timer = setInterval(() => {
+                if (current === toNum) {
+                    clearInterval(timer);
+                    activeNumberTimers.delete(item.id);
+                    return;
+                }
+                current += step;
+                el.textContent = String(current);
+            }, intervalMs);
+
+            activeNumberTimers.set(item.id, timer);
+        }
+
+        function attachDrag(el, item) {
+            let dragging = false;
+            let sx = 0, sy = 0, ox = 0, oy = 0;
+
+            const onDown = (e) => {
+                if (e.target.classList.contains('plain-map-text') && document.activeElement === e.target) {
+                    return;
+                }
+                e.stopPropagation();
+                selectedId = item.id;
+                syncControlsWithSelection();
+                document.querySelectorAll('.map-obj.selected').forEach(n => n.classList.remove('selected'));
+                el.classList.add('selected');
+
+                dragging = true;
+                const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                sx = cx;
+                sy = cy;
+                ox = item.x;
+                oy = item.y;
+            };
+
+            const onMove = (e) => {
+                if (!dragging) return;
+                e.preventDefault();
+                const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                const maxX = Math.max(0, mapStageEl.clientWidth - 20);
+                const maxY = Math.max(0, mapStageEl.clientHeight - 20);
+                const nx = Math.min(maxX, Math.max(0, Math.round(ox + (cx - sx))));
+                const ny = Math.min(maxY, Math.max(0, Math.round(oy + (cy - sy))));
+                item.x = nx;
+                item.y = ny;
+                el.style.left = `${nx}px`;
+                el.style.top = `${ny}px`;
+            };
+
+            const onUp = () => {
+                dragging = false;
+            };
+
+            el.addEventListener('mousedown', onDown);
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+            el.addEventListener('touchstart', onDown, { passive: false });
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onUp);
+        }
+
+        function syncControlsWithSelection() {
+            const sel = getSelectedObj();
+            if (!sel) return;
+            if (sel.type === 'flag') flagSizeInput.value = sel.size || 44;
+            if (sel.type === 'text') {
+                textSizeInput.value = sel.size || 28;
+                textColorInput.value = sel.color || '#ffffff';
+            }
+            if (sel.type === 'arrow') {
+                arrowAngleInput.value = sel.angle || 0;
+                arrowColorInput.value = sel.color || '#ef4444';
+            }
+        }
+
+        function renderSlideTabs() {
+            slidesTabsEl.innerHTML = '';
+            slides.forEach((_, idx) => {
+                const tab = document.createElement('button');
+                tab.type = 'button';
+                tab.className = 'slide-tab' + (idx === activeIdx ? ' active' : '');
+                tab.textContent = `Slide ${idx + 1}`;
+                tab.addEventListener('click', () => {
+                    switchToSlide(idx);
+                });
+                slidesTabsEl.appendChild(tab);
+            });
+        }
+
+        function switchToSlide(nextIdx) {
+            if (nextIdx < 0 || nextIdx >= slides.length || nextIdx === activeIdx) return;
+            const prevSlide = currSlide();
+            const targetSlide = slides[nextIdx];
+
+            const prevById = new Map((prevSlide.items || []).map(it => [it.id, it]));
+            const movedIds = new Set();
+            const numberTransitions = new Map();
+
+            (targetSlide.items || []).forEach(it => {
+                const prev = prevById.get(it.id);
+                if (prev) {
+                    if (prev.x !== it.x || prev.y !== it.y) {
+                        movedIds.add(it.id);
+                    }
+                    if (it.type === 'text') {
+                        const fromNum = extractSingleNumber(prev.text);
+                        const toNum = extractSingleNumber(it.text);
+                        if (fromNum !== null && toNum !== null && fromNum !== toNum) {
+                            numberTransitions.set(it.id, { fromNum, toNum });
+                        }
+                    }
+                }
+            });
+
+            activeIdx = nextIdx;
+            renderSlideTabs();
+            applyMapBackground(targetSlide);
+            renderItems(movedIds, numberTransitions);
+        }
+
+        function renderItems(movedIds = new Set(), numberTransitions = new Map()) {
+            mapLayerEl.innerHTML = '';
+            const slide = currSlide();
+
+            (slide.items || []).forEach(item => {
+                const wrap = document.createElement('div');
+                wrap.className = 'map-obj';
+                if (item.id === selectedId) {
+                    wrap.classList.add('selected');
+                }
+                wrap.style.left = `${item.x}px`;
+                wrap.style.top = `${item.y}px`;
+
+                if (item.type === 'flag') {
+                    const sz = item.size || 44;
+                    wrap.innerHTML = `
+                        <div class="flag-wrap">
+                            <img class="flag-img" src="${escapeAttr(item.src)}" style="width:${Math.round(sz * 1.45)}px; height:${sz}px;" alt="Bandierina">
+                            <div class="flag-pole"></div>
+                        </div>
+                    `;
+                } else if (item.type === 'text') {
+                    const txtEl = document.createElement('div');
+                    txtEl.className = 'plain-map-text';
+                    txtEl.contentEditable = 'true';
+                    txtEl.style.fontSize = `${item.size || 28}px`;
+                    txtEl.style.fontWeight = '700';
+                    txtEl.style.color = item.color || '#ffffff';
+
+                    if (numberTransitions.has(item.id)) {
+                        const { fromNum, toNum } = numberTransitions.get(item.id);
+                        animateCounterText(txtEl, item, fromNum, toNum);
+                    } else {
+                        txtEl.textContent = item.text || '';
+                    }
+
+                    txtEl.addEventListener('input', () => {
+                        item.text = txtEl.textContent;
+                    });
+                    wrap.appendChild(txtEl);
+                } else if (item.type === 'arrow') {
+                    wrap.classList.add('arrow-obj');
+                    wrap.style.width = '88px';
+                    wrap.style.height = '34px';
+                    wrap.style.transform = `rotate(${item.angle || 0}deg)`;
+                    const col = item.color || '#ef4444';
+                    wrap.innerHTML = `
+                        <svg viewBox="0 0 88 34">
+                            <line x1="6" y1="17" x2="66" y2="17" stroke="${col}" stroke-width="5" stroke-linecap="round"/>
+                            <polygon points="62,7 82,17 62,27" fill="${col}"/>
+                        </svg>
+                    `;
+                }
+
+                attachDrag(wrap, item);
+                mapLayerEl.appendChild(wrap);
+
+                if (movedIds.has(item.id)) {
+                    requestAnimationFrame(() => {
+                        wrap.classList.add('moving-anim');
+                        wrap.style.left = `${item.x}px`;
+                        wrap.style.top = `${item.y}px`;
+                    });
+                }
+            });
+        }
+
+        mapStageEl.addEventListener('mousedown', () => {
+            selectedId = null;
+            document.querySelectorAll('.map-obj.selected').forEach(n => n.classList.remove('selected'));
+        });
+
+        // Gestione slide
+        document.getElementById('btn-add-slide').addEventListener('click', () => {
+            const prev = currSlide();
+            const newSlide = {
+                mapMode: prev.mapMode,
+                mapCustomUrl: prev.mapCustomUrl,
+                items: (prev.items || []).map(it => ({ ...it }))
+            };
+            slides.push(newSlide);
+            switchToSlide(slides.length - 1);
+        });
+
+        document.getElementById('btn-copy-slide').addEventListener('click', () => {
+            const copy = JSON.parse(JSON.stringify(currSlide()));
+            slides.splice(activeIdx + 1, 0, copy);
+            switchToSlide(activeIdx + 1);
+            setStatus('Slide copiata.');
+        });
+
+        document.getElementById('btn-del-slide').addEventListener('click', () => {
+            if (slides.length <= 1) {
+                setStatus('Deve restare almeno una slide.', true);
+                return;
+            }
+            slides.splice(activeIdx, 1);
+            const next = Math.max(0, activeIdx - 1);
+            activeIdx = -1;
+            slides.splice(next, 0);
+            activeIdx = next;
+            selectedId = null;
+            renderSlideTabs();
+            applyMapBackground(currSlide());
+            renderItems();
+        });
+
+        // Mappa e link immagine
+        mapModeSelect.addEventListener('change', () => {
+            currSlide().mapMode = mapModeSelect.value;
+            applyMapBackground(currSlide());
+        });
+
+        document.getElementById('btn-map-img-url').addEventListener('click', () => {
+            const url = prompt('Incolla il link dell\'immagine mappa (lascia vuoto per usare la mappa integrata):', currSlide().mapCustomUrl || '');
+            if (url === null) return;
+            currSlide().mapCustomUrl = url.trim();
+            applyMapBackground(currSlide());
+        });
+
+        // Aggiungi bandierina, testo, freccia
+        document.getElementById('btn-add-flag').addEventListener('click', () => {
+            const src = prompt('Incolla il link dell\'immagine della bandierina:');
+            if (!src || !src.trim()) return;
+            const item = {
+                id: uidObj(),
+                type: 'flag',
+                src: src.trim(),
+                x: 240,
+                y: 170,
+                size: parseInt(flagSizeInput.value, 10) || 44
+            };
+            currSlide().items.push(item);
+            selectedId = item.id;
+            renderItems();
+        });
+
+        document.getElementById('btn-add-text').addEventListener('click', () => {
+            const txt = prompt('Scrivi il testo o numero da mettere sulla mappa:', '100');
+            if (txt === null) return;
+            const item = {
+                id: uidObj(),
+                type: 'text',
+                text: txt,
+                x: 150,
+                y: 120,
+                size: parseInt(textSizeInput.value, 10) || 28,
+                color: textColorInput.value || '#ffffff'
+            };
+            currSlide().items.push(item);
+            selectedId = item.id;
+            renderItems();
+        });
+
+        document.getElementById('btn-add-arrow').addEventListener('click', () => {
+            const item = {
+                id: uidObj(),
+                type: 'arrow',
+                x: 320,
+                y: 220,
+                angle: parseInt(arrowAngleInput.value, 10) || 0,
+                color: arrowColorInput.value || '#ef4444'
+            };
+            currSlide().items.push(item);
+            selectedId = item.id;
+            renderItems();
+        });
+
+        // Modifica proprietà oggetto selezionato
+        flagSizeInput.addEventListener('input', () => {
+            const sel = getSelectedObj();
+            if (sel && sel.type === 'flag') {
+                sel.size = Math.max(20, Math.min(180, parseInt(flagSizeInput.value, 10) || 44));
+                renderItems();
+            }
+        });
+
+        textSizeInput.addEventListener('input', () => {
+            const sel = getSelectedObj();
+            if (sel && sel.type === 'text') {
+                sel.size = Math.max(12, Math.min(120, parseInt(textSizeInput.value, 10) || 28));
+                renderItems();
+            }
+        });
+
+        textColorInput.addEventListener('input', () => {
+            const sel = getSelectedObj();
+            if (sel && sel.type === 'text') {
+                sel.color = textColorInput.value;
+                renderItems();
+            }
+        });
+
+        arrowAngleInput.addEventListener('input', () => {
+            const sel = getSelectedObj();
+            if (sel && sel.type === 'arrow') {
+                sel.angle = parseInt(arrowAngleInput.value, 10) || 0;
+                renderItems();
+            }
+        });
+
+        arrowColorInput.addEventListener('input', () => {
+            const sel = getSelectedObj();
+            if (sel && sel.type === 'arrow') {
+                sel.color = arrowColorInput.value;
+                renderItems();
+            }
+        });
+
+        document.getElementById('btn-copy-selected').addEventListener('click', () => {
+            const sel = getSelectedObj();
+            if (!sel) {
+                setStatus('Seleziona prima un oggetto sulla mappa.', true);
+                return;
+            }
+            const clone = {
+                ...sel,
+                id: uidObj(),
+                x: Math.min(mapStageEl.clientWidth - 40, sel.x + 24),
+                y: Math.min(mapStageEl.clientHeight - 40, sel.y + 24)
+            };
+            currSlide().items.push(clone);
+            selectedId = clone.id;
+            renderItems();
+        });
+
+        document.getElementById('btn-del-selected').addEventListener('click', () => {
+            if (!selectedId) return;
+            currSlide().items = currSlide().items.filter(i => i.id !== selectedId);
+            selectedId = null;
+            renderItems();
+        });
+
+        // Salva / Apri / Elimina progetto
+        document.getElementById('btn-save-proj').addEventListener('click', async () => {
+            const title = (projTitleInput.value || '').trim();
+            if (!title) {
+                setStatus('Inserisci un nome per il progetto.', true);
+                return;
+            }
+            const id = slugify(title) || ('map_' + Date.now());
+            const payload = {
+                id,
+                title,
+                slides,
+                updatedAt: new Date().toISOString()
+            };
+
+            const map = JSON.parse(localStorage.getItem(storageKey())) || {};
+            map[id] = payload;
+            localStorage.setItem(storageKey(), JSON.stringify(map));
+
+            if (currentUser) {
+                try {
+                    await setDoc(doc(collection(db, 'users', currentUser.uid, 'geoMaps'), id), payload, { merge: true });
+                    setStatus(`Progetto "${title}" salvato su account e dispositivo.`);
+                } catch (e) {
+                    console.error(e);
+                    setStatus(`Progetto "${title}" salvato su dispositivo.`);
+                }
+            } else {
+                setStatus(`Progetto "${title}" salvato su dispositivo.`);
+            }
+        });
+
+        const projModal = document.getElementById('proj-modal');
+        const projListEl = document.getElementById('proj-list');
+
+        async function refreshSavedProjects() {
+            const localMap = JSON.parse(localStorage.getItem(storageKey())) || {};
+            const merged = { ...localMap };
+
+            if (currentUser) {
+                try {
+                    const snap = await getDocs(collection(db, 'users', currentUser.uid, 'geoMaps'));
+                    snap.forEach(d => {
+                        merged[d.id] = { id: d.id, ...d.data() };
+                    });
+                } catch (e) {
+                    console.error(e);
+                }
+            }
+
+            const list = Object.values(merged);
+            projListEl.innerHTML = '';
+
+            if (!list.length) {
+                projListEl.innerHTML = `<p style="color:#8b949e; text-align:center; padding:14px;">Nessun progetto salvato.</p>`;
+                return;
+            }
+
+            list.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'proj-row';
+
+                const left = document.createElement('div');
+                const nSlides = Array.isArray(item.slides) ? item.slides.length : 1;
+                left.innerHTML = `
+                    <div style="font-weight:700; color:#58a6ff;">${escapeHtml(item.title || item.id)}</div>
+                    <div style="font-size:0.78rem; color:#8b949e;">${nSlides} slide</div>
+                `;
+
+                const right = document.createElement('div');
+                right.style.display = 'flex';
+                right.style.gap = '8px';
+
+                const openBtn = document.createElement('button');
+                openBtn.type = 'button';
+                openBtn.className = 'btn btn-green';
+                openBtn.textContent = 'Apri';
+                openBtn.addEventListener('click', () => {
+                    projTitleInput.value = item.title || '';
+                    slides = Array.isArray(item.slides) && item.slides.length ? item.slides : [createInitialSlide()];
+                    activeIdx = 0;
+                    selectedId = null;
+                    projModal.style.display = 'none';
+                    renderSlideTabs();
+                    applyMapBackground(currSlide());
+                    renderItems();
+                    setStatus(`Progetto "${item.title}" aperto.`);
+                });
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'btn btn-danger';
+                delBtn.textContent = 'Elimina';
+                delBtn.addEventListener('click', async () => {
+                    const cur = JSON.parse(localStorage.getItem(storageKey())) || {};
+                    delete cur[item.id];
+                    localStorage.setItem(storageKey(), JSON.stringify(cur));
+
+                    if (currentUser) {
+                        try {
+                            await deleteDoc(doc(collection(db, 'users', currentUser.uid, 'geoMaps'), item.id));
+                        } catch (e) {
+                            console.error(e);
+                        }
+                    }
+                    refreshSavedProjects();
+                });
+
+                right.appendChild(openBtn);
+                right.appendChild(delBtn);
+                row.appendChild(left);
+                row.appendChild(right);
+                projListEl.appendChild(row);
+            });
+        }
+
+        document.getElementById('btn-open-proj').addEventListener('click', () => {
+            projModal.style.display = 'flex';
+            refreshSavedProjects();
+        });
+        document.getElementById('btn-close-proj').addEventListener('click', () => {
+            projModal.style.display = 'none';
+        });
+        projModal.addEventListener('click', (e) => {
+            if (e.target === projModal) projModal.style.display = 'none';
+        });
+
+        function escapeHtml(s) {
+            return String(s || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function escapeAttr(s) {
+            return String(s || '').replace(/"/g, '%22');
+        }
+
+        window.addEventListener('load', () => {
+            renderSlideTabs();
+            applyMapBackground(currSlide());
+            renderItems();
+        });
+    </script>
+</body>
+</html>
