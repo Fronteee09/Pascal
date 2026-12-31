@@ -343,7 +343,7 @@
             cursor: grabbing;
         }
         .map-obj.moving-anim {
-            transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1), top 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1), top 0.65s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .map-obj.selected {
             outline: 2px solid #58a6ff;
@@ -810,14 +810,12 @@
             applyCameraTransform();
         });
 
-        // Zoom centrato sul punto del cursore con rotella
         mapStageEl.addEventListener('wheel', (e) => {
             e.preventDefault();
             const factor = e.deltaY < 0 ? 0.18 : -0.18;
             setMapZoomAtPoint(mapZoom + factor, e.clientX, e.clientY);
         }, { passive: false });
 
-        // Pan / scroll trascinando lo sfondo della mappa
         let isPanningStage = false;
         let panStartClientX = 0;
         let panStartClientY = 0;
@@ -849,7 +847,6 @@
             mapStageEl.classList.remove('panning');
         });
 
-        // Estrazione numerica flessibile (es. "100", "-20", "1.500", "50%")
         function parseNumericText(str) {
             const raw = String(str ?? '').trim();
             if (!raw) return null;
@@ -910,6 +907,7 @@
                     return;
                 }
                 e.stopPropagation();
+                el.classList.remove('moving-anim');
                 selectedId = item.id;
                 syncControlsWithSelection();
                 document.querySelectorAll('.map-obj.selected').forEach(n => n.classList.remove('selected'));
@@ -980,7 +978,7 @@
         function buildObjectsIntoLayer(slide, targetLayer, options = {}) {
             const {
                 editable = true,
-                movedIds = new Set(),
+                movedFromMap = new Map(),
                 numberTransitions = new Map(),
                 scope = 'edit'
             } = options;
@@ -993,8 +991,13 @@
                 if (editable && item.id === selectedId) {
                     wrap.classList.add('selected');
                 }
-                wrap.style.left = `${item.x}px`;
-                wrap.style.top = `${item.y}px`;
+
+                const prevPos = movedFromMap.get(item.id);
+                const startX = prevPos ? prevPos.x : item.x;
+                const startY = prevPos ? prevPos.y : item.y;
+
+                wrap.style.left = `${startX}px`;
+                wrap.style.top = `${startY}px`;
 
                 if (item.type === 'flag') {
                     const sz = Math.max(8, item.size || 32);
@@ -1044,7 +1047,8 @@
                 }
                 targetLayer.appendChild(wrap);
 
-                if (movedIds.has(item.id)) {
+                if (prevPos) {
+                    void wrap.offsetWidth;
                     requestAnimationFrame(() => {
                         wrap.classList.add('moving-anim');
                         wrap.style.left = `${item.x}px`;
@@ -1056,14 +1060,14 @@
 
         function computeSlideDiff(prevSlide, targetSlide) {
             const prevById = new Map((prevSlide.items || []).map(it => [it.id, it]));
-            const movedIds = new Set();
+            const movedFromMap = new Map();
             const numberTransitions = new Map();
 
             (targetSlide.items || []).forEach(it => {
                 const prev = prevById.get(it.id);
                 if (prev) {
                     if (prev.x !== it.x || prev.y !== it.y) {
-                        movedIds.add(it.id);
+                        movedFromMap.set(it.id, { x: prev.x, y: prev.y });
                     }
                     if (it.type === 'text') {
                         const fromParsed = parseNumericText(prev.text);
@@ -1075,14 +1079,14 @@
                 }
             });
 
-            return { movedIds, numberTransitions };
+            return { movedFromMap, numberTransitions };
         }
 
         function switchToSlide(nextIdx) {
             if (nextIdx < 0 || nextIdx >= slides.length || nextIdx === activeIdx) return;
             const prevSlide = currSlide();
             const targetSlide = slides[nextIdx];
-            const { movedIds, numberTransitions } = computeSlideDiff(prevSlide, targetSlide);
+            const { movedFromMap, numberTransitions } = computeSlideDiff(prevSlide, targetSlide);
 
             activeIdx = nextIdx;
             mapModeSelect.value = targetSlide.mapMode || 'sat-borders';
@@ -1090,7 +1094,7 @@
             applyMapBackgroundToElements(targetSlide, mapStageEl, mapBgEl, mapCustomImgEl, mapModeBadgeEl);
             buildObjectsIntoLayer(targetSlide, mapLayerEl, {
                 editable: true,
-                movedIds,
+                movedFromMap,
                 numberTransitions,
                 scope: 'edit'
             });
@@ -1108,7 +1112,7 @@
             const targetSlide = slides[previewIdx];
             const diff = prevSlideForDiff
                 ? computeSlideDiff(prevSlideForDiff, targetSlide)
-                : { movedIds: new Set(), numberTransitions: new Map() };
+                : { movedFromMap: new Map(), numberTransitions: new Map() };
 
             const sw = targetSlide.mapWidth || 880;
             const sh = targetSlide.mapHeight || 495;
@@ -1136,7 +1140,7 @@
 
             buildObjectsIntoLayer(targetSlide, document.getElementById('pv-layer'), {
                 editable: false,
-                movedIds: diff.movedIds,
+                movedFromMap: diff.movedFromMap,
                 numberTransitions: diff.numberTransitions,
                 scope: 'preview'
             });
