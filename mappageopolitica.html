@@ -131,6 +131,14 @@
         .btn-purple:hover {
             background-color: #a371f7;
         }
+        .btn-blue {
+            background-color: #1f6feb;
+            border-color: #388bfd;
+            color: #ffffff;
+        }
+        .btn-blue:hover {
+            background-color: #388bfd;
+        }
         .btn-danger {
             background-color: transparent;
             border-color: #da3633;
@@ -229,6 +237,32 @@
             align-items: center;
             overflow: auto;
             min-height: 525px;
+        }
+
+        /* Modalità Full Screen editor */
+        body.map-is-fullscreen {
+            overflow: hidden;
+        }
+        .workspace-fs {
+            display: flex;
+            flex-direction: column;
+        }
+        body.map-is-fullscreen .workspace-fs {
+            position: fixed;
+            inset: 0;
+            z-index: 2500;
+            background-color: #0d1117;
+            padding: 10px;
+            gap: 8px;
+        }
+        body.map-is-fullscreen .workspace-fs .tools-bar {
+            margin-bottom: 0;
+            flex-shrink: 0;
+        }
+        body.map-is-fullscreen .workspace-fs .map-viewport {
+            flex: 1;
+            min-height: 0;
+            padding: 10px;
         }
 
         .map-stage {
@@ -502,70 +536,74 @@
                 </div>
             </div>
 
-            <div class="tools-bar">
-                <span class="ctrl-group">
-                    Mappa:
-                    <select id="map-mode-select">
-                        <option value="sat-borders">Satellite con confini</option>
-                        <option value="sat-noborders">Satellite senza confini</option>
-                        <option value="provinces">A province</option>
-                    </select>
-                </span>
+            <div class="workspace-fs" id="workspace-fs">
+                <div class="tools-bar">
+                    <button type="button" class="btn btn-blue" id="btn-toggle-fullscreen">⛶ Full screen</button>
 
-                <button type="button" class="btn" id="btn-map-img-url">🗺️ Link mappa</button>
+                    <span class="ctrl-group">
+                        Mappa:
+                        <select id="map-mode-select">
+                            <option value="sat-borders">Satellite con confini</option>
+                            <option value="sat-noborders">Satellite senza confini</option>
+                            <option value="provinces">A province</option>
+                        </select>
+                    </span>
 
-                <span class="ctrl-group">
-                    Zoom:
-                    <button type="button" class="btn" id="btn-zoom-out">−</button>
-                    <span id="zoom-label" style="min-width:42px; text-align:center;">100%</span>
-                    <button type="button" class="btn" id="btn-zoom-in">+</button>
-                    <button type="button" class="btn" id="btn-zoom-reset">Reset</button>
-                </span>
+                    <button type="button" class="btn" id="btn-map-img-url">🗺️ Link mappa</button>
 
-                <button type="button" class="btn" id="btn-add-flag">🚩 Bandierina (link)</button>
+                    <span class="ctrl-group">
+                        Zoom:
+                        <button type="button" class="btn" id="btn-zoom-out">−</button>
+                        <span id="zoom-label" style="min-width:42px; text-align:center;">100%</span>
+                        <button type="button" class="btn" id="btn-zoom-in">+</button>
+                        <button type="button" class="btn" id="btn-zoom-reset">Reset</button>
+                    </span>
 
-                <span class="ctrl-group">
-                    Dim. bandierina:
-                    <input type="number" id="flag-size-input" min="8" max="160" value="32"> px
-                </span>
+                    <button type="button" class="btn" id="btn-add-flag">🚩 Bandierina (link)</button>
 
-                <button type="button" class="btn" id="btn-add-text">🔤 Testo</button>
+                    <span class="ctrl-group">
+                        Dim. bandierina:
+                        <input type="number" id="flag-size-input" min="8" max="160" value="32"> px
+                    </span>
 
-                <span class="ctrl-group">
-                    Dim. testo:
-                    <input type="number" id="text-size-input" min="12" max="96" value="28"> px
-                </span>
+                    <button type="button" class="btn" id="btn-add-text">🔤 Testo</button>
 
-                <span class="ctrl-group">
-                    Colore testo:
-                    <input type="color" id="text-color-input" value="#ffffff">
-                </span>
+                    <span class="ctrl-group">
+                        Dim. testo:
+                        <input type="number" id="text-size-input" min="12" max="96" value="28"> px
+                    </span>
 
-                <button type="button" class="btn" id="btn-add-arrow">➔ Freccia</button>
+                    <span class="ctrl-group">
+                        Colore testo:
+                        <input type="color" id="text-color-input" value="#ffffff">
+                    </span>
 
-                <span class="ctrl-group">
-                    Angolo freccia:
-                    <input type="number" id="arrow-angle-input" min="-180" max="180" value="0">°
-                </span>
+                    <button type="button" class="btn" id="btn-add-arrow">➔ Freccia</button>
 
-                <span class="ctrl-group">
-                    Colore freccia:
-                    <input type="color" id="arrow-color-input" value="#ef4444">
-                </span>
+                    <span class="ctrl-group">
+                        Angolo freccia:
+                        <input type="number" id="arrow-angle-input" min="-180" max="180" value="0">°
+                    </span>
 
-                <button type="button" class="btn" id="btn-copy-selected">❐ Copia oggetto</button>
-                <button type="button" class="btn btn-danger" id="btn-del-selected">Elimina oggetto</button>
-            </div>
+                    <span class="ctrl-group">
+                        Colore freccia:
+                        <input type="color" id="arrow-color-input" value="#ef4444">
+                    </span>
 
-            <div class="map-viewport">
-                <div class="map-stage" id="map-stage">
-                    <div class="map-camera" id="map-camera">
-                        <div class="map-bg mode-sat-borders" id="map-bg">
-                            <img class="map-custom-img" id="map-custom-img" alt="Mappa personalizzata">
+                    <button type="button" class="btn" id="btn-copy-selected">❐ Copia oggetto</button>
+                    <button type="button" class="btn btn-danger" id="btn-del-selected">Elimina oggetto</button>
+                </div>
+
+                <div class="map-viewport" id="map-viewport">
+                    <div class="map-stage" id="map-stage">
+                        <div class="map-camera" id="map-camera">
+                            <div class="map-bg mode-sat-borders" id="map-bg">
+                                <img class="map-custom-img" id="map-custom-img" alt="Mappa personalizzata">
+                            </div>
+                            <div class="map-layer" id="map-layer"></div>
                         </div>
-                        <div class="map-layer" id="map-layer"></div>
+                        <div class="map-mode-badge" id="map-mode-badge">Satellite con confini</div>
                     </div>
-                    <div class="map-mode-badge" id="map-mode-badge">Satellite con confini</div>
                 </div>
             </div>
 
@@ -668,6 +706,8 @@
         let panX = 0;
         let panY = 0;
 
+        let isMapFullscreen = false;
+
         let isPreviewOpen = false;
         let previewIdx = 0;
         let previewZoom = 1;
@@ -685,6 +725,7 @@
         const mapStageEl = document.getElementById('map-stage');
         const zoomLabelEl = document.getElementById('zoom-label');
         const statusEl = document.getElementById('status-msg');
+        const btnToggleFullscreen = document.getElementById('btn-toggle-fullscreen');
 
         const previewOverlayEl = document.getElementById('preview-overlay');
         const previewHostEl = document.getElementById('preview-stage-host');
@@ -721,6 +762,15 @@
             if (mode === 'provinces') return 'A province';
             return 'Satellite con confini';
         }
+
+        function toggleMapFullscreen(forceState = null) {
+            isMapFullscreen = forceState !== null ? forceState : !isMapFullscreen;
+            document.body.classList.toggle('map-is-fullscreen', isMapFullscreen);
+            btnToggleFullscreen.textContent = isMapFullscreen ? '⤢ Esci Full Screen' : '⛶ Full screen';
+            btnToggleFullscreen.classList.toggle('active', isMapFullscreen);
+        }
+
+        btnToggleFullscreen.addEventListener('click', () => toggleMapFullscreen());
 
         function computeFittedStageSize(natW, natH) {
             const maxW = 1040;
@@ -1229,8 +1279,17 @@
         });
 
         window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (isPreviewOpen) {
+                    closePreview();
+                    return;
+                }
+                if (isMapFullscreen) {
+                    toggleMapFullscreen(false);
+                    return;
+                }
+            }
             if (!isPreviewOpen) return;
-            if (e.key === 'Escape') closePreview();
             if (e.key === 'ArrowRight' && previewIdx < slides.length - 1) {
                 const prev = slides[previewIdx];
                 previewIdx += 1;
@@ -1296,8 +1355,8 @@
                 id: uidObj(),
                 type: 'flag',
                 src: src.trim(),
-                x: 240,
-                y: 170,
+                x: Math.round(((mapStageEl.clientWidth / 2) - panX) / mapZoom),
+                y: Math.round(((mapStageEl.clientHeight / 2) - panY) / mapZoom),
                 size: Math.max(8, parseInt(flagSizeInput.value, 10) || 32)
             };
             currSlide().items.push(item);
@@ -1312,8 +1371,8 @@
                 id: uidObj(),
                 type: 'text',
                 text: txt,
-                x: 150,
-                y: 120,
+                x: Math.round(((mapStageEl.clientWidth / 2) - panX) / mapZoom),
+                y: Math.round(((mapStageEl.clientHeight / 2) - panY) / mapZoom),
                 size: parseInt(textSizeInput.value, 10) || 28,
                 color: textColorInput.value || '#ffffff'
             };
@@ -1326,8 +1385,8 @@
             const item = {
                 id: uidObj(),
                 type: 'arrow',
-                x: 320,
-                y: 220,
+                x: Math.round(((mapStageEl.clientWidth / 2) - panX) / mapZoom),
+                y: Math.round(((mapStageEl.clientHeight / 2) - panY) / mapZoom),
                 angle: parseInt(arrowAngleInput.value, 10) || 0,
                 color: arrowColorInput.value || '#ef4444'
             };
