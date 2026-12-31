@@ -228,6 +228,7 @@
             justify-content: center;
             align-items: center;
             overflow: auto;
+            min-height: 525px;
         }
 
         .map-stage {
@@ -241,7 +242,6 @@
             background-color: #132238;
         }
 
-        /* Camera zoomata: contiene sia la mappa sia gli oggetti così restano ancorati alla loro posizione */
         .map-camera {
             position: absolute;
             inset: 0;
@@ -296,7 +296,7 @@
             inset: 0;
             width: 100%;
             height: 100%;
-            object-fit: cover;
+            object-fit: fill;
             display: none;
             pointer-events: none;
         }
@@ -346,23 +346,17 @@
             border-radius: 4px;
         }
 
+        /* Bandierina immagine senza asta */
         .flag-wrap {
             display: inline-flex;
-            flex-direction: column;
             align-items: center;
+            justify-content: center;
         }
         .flag-img {
             display: block;
             object-fit: cover;
-            border-radius: 3px;
-            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
-            pointer-events: none;
-        }
-        .flag-pole {
-            width: 3px;
-            height: 14px;
-            background-color: #f8fafc;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+            border-radius: 2px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
             pointer-events: none;
         }
 
@@ -388,7 +382,6 @@
             pointer-events: none;
         }
 
-        /* Modalità Anteprima */
         .preview-overlay {
             display: none;
             position: fixed;
@@ -400,6 +393,7 @@
             align-items: center;
             padding: 20px;
             gap: 16px;
+            overflow: auto;
         }
         .preview-overlay.active {
             display: flex;
@@ -528,7 +522,7 @@
 
                 <span class="ctrl-group">
                     Dim. bandierina:
-                    <input type="number" id="flag-size-input" min="20" max="160" value="44"> px
+                    <input type="number" id="flag-size-input" min="8" max="160" value="32"> px
                 </span>
 
                 <button type="button" class="btn" id="btn-add-text">🔤 Testo</button>
@@ -645,6 +639,8 @@
             return {
                 mapMode: 'sat-borders',
                 mapCustomUrl: '',
+                mapWidth: 880,
+                mapHeight: 495,
                 items: [
                     {
                         id: 'counter_main',
@@ -719,6 +715,59 @@
             return 'Satellite con confini';
         }
 
+        function computeFittedStageSize(natW, natH) {
+            const maxW = 1040;
+            const maxH = 620;
+            const minW = 320;
+            const minH = 220;
+            if (!natW || !natH) {
+                return { w: 880, h: 495 };
+            }
+            const scale = Math.min(1, maxW / natW, maxH / natH);
+            const w = Math.max(minW, Math.round(natW * scale));
+            const h = Math.max(minH, Math.round(natH * scale));
+            return { w, h };
+        }
+
+        function applyStageDimensions(slide, stageNode) {
+            const w = slide.mapWidth || 880;
+            const h = slide.mapHeight || 495;
+            stageNode.style.width = `${w}px`;
+            stageNode.style.height = `${h}px`;
+        }
+
+        function applyMapBackgroundToElements(slide, stageNode, bgNode, imgNode, badgeNode) {
+            const mode = slide.mapMode || 'sat-borders';
+            bgNode.classList.remove('mode-sat-borders', 'mode-sat-noborders', 'mode-provinces');
+            bgNode.classList.add(`mode-${mode}`);
+            badgeNode.textContent = modeLabel(mode);
+
+            const customUrl = (slide.mapCustomUrl || '').trim();
+            if (customUrl) {
+                imgNode.onload = () => {
+                    const fitted = computeFittedStageSize(imgNode.naturalWidth, imgNode.naturalHeight);
+                    slide.mapWidth = fitted.w;
+                    slide.mapHeight = fitted.h;
+                    applyStageDimensions(slide, stageNode);
+                };
+                imgNode.src = customUrl;
+                imgNode.classList.add('visible');
+                if (imgNode.complete && imgNode.naturalWidth && imgNode.naturalHeight) {
+                    const fitted = computeFittedStageSize(imgNode.naturalWidth, imgNode.naturalHeight);
+                    slide.mapWidth = fitted.w;
+                    slide.mapHeight = fitted.h;
+                }
+            } else {
+                imgNode.onload = null;
+                imgNode.removeAttribute('src');
+                imgNode.classList.remove('visible');
+                slide.mapWidth = 880;
+                slide.mapHeight = 495;
+            }
+
+            applyStageDimensions(slide, stageNode);
+        }
+
         function applyCameraTransform() {
             mapCameraEl.style.transform = `translate(${panX}px, ${panY}px) scale(${mapZoom})`;
             zoomLabelEl.textContent = `${Math.round(mapZoom * 100)}%`;
@@ -745,22 +794,6 @@
             e.preventDefault();
             setMapZoom(mapZoom + (e.deltaY < 0 ? 0.15 : -0.15));
         }, { passive: false });
-
-        function applyMapBackgroundToElements(slide, bgNode, imgNode, badgeNode) {
-            const mode = slide.mapMode || 'sat-borders';
-            bgNode.classList.remove('mode-sat-borders', 'mode-sat-noborders', 'mode-provinces');
-            bgNode.classList.add(`mode-${mode}`);
-            badgeNode.textContent = modeLabel(mode);
-
-            const customUrl = (slide.mapCustomUrl || '').trim();
-            if (customUrl) {
-                imgNode.src = customUrl;
-                imgNode.classList.add('visible');
-            } else {
-                imgNode.removeAttribute('src');
-                imgNode.classList.remove('visible');
-            }
-        }
 
         function extractSingleNumber(str) {
             const trimmed = String(str ?? '').trim();
@@ -825,8 +858,8 @@
                 e.preventDefault();
                 const cx = e.touches ? e.touches[0].clientX : e.clientX;
                 const cy = e.touches ? e.touches[0].clientY : e.clientY;
-                const maxX = Math.max(0, mapStageEl.clientWidth - 20);
-                const maxY = Math.max(0, mapStageEl.clientHeight - 20);
+                const maxX = Math.max(0, mapStageEl.clientWidth - 8);
+                const maxY = Math.max(0, mapStageEl.clientHeight - 8);
                 const nx = Math.min(maxX, Math.max(0, Math.round(ox + (cx - sx) / mapZoom)));
                 const ny = Math.min(maxY, Math.max(0, Math.round(oy + (cy - sy) / mapZoom)));
                 item.x = nx;
@@ -850,7 +883,7 @@
         function syncControlsWithSelection() {
             const sel = getSelectedObj();
             if (!sel) return;
-            if (sel.type === 'flag') flagSizeInput.value = sel.size || 44;
+            if (sel.type === 'flag') flagSizeInput.value = sel.size || 32;
             if (sel.type === 'text') {
                 textSizeInput.value = sel.size || 28;
                 textColorInput.value = sel.color || '#ffffff';
@@ -895,11 +928,10 @@
                 wrap.style.top = `${item.y}px`;
 
                 if (item.type === 'flag') {
-                    const sz = item.size || 44;
+                    const sz = Math.max(8, item.size || 32);
                     wrap.innerHTML = `
                         <div class="flag-wrap">
                             <img class="flag-img" src="${escapeAttr(item.src)}" style="width:${Math.round(sz * 1.45)}px; height:${sz}px;" alt="Bandierina">
-                            <div class="flag-pole"></div>
                         </div>
                     `;
                 } else if (item.type === 'text') {
@@ -984,8 +1016,9 @@
             const { movedIds, numberTransitions } = computeSlideDiff(prevSlide, targetSlide);
 
             activeIdx = nextIdx;
+            mapModeSelect.value = targetSlide.mapMode || 'sat-borders';
             renderSlideTabs();
-            applyMapBackgroundToElements(targetSlide, mapBgEl, mapCustomImgEl, mapModeBadgeEl);
+            applyMapBackgroundToElements(targetSlide, mapStageEl, mapBgEl, mapCustomImgEl, mapModeBadgeEl);
             buildObjectsIntoLayer(targetSlide, mapLayerEl, {
                 editable: true,
                 movedIds,
@@ -994,15 +1027,17 @@
             });
         }
 
-        // Anteprima
         function renderPreviewSlide(prevSlideForDiff = null) {
             const targetSlide = slides[previewIdx];
             const diff = prevSlideForDiff
                 ? computeSlideDiff(prevSlideForDiff, targetSlide)
                 : { movedIds: new Set(), numberTransitions: new Map() };
 
+            const sw = targetSlide.mapWidth || 880;
+            const sh = targetSlide.mapHeight || 495;
+
             previewHostEl.innerHTML = `
-                <div class="map-stage">
+                <div class="map-stage" id="pv-stage" style="width:${sw}px; height:${sh}px;">
                     <div class="map-camera" id="pv-camera" style="transform: scale(${previewZoom});">
                         <div class="map-bg" id="pv-bg">
                             <img class="map-custom-img" id="pv-img" alt="Mappa anteprima">
@@ -1015,6 +1050,7 @@
 
             applyMapBackgroundToElements(
                 targetSlide,
+                document.getElementById('pv-stage'),
                 document.getElementById('pv-bg'),
                 document.getElementById('pv-img'),
                 document.getElementById('pv-badge')
@@ -1094,6 +1130,8 @@
             const newSlide = {
                 mapMode: prev.mapMode,
                 mapCustomUrl: prev.mapCustomUrl,
+                mapWidth: prev.mapWidth || 880,
+                mapHeight: prev.mapHeight || 495,
                 items: (prev.items || []).map(it => ({ ...it }))
             };
             slides.push(newSlide);
@@ -1115,21 +1153,22 @@
             slides.splice(activeIdx, 1);
             activeIdx = Math.max(0, activeIdx - 1);
             selectedId = null;
+            mapModeSelect.value = currSlide().mapMode || 'sat-borders';
             renderSlideTabs();
-            applyMapBackgroundToElements(currSlide(), mapBgEl, mapCustomImgEl, mapModeBadgeEl);
+            applyMapBackgroundToElements(currSlide(), mapStageEl, mapBgEl, mapCustomImgEl, mapModeBadgeEl);
             buildObjectsIntoLayer(currSlide(), mapLayerEl, { editable: true, scope: 'edit' });
         });
 
         mapModeSelect.addEventListener('change', () => {
             currSlide().mapMode = mapModeSelect.value;
-            applyMapBackgroundToElements(currSlide(), mapBgEl, mapCustomImgEl, mapModeBadgeEl);
+            applyMapBackgroundToElements(currSlide(), mapStageEl, mapBgEl, mapCustomImgEl, mapModeBadgeEl);
         });
 
         document.getElementById('btn-map-img-url').addEventListener('click', () => {
             const url = prompt('Incolla il link dell\'immagine mappa (lascia vuoto per usare la mappa integrata):', currSlide().mapCustomUrl || '');
             if (url === null) return;
             currSlide().mapCustomUrl = url.trim();
-            applyMapBackgroundToElements(currSlide(), mapBgEl, mapCustomImgEl, mapModeBadgeEl);
+            applyMapBackgroundToElements(currSlide(), mapStageEl, mapBgEl, mapCustomImgEl, mapModeBadgeEl);
         });
 
         document.getElementById('btn-add-flag').addEventListener('click', () => {
@@ -1141,7 +1180,7 @@
                 src: src.trim(),
                 x: 240,
                 y: 170,
-                size: parseInt(flagSizeInput.value, 10) || 44
+                size: Math.max(8, parseInt(flagSizeInput.value, 10) || 32)
             };
             currSlide().items.push(item);
             selectedId = item.id;
@@ -1182,7 +1221,7 @@
         flagSizeInput.addEventListener('input', () => {
             const sel = getSelectedObj();
             if (sel && sel.type === 'flag') {
-                sel.size = Math.max(20, Math.min(180, parseInt(flagSizeInput.value, 10) || 44));
+                sel.size = Math.max(8, Math.min(180, parseInt(flagSizeInput.value, 10) || 32));
                 buildObjectsIntoLayer(currSlide(), mapLayerEl, { editable: true, scope: 'edit' });
             }
         });
@@ -1228,8 +1267,8 @@
             const clone = {
                 ...sel,
                 id: uidObj(),
-                x: Math.min(mapStageEl.clientWidth - 40, sel.x + 24),
-                y: Math.min(mapStageEl.clientHeight - 40, sel.y + 24)
+                x: Math.min(mapStageEl.clientWidth - 20, sel.x + 24),
+                y: Math.min(mapStageEl.clientHeight - 20, sel.y + 24)
             };
             currSlide().items.push(clone);
             selectedId = clone.id;
@@ -1324,9 +1363,10 @@
                     slides = Array.isArray(item.slides) && item.slides.length ? item.slides : [createInitialSlide()];
                     activeIdx = 0;
                     selectedId = null;
+                    mapModeSelect.value = currSlide().mapMode || 'sat-borders';
                     projModal.style.display = 'none';
                     renderSlideTabs();
-                    applyMapBackgroundToElements(currSlide(), mapBgEl, mapCustomImgEl, mapModeBadgeEl);
+                    applyMapBackgroundToElements(currSlide(), mapStageEl, mapBgEl, mapCustomImgEl, mapModeBadgeEl);
                     buildObjectsIntoLayer(currSlide(), mapLayerEl, { editable: true, scope: 'edit' });
                     setStatus(`Progetto "${item.title}" aperto.`);
                 });
@@ -1384,7 +1424,7 @@
         window.addEventListener('load', () => {
             applyCameraTransform();
             renderSlideTabs();
-            applyMapBackgroundToElements(currSlide(), mapBgEl, mapCustomImgEl, mapModeBadgeEl);
+            applyMapBackgroundToElements(currSlide(), mapStageEl, mapBgEl, mapCustomImgEl, mapModeBadgeEl);
             buildObjectsIntoLayer(currSlide(), mapLayerEl, { editable: true, scope: 'edit' });
         });
     </script>
