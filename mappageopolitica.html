@@ -240,15 +240,20 @@
             box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
             flex-shrink: 0;
             background-color: #132238;
+            cursor: grab;
+        }
+        .map-stage.panning {
+            cursor: grabbing;
         }
 
         .map-camera {
             position: absolute;
-            inset: 0;
+            top: 0;
+            left: 0;
             width: 100%;
             height: 100%;
-            transform-origin: center center;
-            transition: transform 0.14s ease-out;
+            transform-origin: 0 0;
+            will-change: transform;
         }
 
         .map-bg {
@@ -346,7 +351,6 @@
             border-radius: 4px;
         }
 
-        /* Bandierina immagine senza asta */
         .flag-wrap {
             display: inline-flex;
             align-items: center;
@@ -577,6 +581,7 @@
             <button type="button" class="btn" id="btn-preview-zoom-out">Zoom −</button>
             <span id="preview-zoom-label" style="font-size:0.8rem; min-width:42px; text-align:center;">100%</span>
             <button type="button" class="btn" id="btn-preview-zoom-in">Zoom +</button>
+            <button type="button" class="btn" id="btn-preview-zoom-reset">Reset</button>
             <button type="button" class="btn btn-danger" id="btn-close-preview">Esci dall'anteprima</button>
         </div>
         <div class="preview-stage-host" id="preview-stage-host"></div>
@@ -666,6 +671,8 @@
         let isPreviewOpen = false;
         let previewIdx = 0;
         let previewZoom = 1;
+        let previewPanX = 0;
+        let previewPanY = 0;
 
         const projTitleInput = document.getElementById('proj-title');
         const slidesTabsEl = document.getElementById('slides-tabs');
@@ -773,59 +780,123 @@
             zoomLabelEl.textContent = `${Math.round(mapZoom * 100)}%`;
         }
 
-        function setMapZoom(nextZoom) {
-            mapZoom = Math.min(3.5, Math.max(0.6, Number(nextZoom.toFixed(2))));
-            if (mapZoom === 1) {
+        function setMapZoomAtPoint(nextZoom, clientX = null, clientY = null) {
+            const clamped = Math.min(4, Math.max(0.5, Number(nextZoom.toFixed(2))));
+            const rect = mapStageEl.getBoundingClientRect();
+            const px = clientX !== null ? (clientX - rect.left) : (rect.width / 2);
+            const py = clientY !== null ? (clientY - rect.top) : (rect.height / 2);
+
+            const worldX = (px - panX) / mapZoom;
+            const worldY = (py - panY) / mapZoom;
+
+            mapZoom = clamped;
+            panX = px - worldX * mapZoom;
+            panY = py - worldY * mapZoom;
+
+            if (Math.abs(mapZoom - 1) < 0.001 && Math.abs(panX) < 1 && Math.abs(panY) < 1) {
+                mapZoom = 1;
                 panX = 0;
                 panY = 0;
             }
             applyCameraTransform();
         }
 
-        document.getElementById('btn-zoom-in').addEventListener('click', () => setMapZoom(mapZoom + 0.2));
-        document.getElementById('btn-zoom-out').addEventListener('click', () => setMapZoom(mapZoom - 0.2));
+        document.getElementById('btn-zoom-in').addEventListener('click', () => setMapZoomAtPoint(mapZoom + 0.2));
+        document.getElementById('btn-zoom-out').addEventListener('click', () => setMapZoomAtPoint(mapZoom - 0.2));
         document.getElementById('btn-zoom-reset').addEventListener('click', () => {
+            mapZoom = 1;
             panX = 0;
             panY = 0;
-            setMapZoom(1);
+            applyCameraTransform();
         });
 
+        // Zoom centrato sul punto del cursore con rotella
         mapStageEl.addEventListener('wheel', (e) => {
             e.preventDefault();
-            setMapZoom(mapZoom + (e.deltaY < 0 ? 0.15 : -0.15));
+            const factor = e.deltaY < 0 ? 0.18 : -0.18;
+            setMapZoomAtPoint(mapZoom + factor, e.clientX, e.clientY);
         }, { passive: false });
 
-        function extractSingleNumber(str) {
-            const trimmed = String(str ?? '').trim();
-            if (/^-?\d+$/.test(trimmed)) {
-                return parseInt(trimmed, 10);
-            }
-            return null;
+        // Pan / scroll trascinando lo sfondo della mappa
+        let isPanningStage = false;
+        let panStartClientX = 0;
+        let panStartClientY = 0;
+        let panOrigX = 0;
+        let panOrigY = 0;
+
+        mapStageEl.addEventListener('mousedown', (e) => {
+            if (e.target.closest('.map-obj')) return;
+            selectedId = null;
+            document.querySelectorAll('.map-obj.selected').forEach(n => n.classList.remove('selected'));
+            isPanningStage = true;
+            mapStageEl.classList.add('panning');
+            panStartClientX = e.clientX;
+            panStartClientY = e.clientY;
+            panOrigX = panX;
+            panOrigY = panY;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isPanningStage) return;
+            panX = panOrigX + (e.clientX - panStartClientX);
+            panY = panOrigY + (e.clientY - panStartClientY);
+            applyCameraTransform();
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (!isPanningStage) return;
+            isPanningStage = false;
+            mapStageEl.classList.remove('panning');
+        });
+
+        // Estrazione numerica flessibile (es. "100", "-20", "1.500", "50%")
+        function parseNumericText(str) {
+            const raw = String(str ?? '').trim();
+            if (!raw) return null;
+            const match = raw.match(/^([^\d\-+]*?)([+-]?\d[\d\s.,]*)(.*?)$/);
+            if (!match) return null;
+            const prefix = match[1] || '';
+            const numClean = match[2].replace(/[\s,]/g, '');
+            const suffix = match[3] || '';
+            const val = Number(numClean);
+            if (!Number.isFinite(val)) return null;
+            return { val, prefix, suffix };
         }
 
-        function animateCounterText(el, keyId, fromNum, toNum) {
+        function animateCounterText(el, keyId, fromParsed, toParsed) {
             const timerKey = `${keyId}_${el.dataset.scope || 'edit'}`;
             if (activeNumberTimers.has(timerKey)) {
                 clearInterval(activeNumberTimers.get(timerKey));
             }
+            const fromNum = Math.round(fromParsed.val);
+            const toNum = Math.round(toParsed.val);
+            const prefix = toParsed.prefix || fromParsed.prefix || '';
+            const suffix = toParsed.suffix || fromParsed.suffix || '';
+
             if (fromNum === toNum) {
-                el.textContent = String(toNum);
+                el.textContent = `${prefix}${toNum}${suffix}`;
                 return;
             }
-            const step = toNum > fromNum ? 1 : -1;
-            let current = fromNum;
-            el.textContent = String(current);
 
-            const intervalMs = Math.max(8, Math.min(24, Math.round(350 / Math.max(1, Math.abs(toNum - fromNum)))));
+            const diff = Math.abs(toNum - fromNum);
+            const step = toNum > fromNum
+                ? Math.max(1, Math.ceil(diff / 45))
+                : -Math.max(1, Math.ceil(diff / 45));
+
+            let current = fromNum;
+            el.textContent = `${prefix}${current}${suffix}`;
+
             const timer = setInterval(() => {
-                if (current === toNum) {
+                current += step;
+                if ((step > 0 && current >= toNum) || (step < 0 && current <= toNum)) {
+                    current = toNum;
+                    el.textContent = `${prefix}${current}${suffix}`;
                     clearInterval(timer);
                     activeNumberTimers.delete(timerKey);
                     return;
                 }
-                current += step;
-                el.textContent = String(current);
-            }, intervalMs);
+                el.textContent = `${prefix}${current}${suffix}`;
+            }, 12);
 
             activeNumberTimers.set(timerKey, timer);
         }
@@ -858,10 +929,8 @@
                 e.preventDefault();
                 const cx = e.touches ? e.touches[0].clientX : e.clientX;
                 const cy = e.touches ? e.touches[0].clientY : e.clientY;
-                const maxX = Math.max(0, mapStageEl.clientWidth - 8);
-                const maxY = Math.max(0, mapStageEl.clientHeight - 8);
-                const nx = Math.min(maxX, Math.max(0, Math.round(ox + (cx - sx) / mapZoom)));
-                const ny = Math.min(maxY, Math.max(0, Math.round(oy + (cy - sy) / mapZoom)));
+                const nx = Math.round(ox + (cx - sx) / mapZoom);
+                const ny = Math.round(oy + (cy - sy) / mapZoom);
                 item.x = nx;
                 item.y = ny;
                 el.style.left = `${nx}px`;
@@ -944,8 +1013,8 @@
                     txtEl.style.color = item.color || '#ffffff';
 
                     if (numberTransitions.has(item.id)) {
-                        const { fromNum, toNum } = numberTransitions.get(item.id);
-                        animateCounterText(txtEl, item.id, fromNum, toNum);
+                        const { fromParsed, toParsed } = numberTransitions.get(item.id);
+                        animateCounterText(txtEl, item.id, fromParsed, toParsed);
                     } else {
                         txtEl.textContent = item.text || '';
                     }
@@ -997,10 +1066,10 @@
                         movedIds.add(it.id);
                     }
                     if (it.type === 'text') {
-                        const fromNum = extractSingleNumber(prev.text);
-                        const toNum = extractSingleNumber(it.text);
-                        if (fromNum !== null && toNum !== null && fromNum !== toNum) {
-                            numberTransitions.set(it.id, { fromNum, toNum });
+                        const fromParsed = parseNumericText(prev.text);
+                        const toParsed = parseNumericText(it.text);
+                        if (fromParsed && toParsed && Math.round(fromParsed.val) !== Math.round(toParsed.val)) {
+                            numberTransitions.set(it.id, { fromParsed, toParsed });
                         }
                     }
                 }
@@ -1027,6 +1096,14 @@
             });
         }
 
+        function applyPreviewTransform() {
+            const pvCam = document.getElementById('pv-camera');
+            if (pvCam) {
+                pvCam.style.transform = `translate(${previewPanX}px, ${previewPanY}px) scale(${previewZoom})`;
+            }
+            previewZoomLabelEl.textContent = `${Math.round(previewZoom * 100)}%`;
+        }
+
         function renderPreviewSlide(prevSlideForDiff = null) {
             const targetSlide = slides[previewIdx];
             const diff = prevSlideForDiff
@@ -1038,7 +1115,7 @@
 
             previewHostEl.innerHTML = `
                 <div class="map-stage" id="pv-stage" style="width:${sw}px; height:${sh}px;">
-                    <div class="map-camera" id="pv-camera" style="transform: scale(${previewZoom});">
+                    <div class="map-camera" id="pv-camera">
                         <div class="map-bg" id="pv-bg">
                             <img class="map-custom-img" id="pv-img" alt="Mappa anteprima">
                         </div>
@@ -1048,9 +1125,10 @@
                 </div>
             `;
 
+            const pvStage = document.getElementById('pv-stage');
             applyMapBackgroundToElements(
                 targetSlide,
-                document.getElementById('pv-stage'),
+                pvStage,
                 document.getElementById('pv-bg'),
                 document.getElementById('pv-img'),
                 document.getElementById('pv-badge')
@@ -1063,14 +1141,49 @@
                 scope: 'preview'
             });
 
+            applyPreviewTransform();
             previewCounterEl.textContent = `Slide ${previewIdx + 1} / ${slides.length}`;
-            previewZoomLabelEl.textContent = `${Math.round(previewZoom * 100)}%`;
+
+            let pvPanning = false, psx = 0, psy = 0, pox = 0, poy = 0;
+            pvStage.addEventListener('mousedown', (e) => {
+                pvPanning = true;
+                pvStage.classList.add('panning');
+                psx = e.clientX;
+                psy = e.clientY;
+                pox = previewPanX;
+                poy = previewPanY;
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (!pvPanning || !isPreviewOpen) return;
+                previewPanX = pox + (e.clientX - psx);
+                previewPanY = poy + (e.clientY - psy);
+                applyPreviewTransform();
+            });
+            window.addEventListener('mouseup', () => {
+                pvPanning = false;
+                pvStage.classList.remove('panning');
+            });
+            pvStage.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const rect = pvStage.getBoundingClientRect();
+                const px = e.clientX - rect.left;
+                const py = e.clientY - rect.top;
+                const wx = (px - previewPanX) / previewZoom;
+                const wy = (py - previewPanY) / previewZoom;
+                const nextZ = Math.min(4, Math.max(0.5, Number((previewZoom + (e.deltaY < 0 ? 0.18 : -0.18)).toFixed(2))));
+                previewZoom = nextZ;
+                previewPanX = px - wx * previewZoom;
+                previewPanY = py - wy * previewZoom;
+                applyPreviewTransform();
+            }, { passive: false });
         }
 
         function openPreview() {
             isPreviewOpen = true;
             previewIdx = activeIdx;
             previewZoom = 1;
+            previewPanX = 0;
+            previewPanY = 0;
             previewOverlayEl.classList.add('active');
             renderPreviewSlide(null);
         }
@@ -1097,12 +1210,18 @@
             }
         });
         document.getElementById('btn-preview-zoom-in').addEventListener('click', () => {
-            previewZoom = Math.min(3, Number((previewZoom + 0.2).toFixed(2)));
-            renderPreviewSlide(null);
+            previewZoom = Math.min(4, Number((previewZoom + 0.2).toFixed(2)));
+            applyPreviewTransform();
         });
         document.getElementById('btn-preview-zoom-out').addEventListener('click', () => {
-            previewZoom = Math.max(0.6, Number((previewZoom - 0.2).toFixed(2)));
-            renderPreviewSlide(null);
+            previewZoom = Math.max(0.5, Number((previewZoom - 0.2).toFixed(2)));
+            applyPreviewTransform();
+        });
+        document.getElementById('btn-preview-zoom-reset').addEventListener('click', () => {
+            previewZoom = 1;
+            previewPanX = 0;
+            previewPanY = 0;
+            applyPreviewTransform();
         });
 
         window.addEventListener('keydown', (e) => {
@@ -1118,11 +1237,6 @@
                 previewIdx -= 1;
                 renderPreviewSlide(prev);
             }
-        });
-
-        mapStageEl.addEventListener('mousedown', () => {
-            selectedId = null;
-            document.querySelectorAll('.map-obj.selected').forEach(n => n.classList.remove('selected'));
         });
 
         document.getElementById('btn-add-slide').addEventListener('click', () => {
@@ -1267,8 +1381,8 @@
             const clone = {
                 ...sel,
                 id: uidObj(),
-                x: Math.min(mapStageEl.clientWidth - 20, sel.x + 24),
-                y: Math.min(mapStageEl.clientHeight - 20, sel.y + 24)
+                x: sel.x + 24,
+                y: sel.y + 24
             };
             currSlide().items.push(clone);
             selectedId = clone.id;
