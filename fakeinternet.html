@@ -34,7 +34,6 @@
            SFONDI E TEMI PER ANNO
            ========================================================= */
 
-        /* 2004-2010: Windows 7 Beta / Build 6801 Aero super vivo */
         body.era-2004 {
             background:
                 radial-gradient(ellipse at 18% 92%, rgba(255, 255, 160, 0.92) 0%, rgba(163, 230, 53, 0.65) 24%, transparent 56%),
@@ -59,10 +58,7 @@
             opacity: 0.78;
         }
 
-        /* 2015: Squadrato senza sfumature (flat) */
         body.era-2015 { background: #1e293b; }
-
-        /* 2027: Arrotondato e minimalista */
         body.era-2027 { background: #f1f5f9; }
 
         /* =========================================================
@@ -504,7 +500,7 @@
         body.era-2027 .mini-btn { border-radius: 999px; }
 
         /* =========================================================
-           CREATORE BOX PERSONALIZZABILI ("CREA") & DIALOGHI IN STILE SCREENSHOT
+           CREATORE BOX PERSONALIZZABILI ("CREA") & DIALOGHI INGRANDIBILI AERO
            ========================================================= */
         .builder-modal {
             display: none;
@@ -522,7 +518,7 @@
 
         .builder-panel {
             width: 100%;
-            max-width: 680px;
+            max-width: 700px;
             max-height: 88vh;
             overflow-y: auto;
             background: #f8fafc;
@@ -538,7 +534,7 @@
 
         .builder-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
             gap: 10px;
         }
 
@@ -572,21 +568,38 @@
             border-radius: 4px;
         }
 
-        /* Box di dialogo stile Windows 7 / screenshot */
+        /* Box di dialogo ingrandibile, trascinabile e con estetica Aero Glass */
         .custom-dialog-box {
             position: fixed;
             min-width: 340px;
-            max-width: 460px;
+            min-height: 150px;
+            width: 430px;
+            height: 215px;
+            max-width: 92vw;
+            max-height: 85vh;
+            resize: both;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
             z-index: 420;
             user-select: none;
         }
 
         .custom-dialog-box.aero-style {
-            border-radius: 8px;
-            padding: 6px;
-            backdrop-filter: blur(18px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.85);
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            border-radius: 9px;
+            padding: 7px;
+            background-image: linear-gradient(
+                165deg,
+                rgba(255, 255, 255, 0.56) 0%,
+                rgba(255, 255, 255, 0.16) 46%,
+                rgba(255, 255, 255, 0.05) 100%
+            );
+            backdrop-filter: blur(22px) saturate(195%);
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            box-shadow:
+                0 22px 48px rgba(0, 0, 0, 0.52),
+                inset 0 1px 0 rgba(255, 255, 255, 0.98),
+                inset 0 0 24px rgba(255, 255, 255, 0.35);
         }
 
         .custom-dialog-box.flat-style {
@@ -600,17 +613,41 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 4px 8px;
-            font-size: 0.86rem;
+            gap: 8px;
+            padding: 4px 8px 6px 6px;
+            font-size: 0.88rem;
             font-weight: 700;
             cursor: move;
+            flex-shrink: 0;
+        }
+
+        .dialog-title-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+        }
+
+        .dialog-favicon {
+            width: 16px;
+            height: 16px;
+            object-fit: contain;
+            border-radius: 2px;
+            flex-shrink: 0;
+            filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+        }
+
+        .dialog-title-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .dialog-close-x {
             width: 34px;
             height: 20px;
             border-radius: 3px;
-            border: 1px solid rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.85);
             background: linear-gradient(to bottom, #f87171 0%, #dc2626 55%, #991b1b 100%);
             color: #ffffff;
             font-size: 0.75rem;
@@ -620,44 +657,59 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+            flex-shrink: 0;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 1px 3px rgba(0, 0, 0, 0.35);
         }
 
         .custom-dialog-body {
-            background: #f3f4f6;
-            border: 1px solid rgba(0, 0, 0, 0.25);
-            padding: 16px;
+            flex: 1;
+            min-height: 0;
+            background: rgba(243, 244, 246, 0.92);
+            border: 1px solid rgba(0, 0, 0, 0.28);
+            border-radius: 4px;
+            padding: 14px 16px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            justify-content: space-between;
+            gap: 12px;
+            overflow: auto;
+        }
+
+        .custom-dialog-box.flat-style .custom-dialog-body {
+            border-radius: 0;
         }
 
         .dialog-main-row {
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 14px;
-        }
-
-        .dialog-thumb {
-            width: 48px;
-            height: 48px;
-            object-fit: cover;
-            border-radius: 4px;
-            border: 1px solid #cbd5e1;
-            flex-shrink: 0;
+            flex: 1;
         }
 
         .dialog-message {
-            font-size: 0.92rem;
-            line-height: 1.38;
+            flex: 1;
+            font-size: 0.94rem;
+            line-height: 1.4;
+        }
+
+        .dialog-right-thumb {
+            width: 68px;
+            height: 68px;
+            object-fit: cover;
+            border-radius: 5px;
+            border: 1px solid rgba(15, 23, 42, 0.2);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+            flex-shrink: 0;
         }
 
         .dialog-btn-row {
             display: flex;
             justify-content: flex-end;
             gap: 8px;
-            padding-top: 6px;
-            border-top: 1px solid #e5e7eb;
+            padding-top: 8px;
+            border-top: 1px solid rgba(0, 0, 0, 0.12);
+            flex-shrink: 0;
         }
 
         .dialog-ans-btn {
@@ -669,11 +721,12 @@
             background: linear-gradient(to bottom, #ffffff 0%, #e2e8f0 50%, #cbd5e1 100%);
             color: #0f172a;
             cursor: pointer;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
         }
         .dialog-ans-btn.primary {
             border-color: #0284c7;
             background: linear-gradient(to bottom, #e0f2fe 0%, #bae6fd 50%, #7dd3fc 100%);
-            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.85);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9);
         }
 
         /* Cartella File & Orologio */
@@ -913,13 +966,18 @@
                 </label>
 
                 <label class="builder-field">
+                    Link favicon (sinistra del nome)
+                    <input type="url" id="cfg-favicon" placeholder="https://.../favicon.png">
+                </label>
+
+                <label class="builder-field">
                     Testo del messaggio
                     <input type="text" id="cfg-msg" value="Do you want to run this software?">
                 </label>
 
                 <label class="builder-field">
-                    Link immagine (opzionale)
-                    <input type="url" id="cfg-img" placeholder="https://...">
+                    Link immagine (lato destro nel box)
+                    <input type="url" id="cfg-img" placeholder="https://.../immagine.png">
                 </label>
 
                 <label class="builder-field">
@@ -932,7 +990,7 @@
 
                 <label class="builder-field">
                     Colore riquadro superiore + X
-                    <input type="color" id="cfg-frame-color" value="#7fb4e2" style="width:100%; height:32px; padding:2px;">
+                    <input type="color" id="cfg-frame-color" value="#60b5ff" style="width:100%; height:32px; padding:2px;">
                 </label>
 
                 <label class="builder-field">
@@ -998,6 +1056,10 @@
                     Target 2° bottone (ID altro box o testo)
                     <input type="text" id="cfg-act2-target" placeholder="ID box o messaggio">
                 </label>
+            </div>
+
+            <div style="font-size:0.75rem; color:#475569;">
+                Suggerimento: puoi trascinare i box dalla barra superiore e ingrandirli liberamente trascinando l'angolo in basso a destra.
             </div>
 
             <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
@@ -1088,10 +1150,11 @@
             {
                 id: 'powerpoint_prompt',
                 title: 'Microsoft Office PowerPoint',
+                faviconUrl: 'logo.png',
                 message: 'Do you want to run this software?',
                 imageUrl: '',
                 isAero: true,
-                frameColor: '#7fb4e2',
+                frameColor: '#60b5ff',
                 bgColor: '#f3f4f6',
                 textColor: '#111827',
                 fontWeight: '400',
@@ -1183,10 +1246,11 @@
             return {
                 id: cleanId,
                 title: document.getElementById('cfg-title').value.trim() || 'Finestra',
+                faviconUrl: document.getElementById('cfg-favicon').value.trim(),
                 message: document.getElementById('cfg-msg').value.trim() || 'Messaggio',
                 imageUrl: document.getElementById('cfg-img').value.trim(),
                 isAero: document.getElementById('cfg-aero').value === 'aero',
-                frameColor: document.getElementById('cfg-frame-color').value || '#7fb4e2',
+                frameColor: document.getElementById('cfg-frame-color').value || '#60b5ff',
                 bgColor: document.getElementById('cfg-bg-color').value || '#f3f4f6',
                 textColor: document.getElementById('cfg-text-color').value || '#111827',
                 fontWeight: document.getElementById('cfg-font-weight').value || '400',
@@ -1202,10 +1266,11 @@
         function fillBuilderForm(box) {
             document.getElementById('cfg-id').value = box.id;
             document.getElementById('cfg-title').value = box.title;
+            document.getElementById('cfg-favicon').value = box.faviconUrl || '';
             document.getElementById('cfg-msg').value = box.message;
             document.getElementById('cfg-img').value = box.imageUrl || '';
             document.getElementById('cfg-aero').value = box.isAero ? 'aero' : 'flat';
-            document.getElementById('cfg-frame-color').value = box.frameColor || '#7fb4e2';
+            document.getElementById('cfg-frame-color').value = box.frameColor || '#60b5ff';
             document.getElementById('cfg-bg-color').value = box.bgColor || '#f3f4f6';
             document.getElementById('cfg-text-color').value = box.textColor || '#111827';
             document.getElementById('cfg-font-weight').value = box.fontWeight || '400';
@@ -1284,10 +1349,10 @@
             el.style.zIndex = String(zCounter);
 
             const offset = (spawnedBoxesLayer.children.length % 7) * 24;
-            el.style.top = `${110 + offset}px`;
-            el.style.left = `${Math.max(40, Math.floor((window.innerWidth - 380) / 2) + offset)}px`;
+            el.style.top = `${105 + offset}px`;
+            el.style.left = `${Math.max(32, Math.floor((window.innerWidth - 430) / 2) + offset)}px`;
             el.style.backgroundColor = box.isAero
-                ? `color-mix(in srgb, ${box.frameColor} 58%, rgba(255, 255, 255, 0.25))`
+                ? `color-mix(in srgb, ${box.frameColor} 62%, rgba(255, 255, 255, 0.25))`
                 : box.frameColor;
 
             const labels = getButtonsForBox(box);
@@ -1296,25 +1361,31 @@
                 return `<button type="button" class="${cls}" data-btn-idx="${idx}">${escapeHtml(lbl)}</button>`;
             }).join('');
 
-            const imgHtml = box.imageUrl
-                ? `<img src="${escapeHtml(box.imageUrl)}" alt="" class="dialog-thumb" onerror="this.style.display='none'">`
+            const faviconHtml = box.faviconUrl
+                ? `<img src="${escapeHtml(box.faviconUrl)}" alt="" class="dialog-favicon" onerror="this.style.display='none'">`
+                : '';
+
+            const rightImgHtml = box.imageUrl
+                ? `<img src="${escapeHtml(box.imageUrl)}" alt="" class="dialog-right-thumb" onerror="this.style.display='none'">`
                 : '';
 
             el.innerHTML = `
-                <div class="custom-dialog-titlebar" style="color:#ffffff; text-shadow:0 1px 3px rgba(0,0,0,0.7);">
-                    <span>${escapeHtml(box.title)}</span>
+                <div class="custom-dialog-titlebar" style="color:#ffffff; text-shadow:0 1px 4px rgba(0,0,0,0.75);">
+                    <div class="dialog-title-left">
+                        ${faviconHtml}
+                        <span class="dialog-title-text">${escapeHtml(box.title)}</span>
+                    </div>
                     <button type="button" class="dialog-close-x" title="Chiudi">✕</button>
                 </div>
                 <div class="custom-dialog-body" style="background:${escapeHtml(box.bgColor)}; color:${escapeHtml(box.textColor)}; font-weight:${escapeHtml(box.fontWeight)};">
                     <div class="dialog-main-row">
-                        ${imgHtml}
                         <div class="dialog-message">${escapeHtml(box.message)}</div>
+                        ${rightImgHtml}
                     </div>
                     ${labels.length ? `<div class="dialog-btn-row">${buttonsHtml}</div>` : ''}
                 </div>
             `;
 
-            // Drag del box dalla barra in alto
             const titlebar = el.querySelector('.custom-dialog-titlebar');
             let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
 
