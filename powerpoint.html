@@ -3,17 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Pascal - Presentazioni</title>
+    <title>Pascal - Quaderno & Slide</title>
     <link rel="icon" type="image/png" href="logo.png">
     <style>
         :root {
-            --bg-app: #0b1220;
-            --bg-panel: #111b2e;
-            --bg-card: #ffffff;
-            --text-main: #0f172a;
-            --text-light: #f8fafc;
-            --accent: #e11d48;
-            --accent-hover: #be123c;
+            --bg-app: #090f1b;
+            --bg-panel: #101a2e;
             --border: rgba(255, 255, 255, 0.14);
         }
 
@@ -21,13 +16,13 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
         }
 
         html, body {
             height: 100%;
             background: var(--bg-app);
-            color: var(--text-light);
+            color: #f8fafc;
+            font-family: Arial, Helvetica, sans-serif;
             overflow: hidden;
         }
 
@@ -39,7 +34,7 @@
         }
 
         .top-bar {
-            min-height: 52px;
+            min-height: 50px;
             padding: 6px 12px;
             background: var(--bg-panel);
             border-bottom: 1px solid var(--border);
@@ -48,31 +43,23 @@
             justify-content: space-between;
             gap: 8px;
             flex-wrap: wrap;
-            z-index: 20;
+            z-index: 40;
         }
 
         .top-group {
             display: flex;
             align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .brand {
-            font-weight: 700;
-            font-size: 0.95rem;
-            display: inline-flex;
-            align-items: center;
             gap: 6px;
+            flex-wrap: wrap;
         }
 
         .btn {
             border: 1px solid rgba(255, 255, 255, 0.22);
             background: rgba(255, 255, 255, 0.08);
-            color: var(--text-light);
-            padding: 6px 11px;
+            color: #f8fafc;
+            padding: 5px 10px;
             border-radius: 7px;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: 600;
             cursor: pointer;
             transition: background 0.15s ease, transform 0.1s ease;
@@ -81,23 +68,22 @@
         .btn:hover { background: rgba(255, 255, 255, 0.16); }
         .btn:active { transform: scale(0.98); }
 
-        .btn-primary {
-            background: var(--accent);
-            border-color: var(--accent);
-            color: #ffffff;
-        }
-        .btn-primary:hover { background: var(--accent-hover); }
-
-        .btn-active {
+        .btn-accent {
             background: #2563eb;
             border-color: #60a5fa;
+            color: #ffffff;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            border-color: #f87171;
             color: #ffffff;
         }
 
         .home-link {
             color: #93c5fd;
             text-decoration: none;
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             font-weight: 600;
             padding: 4px 6px;
         }
@@ -106,13 +92,13 @@
             flex: 1;
             min-height: 0;
             display: grid;
-            grid-template-columns: 220px 1fr 270px;
+            grid-template-columns: 185px 1fr 275px;
             overflow: hidden;
         }
 
-        /* Pannello diapositive a sinistra */
+        /* Colonna sinistra: pagine/slide */
         .slides-sidebar {
-            background: #0e1729;
+            background: #0d1627;
             border-right: 1px solid var(--border);
             padding: 10px;
             display: flex;
@@ -124,151 +110,270 @@
         .slide-thumb {
             border: 2px solid transparent;
             border-radius: 8px;
-            background: #17233b;
+            background: #16233b;
             padding: 6px;
             cursor: pointer;
             display: flex;
             flex-direction: column;
             gap: 4px;
-            transition: border-color 0.15s ease;
         }
 
         .slide-thumb.active {
             border-color: #38bdf8;
-            background: #1e2f4f;
+            background: #1d2f4f;
         }
 
-        .thumb-preview {
-            aspect-ratio: 16 / 9;
-            border-radius: 5px;
+        .thumb-box {
+            aspect-ratio: 4 / 3;
+            border-radius: 4px;
             background: #ffffff;
-            color: #0f172a;
-            padding: 6px;
-            font-size: 0.56rem;
+            color: #111827;
+            font-size: 0.58rem;
+            padding: 5px;
             overflow: hidden;
             display: flex;
-            flex-direction: column;
+            align-items: center;
             justify-content: center;
+            text-align: center;
         }
 
-        .thumb-footer {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+        .thumb-label {
             font-size: 0.72rem;
             color: #cbd5e1;
+            display: flex;
+            justify-content: space-between;
         }
 
-        /* Area centrale slide */
+        /* Area centrale: foglio bianco/a righe + anelli bianchi */
         .stage-area {
-            background: #070c16;
+            background: #060b14;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 16px;
-            gap: 12px;
+            padding: 14px;
             overflow: hidden;
             position: relative;
         }
 
-        .slide-canvas {
+        .notebook-sheet {
             width: 100%;
-            max-width: 920px;
-            aspect-ratio: 16 / 9;
-            max-height: 100%;
-            background: #ffffff;
-            color: #0f172a;
-            border-radius: 10px;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-            padding: clamp(18px, 4vw, 48px);
+            max-width: 820px;
+            height: 100%;
+            max-height: 620px;
+            background-color: #ffffff;
+            color: #111827;
+            border-radius: 6px 12px 12px 6px;
+            box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65);
+            position: relative;
+            overflow: hidden;
+            padding-left: 46px;
+        }
+
+        /* Foglio a righe in stile quaderno ad anelli (con margine verticale e righe orizzontali) */
+        .notebook-sheet.ruled {
+            background-color: #dbeafe;
+            background-image:
+                linear-gradient(to right, transparent 45px, rgba(59, 130, 246, 0.45) 45px, rgba(59, 130, 246, 0.45) 47px, transparent 47px),
+                repeating-linear-gradient(
+                    to bottom,
+                    transparent 0px,
+                    transparent 27px,
+                    rgba(37, 99, 235, 0.28) 27px,
+                    rgba(37, 99, 235, 0.28) 28px
+                );
+        }
+
+        /* Anelli sempre bianchi sul bordo sinistro */
+        .white-rings {
+            position: absolute;
+            top: 12px;
+            bottom: 12px;
+            left: -10px;
+            width: 28px;
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            gap: 14px;
+            justify-content: space-between;
+            pointer-events: none;
+            z-index: 25;
+        }
+
+        .white-ring {
+            width: 24px;
+            height: 11px;
+            border-radius: 999px;
+            background: linear-gradient(to bottom, #ffffff 0%, #f1f5f9 55%, #cbd5e1 100%);
+            border: 1.5px solid #e2e8f0;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.35), inset 0 1px 1px #ffffff;
+        }
+
+        .sheet-surface {
             position: relative;
+            width: 100%;
+            height: 100%;
             overflow: hidden;
         }
 
-        .slide-title-input {
-            width: 100%;
-            border: 1px dashed transparent;
-            background: transparent;
-            font-size: clamp(1.35rem, 3.2vw, 2.5rem);
-            font-weight: 800;
-            color: inherit;
-            outline: none;
+        /* Elementi posizionabili sul foglio */
+        .canvas-item {
+            position: absolute;
+            min-width: 60px;
+            user-select: none;
+        }
+
+        .canvas-item.selected {
+            outline: 1.5px dashed #2563eb;
+        }
+
+        /* Leva appiccicata all'elemento in modifica, nascosta nell'anteprima / full screen */
+        .item-lever {
+            position: absolute;
+            top: -28px;
+            left: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #0f172a;
+            color: #ffffff;
+            border: 1px solid #38bdf8;
+            border-radius: 999px;
+            padding: 2px 8px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            cursor: grab;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+            z-index: 30;
+            white-space: nowrap;
+        }
+
+        .item-lever:active {
+            cursor: grabbing;
+            background: #2563eb;
+        }
+
+        /* Testo libero Arial / Comic Sans */
+        .free-text-el {
             padding: 4px 6px;
+            line-height: 1.35;
+            white-space: pre-wrap;
+            word-break: break-word;
+            min-width: 70px;
+        }
+
+        .free-text-el[contenteditable="true"]:focus {
+            outline: 1px solid rgba(37, 99, 235, 0.5);
+            background: rgba(255, 255, 255, 0.45);
+            border-radius: 4px;
+        }
+
+        /* Immagine da link posizionabile e ridimensionabile */
+        .free-img-el {
+            display: flex;
+            flex-direction: column;
+            resize: both;
+            overflow: hidden;
+            width: 180px;
+            height: 130px;
             border-radius: 6px;
         }
 
-        .slide-title-input:focus {
-            border-color: rgba(37, 99, 235, 0.45);
-            background: rgba(37, 99, 235, 0.04);
+        .free-img-el img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+            display: block;
         }
 
-        .slide-body-input {
+        /* Box dove scrivere con tutte le opzioni */
+        .custom-box-el {
+            resize: both;
+            overflow: auto;
+            width: 240px;
+            height: 135px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .custom-box-editor {
             flex: 1;
             width: 100%;
-            border: 1px dashed transparent;
+            height: 100%;
+            border: none;
             background: transparent;
-            font-size: clamp(0.95rem, 1.9vw, 1.35rem);
-            line-height: 1.5;
             color: inherit;
+            font-family: inherit;
+            font-size: inherit;
+            font-weight: inherit;
+            text-align: inherit;
             resize: none;
             outline: none;
-            padding: 6px;
-            border-radius: 6px;
+            line-height: 1.4;
         }
 
-        .slide-body-input:focus {
-            border-color: rgba(37, 99, 235, 0.45);
-            background: rgba(37, 99, 235, 0.04);
-        }
-
-        /* Pannello proprietà a destra */
+        /* Pannello opzioni a destra */
         .inspector-panel {
-            background: #0e1729;
+            background: #0d1627;
             border-left: 1px solid var(--border);
             padding: 12px;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
             overflow-y: auto;
+            font-size: 0.79rem;
+        }
+
+        .section-title {
             font-size: 0.82rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            padding-bottom: 4px;
+            margin-top: 2px;
         }
 
         .field {
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 4px;
         }
 
         .field label {
             color: #cbd5e1;
+            font-size: 0.74rem;
             font-weight: 600;
+        }
+
+        .field input[type="text"],
+        .field input[type="url"],
+        .field input[type="number"],
+        .field select {
+            width: 100%;
+            padding: 5px 7px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: #16233b;
+            color: #ffffff;
             font-size: 0.78rem;
         }
 
-        .field input[type="color"],
-        .field select,
-        .field input[type="text"] {
+        .field input[type="color"] {
             width: 100%;
-            padding: 6px 8px;
+            height: 30px;
+            padding: 2px;
             border-radius: 6px;
             border: 1px solid rgba(255, 255, 255, 0.18);
-            background: #17233b;
-            color: #ffffff;
-            font-size: 0.82rem;
-        }
-
-        .field input[type="color"] {
-            height: 34px;
-            padding: 2px;
+            background: #16233b;
             cursor: pointer;
         }
 
-        /* Modalità Full Screen / Presentazione con barra elementi in basso per mobile e desktop */
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        /* Modalità Full Screen / Anteprima: nasconde leve, barre e pannelli */
         body.presenting .top-bar,
         body.presenting .slides-sidebar,
         body.presenting .inspector-panel {
@@ -280,16 +385,24 @@
         }
 
         body.presenting .stage-area {
-            padding: 10px 10px 72px 10px;
+            padding: 10px 10px 70px 10px;
             background: #030712;
         }
 
-        body.presenting .slide-canvas {
+        body.presenting .notebook-sheet {
             max-width: 100%;
-            width: 100%;
-            height: auto;
             max-height: calc(100dvh - 86px);
-            border-radius: 8px;
+            height: 100%;
+        }
+
+        body.presenting .canvas-item,
+        body.presenting .canvas-item.selected {
+            outline: none !important;
+            resize: none !important;
+        }
+
+        body.presenting .item-lever {
+            display: none !important;
         }
 
         .presentation-bottom-bar {
@@ -298,59 +411,49 @@
             left: 0;
             right: 0;
             bottom: 0;
-            min-height: 58px;
+            min-height: 56px;
             padding: 8px 12px;
-            background: rgba(15, 23, 42, 0.94);
+            background: rgba(15, 23, 42, 0.95);
             backdrop-filter: blur(12px);
             border-top: 1px solid rgba(255, 255, 255, 0.18);
             z-index: 100;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            overflow-x: auto;
         }
 
         body.presenting .presentation-bottom-bar {
             display: flex;
         }
 
-        .bottom-bar-items {
+        .bottom-items {
             display: flex;
             align-items: center;
-            gap: 8px;
-            flex-wrap: nowrap;
+            gap: 6px;
             overflow-x: auto;
-            padding-bottom: 2px;
+            flex: 1;
         }
 
-        .slide-pill-btn {
+        .slide-pill {
             flex: 0 0 auto;
-            padding: 6px 10px;
+            padding: 5px 10px;
             border-radius: 999px;
             border: 1px solid rgba(255, 255, 255, 0.22);
             background: rgba(255, 255, 255, 0.08);
             color: #e2e8f0;
-            font-size: 0.76rem;
+            font-size: 0.75rem;
             font-weight: 600;
             cursor: pointer;
             white-space: nowrap;
         }
 
-        .slide-pill-btn.active {
+        .slide-pill.active {
             background: #38bdf8;
             border-color: #7dd3fc;
             color: #04111f;
         }
 
-        .slide-counter {
-            font-size: 0.8rem;
-            color: #cbd5e1;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        /* Adattamento mobile anche in modalità modifica */
-        @media (max-width: 820px) {
+        @media (max-width: 860px) {
             body:not(.presenting) {
                 overflow: auto;
             }
@@ -369,7 +472,10 @@
                 overflow-x: auto;
             }
             body:not(.presenting) .slide-thumb {
-                min-width: 130px;
+                min-width: 110px;
+            }
+            body:not(.presenting) .notebook-sheet {
+                height: 430px;
             }
             body:not(.presenting) .inspector-panel {
                 border-left: none;
@@ -382,13 +488,14 @@
     <div class="app-shell">
         <header class="top-bar">
             <div class="top-group">
-                <span class="brand">📊 Presentazioni</span>
-                <button type="button" class="btn btn-primary" id="btn-add-slide">+ Nuova slide</button>
-                <button type="button" class="btn" id="btn-dup-slide">Duplica</button>
-                <button type="button" class="btn" id="btn-del-slide">Elimina</button>
+                <button type="button" class="btn btn-accent" id="btn-add-page">+ Pagina</button>
+                <button type="button" class="btn" id="btn-add-text">+ Scritta</button>
+                <button type="button" class="btn" id="btn-add-box">+ Box</button>
+                <button type="button" class="btn" id="btn-add-img">+ Immagine</button>
+                <button type="button" class="btn btn-danger" id="btn-del-item">Elimina elemento</button>
             </div>
             <div class="top-group">
-                <button type="button" class="btn btn-active" id="btn-fullscreen">⛶ Full Screen</button>
+                <button type="button" class="btn btn-accent" id="btn-fullscreen">⛶ Full Screen</button>
                 <a href="index.html" class="home-link">← Home</a>
             </div>
         </header>
@@ -397,295 +504,503 @@
             <aside class="slides-sidebar" id="slides-sidebar"></aside>
 
             <main class="stage-area" id="stage-area">
-                <div class="slide-canvas" id="slide-canvas">
-                    <input type="text" class="slide-title-input" id="slide-title-input" placeholder="Aggiungi un titolo..." aria-label="Titolo slide">
-                    <textarea class="slide-body-input" id="slide-body-input" placeholder="Scrivi il contenuto della slide..." aria-label="Contenuto slide"></textarea>
+                <div class="notebook-sheet" id="notebook-sheet">
+                    <div class="white-rings" id="white-rings" aria-hidden="true"></div>
+                    <div class="sheet-surface" id="sheet-surface"></div>
                 </div>
             </main>
 
             <aside class="inspector-panel">
-                <strong>Proprietà slide</strong>
-                <div class="field">
-                    <label for="bg-color-input">Sfondo slide</label>
-                    <input type="color" id="bg-color-input" value="#ffffff">
+                <div class="section-title">Foglio & Anelli</div>
+                <div class="row-2">
+                    <div class="field">
+                        <label for="sheet-mode-select">Tipo foglio</label>
+                        <select id="sheet-mode-select">
+                            <option value="blank">Bianco</option>
+                            <option value="ruled">A righe</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="sheet-bg-color">Colore foglio</label>
+                        <input type="color" id="sheet-bg-color" value="#ffffff">
+                    </div>
                 </div>
+
+                <div class="section-title">Inserisci Immagine da Link</div>
                 <div class="field">
-                    <label for="text-color-input">Colore testo</label>
-                    <input type="color" id="text-color-input" value="#0f172a">
+                    <label for="img-url-input">Link immagine</label>
+                    <input type="url" id="img-url-input" placeholder="https://.../foto.png">
                 </div>
-                <div class="field">
-                    <label for="align-select">Allineamento</label>
-                    <select id="align-select">
-                        <option value="left">Sinistra</option>
-                        <option value="center">Centrato</option>
-                        <option value="right">Destra</option>
-                    </select>
+                <button type="button" class="btn" id="btn-insert-img-url">Aggiungi immagine</button>
+
+                <div class="section-title">Opzioni Elemento / Box Selezionato</div>
+                <div class="row-2">
+                    <div class="field">
+                        <label for="el-font-select">Carattere</label>
+                        <select id="el-font-select">
+                            <option value="Arial, Helvetica, sans-serif">Arial</option>
+                            <option value="'Comic Sans MS', 'Comic Sans', cursive">Comic Sans</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="el-size-input">Dimensione (px)</label>
+                        <input type="number" id="el-size-input" min="10" max="96" value="20">
+                    </div>
                 </div>
+
+                <div class="row-2">
+                    <div class="field">
+                        <label for="el-text-color">Colore scritta</label>
+                        <input type="color" id="el-text-color" value="#111827">
+                    </div>
+                    <div class="field">
+                        <label for="el-bg-color">Sfondo box</label>
+                        <input type="color" id="el-bg-color" value="#ffffff">
+                    </div>
+                </div>
+
+                <div class="row-2">
+                    <div class="field">
+                        <label for="el-border-color">Colore bordo box</label>
+                        <input type="color" id="el-border-color" value="#0f172a">
+                    </div>
+                    <div class="field">
+                        <label for="el-border-width">Spessore bordo</label>
+                        <input type="number" id="el-border-width" min="0" max="12" value="2">
+                    </div>
+                </div>
+
+                <div class="row-2">
+                    <div class="field">
+                        <label for="el-radius-input">Angoli (px)</label>
+                        <input type="number" id="el-radius-input" min="0" max="40" value="8">
+                    </div>
+                    <div class="field">
+                        <label for="el-align-select">Allineamento</label>
+                        <select id="el-align-select">
+                            <option value="left">Sinistra</option>
+                            <option value="center">Centro</option>
+                            <option value="right">Destra</option>
+                        </select>
+                    </div>
+                </div>
+
                 <div class="field">
-                    <label for="preset-select">Tema rapido</label>
-                    <select id="preset-select">
-                        <option value="">Personalizzato</option>
-                        <option value="light">Chiaro classico</option>
-                        <option value="dark">Scuro moderno</option>
-                        <option value="ocean">Oceano</option>
-                        <option value="warm">Sabbia calda</option>
+                    <label for="el-weight-select">Stile / Spessore testo</label>
+                    <select id="el-weight-select">
+                        <option value="400">Normale</option>
+                        <option value="700">Grassetto</option>
                     </select>
                 </div>
             </aside>
         </div>
     </div>
 
-    <!-- Barra inferiore dedicata alla modalità Full Screen (ottimizzata per mobile) -->
-    <nav class="presentation-bottom-bar" id="presentation-bottom-bar" aria-label="Controlli e slide a schermo intero">
+    <nav class="presentation-bottom-bar" id="presentation-bottom-bar" aria-label="Controlli Full Screen">
         <div class="top-group" style="flex-wrap:nowrap;">
-            <button type="button" class="btn" id="btn-prev-slide" aria-label="Slide precedente">◀</button>
-            <span class="slide-counter" id="slide-counter">1 / 1</span>
-            <button type="button" class="btn" id="btn-next-slide" aria-label="Slide successiva">▶</button>
+            <button type="button" class="btn" id="btn-prev-page">◀</button>
+            <span id="fs-page-counter" style="font-size:0.78rem; font-weight:700; white-space:nowrap;">1 / 1</span>
+            <button type="button" class="btn" id="btn-next-page">▶</button>
         </div>
-
-        <div class="bottom-bar-items" id="bottom-bar-slides"></div>
-
-        <button type="button" class="btn btn-primary" id="btn-exit-fullscreen" style="flex-shrink:0;">Esci ✕</button>
+        <div class="bottom-items" id="fs-page-pills"></div>
+        <button type="button" class="btn btn-danger" id="btn-exit-fullscreen" style="flex-shrink:0;">Esci ✕</button>
     </nav>
 
     <script>
-        const STORAGE_KEY = 'pascal_powerpoint_slides_v2';
+        const STORAGE_KEY = 'pascal_quaderno_slide_v1';
 
-        // Nessun titolo di default: parte vuoto con placeholder e una slide pronta all'uso
-        const defaultSlides = [
-            {
-                id: 'slide_1',
-                title: '',
-                body: '',
+        // Nessun titolo di default all'ingresso: pagina bianca pulita con anelli bianchi
+        function makeEmptyPage(index) {
+            return {
+                id: 'page_' + Date.now() + '_' + index,
+                mode: 'blank',
                 bgColor: '#ffffff',
-                textColor: '#0f172a',
-                align: 'left'
-            }
-        ];
-
-        let slides = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultSlides;
-        if (!Array.isArray(slides) || slides.length === 0) {
-            slides = structuredClone(defaultSlides);
+                items: []
+            };
         }
-        let activeIndex = 0;
 
+        let pages = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [makeEmptyPage(1)];
+        if (!Array.isArray(pages) || pages.length === 0) {
+            pages = [makeEmptyPage(1)];
+        }
+
+        let currentPageIdx = 0;
+        let selectedItemId = null;
+
+        const whiteRingsEl = document.getElementById('white-rings');
+        const sheetEl = document.getElementById('notebook-sheet');
+        const surfaceEl = document.getElementById('sheet-surface');
         const slidesSidebar = document.getElementById('slides-sidebar');
-        const slideCanvas = document.getElementById('slide-canvas');
-        const titleInput = document.getElementById('slide-title-input');
-        const bodyInput = document.getElementById('slide-body-input');
-        const bgColorInput = document.getElementById('bg-color-input');
-        const textColorInput = document.getElementById('text-color-input');
-        const alignSelect = document.getElementById('align-select');
-        const presetSelect = document.getElementById('preset-select');
-        const bottomBarSlides = document.getElementById('bottom-bar-slides');
-        const slideCounter = document.getElementById('slide-counter');
+
+        const sheetModeSelect = document.getElementById('sheet-mode-select');
+        const sheetBgColor = document.getElementById('sheet-bg-color');
+        const imgUrlInput = document.getElementById('img-url-input');
+
+        const elFontSelect = document.getElementById('el-font-select');
+        const elSizeInput = document.getElementById('el-size-input');
+        const elTextColor = document.getElementById('el-text-color');
+        const elBgColor = document.getElementById('el-bg-color');
+        const elBorderColor = document.getElementById('el-border-color');
+        const elBorderWidth = document.getElementById('el-border-width');
+        const elRadiusInput = document.getElementById('el-radius-input');
+        const elAlignSelect = document.getElementById('el-align-select');
+        const elWeightSelect = document.getElementById('el-weight-select');
+
+        const fsPageCounter = document.getElementById('fs-page-counter');
+        const fsPagePills = document.getElementById('fs-page-pills');
         const stageArea = document.getElementById('stage-area');
 
-        function saveSlides() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(slides));
+        // Genera gli anelli sempre bianchi sul lato sinistro
+        function renderWhiteRings() {
+            whiteRingsEl.innerHTML = '';
+            for (let i = 0; i < 16; i++) {
+                const ring = document.createElement('div');
+                ring.className = 'white-ring';
+                whiteRingsEl.appendChild(ring);
+            }
+        }
+        renderWhiteRings();
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(pages));
         }
 
-        function currentSlide() {
-            return slides[activeIndex];
+        function currentPage() {
+            return pages[currentPageIdx];
         }
 
-        function escapeHtml(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;');
+        function getSelectedItem() {
+            return currentPage().items.find(it => it.id === selectedItemId) || null;
         }
 
-        function renderAll() {
-            const s = currentSlide();
-            slideCanvas.style.backgroundColor = s.bgColor;
-            slideCanvas.style.color = s.textColor;
-            slideCanvas.style.textAlign = s.align;
+        function syncInspectorToSelected() {
+            const p = currentPage();
+            sheetModeSelect.value = p.mode || 'blank';
+            sheetBgColor.value = p.bgColor || '#ffffff';
 
-            titleInput.value = s.title;
-            titleInput.style.textAlign = s.align;
-            bodyInput.value = s.body;
-            bodyInput.style.textAlign = s.align;
+            const item = getSelectedItem();
+            if (!item) return;
 
-            bgColorInput.value = s.bgColor;
-            textColorInput.value = s.textColor;
-            alignSelect.value = s.align;
+            elFontSelect.value = item.fontFamily || 'Arial, Helvetica, sans-serif';
+            elSizeInput.value = item.fontSize || 20;
+            elTextColor.value = item.color || '#111827';
+            elBgColor.value = item.bgColor || '#ffffff';
+            elBorderColor.value = item.borderColor || '#0f172a';
+            elBorderWidth.value = item.borderWidth ?? 2;
+            elRadiusInput.value = item.borderRadius ?? 8;
+            elAlignSelect.value = item.textAlign || 'left';
+            elWeightSelect.value = item.fontWeight || '400';
+        }
 
-            slideCounter.textContent = `${activeIndex + 1} / ${slides.length}`;
+        function renderPage() {
+            const p = currentPage();
+            sheetEl.classList.toggle('ruled', p.mode === 'ruled');
+            sheetEl.style.backgroundColor = p.mode === 'ruled' ? '#dbeafe' : (p.bgColor || '#ffffff');
 
-            // Sidebar miniature
+            surfaceEl.innerHTML = '';
+
+            p.items.forEach(item => {
+                const wrapper = document.createElement('div');
+                wrapper.className = `canvas-item ${item.id === selectedItemId ? 'selected' : ''}`;
+                wrapper.style.left = `${item.x}px`;
+                wrapper.style.top = `${item.y}px`;
+                wrapper.style.zIndex = item.z || 1;
+
+                // Leva appiccicata all'elemento per trascinarlo facilmente (nascosta in full screen)
+                const lever = document.createElement('div');
+                lever.className = 'item-lever';
+                lever.textContent = '↕ Sposta';
+                lever.title = 'Trascina per posizionare';
+                wrapper.appendChild(lever);
+
+                if (item.type === 'text') {
+                    const txt = document.createElement('div');
+                    txt.className = 'free-text-el';
+                    txt.contentEditable = 'true';
+                    txt.textContent = item.text || 'Scrivi qui...';
+                    txt.style.fontFamily = item.fontFamily || 'Arial, Helvetica, sans-serif';
+                    txt.style.fontSize = `${item.fontSize || 20}px`;
+                    txt.style.color = item.color || '#111827';
+                    txt.style.textAlign = item.textAlign || 'left';
+                    txt.style.fontWeight = item.fontWeight || '400';
+
+                    txt.addEventListener('input', () => {
+                        item.text = txt.textContent;
+                        saveData();
+                        renderSidebar();
+                    });
+                    wrapper.appendChild(txt);
+                } else if (item.type === 'box') {
+                    wrapper.classList.add('custom-box-el');
+                    if (item.width) wrapper.style.width = `${item.width}px`;
+                    if (item.height) wrapper.style.height = `${item.height}px`;
+                    wrapper.style.backgroundColor = item.bgColor || '#ffffff';
+                    wrapper.style.color = item.color || '#111827';
+                    wrapper.style.border = `${item.borderWidth ?? 2}px solid ${item.borderColor || '#0f172a'}`;
+                    wrapper.style.borderRadius = `${item.borderRadius ?? 8}px`;
+                    wrapper.style.fontFamily = item.fontFamily || 'Arial, Helvetica, sans-serif';
+                    wrapper.style.fontSize = `${item.fontSize || 18}px`;
+                    wrapper.style.textAlign = item.textAlign || 'left';
+                    wrapper.style.fontWeight = item.fontWeight || '400';
+
+                    const editor = document.createElement('textarea');
+                    editor.className = 'custom-box-editor';
+                    editor.value = item.text || '';
+                    editor.placeholder = 'Scrivi nel box...';
+                    editor.addEventListener('input', () => {
+                        item.text = editor.value;
+                        saveData();
+                    });
+                    wrapper.appendChild(editor);
+
+                    const ro = new ResizeObserver(() => {
+                        item.width = Math.round(wrapper.offsetWidth);
+                        item.height = Math.round(wrapper.offsetHeight);
+                        saveData();
+                    });
+                    ro.observe(wrapper);
+                } else if (item.type === 'image') {
+                    wrapper.classList.add('free-img-el');
+                    if (item.width) wrapper.style.width = `${item.width}px`;
+                    if (item.height) wrapper.style.height = `${item.height}px`;
+                    wrapper.style.border = `${item.borderWidth ?? 0}px solid ${item.borderColor || 'transparent'}`;
+                    wrapper.style.borderRadius = `${item.borderRadius ?? 6}px`;
+
+                    const img = document.createElement('img');
+                    img.src = item.src;
+                    img.alt = '';
+                    img.onerror = () => {
+                        img.style.display = 'none';
+                    };
+                    wrapper.appendChild(img);
+
+                    const ro = new ResizeObserver(() => {
+                        item.width = Math.round(wrapper.offsetWidth);
+                        item.height = Math.round(wrapper.offsetHeight);
+                        saveData();
+                    });
+                    ro.observe(wrapper);
+                }
+
+                // Selezione elemento
+                wrapper.addEventListener('mousedown', (e) => {
+                    selectedItemId = item.id;
+                    item.z = Date.now() % 100000;
+                    syncInspectorToSelected();
+                    document.querySelectorAll('.canvas-item').forEach(el => el.classList.remove('selected'));
+                    wrapper.classList.add('selected');
+                    wrapper.style.zIndex = item.z;
+                });
+
+                // Trascinamento tramite la leva appiccicata all'elemento
+                lever.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    selectedItemId = item.id;
+                    syncInspectorToSelected();
+
+                    const startX = e.clientX;
+                    const startY = e.clientY;
+                    const origX = item.x;
+                    const origY = item.y;
+
+                    function onMove(ev) {
+                        const nx = Math.max(0, origX + (ev.clientX - startX));
+                        const ny = Math.max(0, origY + (ev.clientY - startY));
+                        item.x = nx;
+                        item.y = ny;
+                        wrapper.style.left = `${nx}px`;
+                        wrapper.style.top = `${ny}px`;
+                    }
+
+                    function onUp() {
+                        window.removeEventListener('mousemove', onMove);
+                        window.removeEventListener('mouseup', onUp);
+                        saveData();
+                    }
+
+                    window.addEventListener('mousemove', onMove);
+                    window.addEventListener('mouseup', onUp);
+                });
+
+                surfaceEl.appendChild(wrapper);
+            });
+
+            renderSidebar();
+            renderFullScreenBar();
+            syncInspectorToSelected();
+        }
+
+        function renderSidebar() {
             slidesSidebar.innerHTML = '';
-            slides.forEach((item, idx) => {
+            pages.forEach((p, idx) => {
                 const thumb = document.createElement('div');
-                thumb.className = `slide-thumb ${idx === activeIndex ? 'active' : ''}`;
+                thumb.className = `slide-thumb ${idx === currentPageIdx ? 'active' : ''}`;
+                const previewText = p.items.find(i => i.text)?.text || (p.mode === 'ruled' ? 'A righe' : 'Bianco');
                 thumb.innerHTML = `
-                    <div class="thumb-preview" style="background:${escapeHtml(item.bgColor)}; color:${escapeHtml(item.textColor)}; text-align:${escapeHtml(item.align)};">
-                        <div style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(item.title || 'Senza titolo')}</div>
-                        <div style="opacity:0.75; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;">${escapeHtml(item.body)}</div>
+                    <div class="thumb-box" style="background:${p.mode === 'ruled' ? '#dbeafe' : (p.bgColor || '#ffffff')};">
+                        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${previewText}</span>
                     </div>
-                    <div class="thumb-footer">
-                        <span>Slide ${idx + 1}</span>
+                    <div class="thumb-label">
+                        <span>Foglio ${idx + 1}</span>
                     </div>
                 `;
                 thumb.addEventListener('click', () => {
-                    activeIndex = idx;
-                    renderAll();
+                    currentPageIdx = idx;
+                    selectedItemId = null;
+                    renderPage();
                 });
                 slidesSidebar.appendChild(thumb);
             });
+        }
 
-            // Barra inferiore elementi (slide / sezioni) per full screen mobile e desktop
-            bottomBarSlides.innerHTML = '';
-            slides.forEach((item, idx) => {
+        function renderFullScreenBar() {
+            fsPageCounter.textContent = `${currentPageIdx + 1} / ${pages.length}`;
+            fsPagePills.innerHTML = '';
+            pages.forEach((p, idx) => {
                 const pill = document.createElement('button');
                 pill.type = 'button';
-                pill.className = `slide-pill-btn ${idx === activeIndex ? 'active' : ''}`;
-                const label = item.title.trim() ? item.title.trim() : `Slide ${idx + 1}`;
-                pill.textContent = `${idx + 1}. ${label}`;
+                pill.className = `slide-pill ${idx === currentPageIdx ? 'active' : ''}`;
+                pill.textContent = `Foglio ${idx + 1}`;
                 pill.addEventListener('click', () => {
-                    activeIndex = idx;
-                    renderAll();
+                    currentPageIdx = idx;
+                    renderPage();
                 });
-                bottomBarSlides.appendChild(pill);
+                fsPagePills.appendChild(pill);
             });
         }
 
-        titleInput.addEventListener('input', () => {
-            currentSlide().title = titleInput.value;
-            saveSlides();
-            renderAll();
-        });
-
-        bodyInput.addEventListener('input', () => {
-            currentSlide().body = bodyInput.value;
-            saveSlides();
-            renderAll();
-        });
-
-        bgColorInput.addEventListener('input', () => {
-            currentSlide().bgColor = bgColorInput.value;
-            presetSelect.value = '';
-            saveSlides();
-            renderAll();
-        });
-
-        textColorInput.addEventListener('input', () => {
-            currentSlide().textColor = textColorInput.value;
-            presetSelect.value = '';
-            saveSlides();
-            renderAll();
-        });
-
-        alignSelect.addEventListener('change', () => {
-            currentSlide().align = alignSelect.value;
-            saveSlides();
-            renderAll();
-        });
-
-        presetSelect.addEventListener('change', () => {
-            const p = presetSelect.value;
-            if (p === 'light') {
-                currentSlide().bgColor = '#ffffff';
-                currentSlide().textColor = '#0f172a';
-            } else if (p === 'dark') {
-                currentSlide().bgColor = '#0f172a';
-                currentSlide().textColor = '#f8fafc';
-            } else if (p === 'ocean') {
-                currentSlide().bgColor = '#e0f2fe';
-                currentSlide().textColor = '#0c4a6e';
-            } else if (p === 'warm') {
-                currentSlide().bgColor = '#fef3c7';
-                currentSlide().textColor = '#451a03';
-            }
-            saveSlides();
-            renderAll();
-        });
-
-        document.getElementById('btn-add-slide').addEventListener('click', () => {
-            slides.push({
-                id: 'slide_' + Date.now(),
-                title: '',
-                body: '',
-                bgColor: currentSlide().bgColor,
-                textColor: currentSlide().textColor,
-                align: currentSlide().align
-            });
-            activeIndex = slides.length - 1;
-            saveSlides();
-            renderAll();
-        });
-
-        document.getElementById('btn-dup-slide').addEventListener('click', () => {
-            const copy = {
-                ...currentSlide(),
-                id: 'slide_' + Date.now()
+        function addItem(type, extra = {}) {
+            const p = currentPage();
+            const offset = (p.items.length % 6) * 20;
+            const newItem = {
+                id: 'el_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                type,
+                x: 24 + offset,
+                y: 28 + offset,
+                z: 10 + p.items.length,
+                text: type === 'text' ? 'Scrivi qui...' : '',
+                src: extra.src || '',
+                fontFamily: elFontSelect.value,
+                fontSize: Number(elSizeInput.value) || 20,
+                color: elTextColor.value,
+                bgColor: elBgColor.value,
+                borderColor: elBorderColor.value,
+                borderWidth: Number(elBorderWidth.value) ?? 2,
+                borderRadius: Number(elRadiusInput.value) ?? 8,
+                textAlign: elAlignSelect.value,
+                fontWeight: elWeightSelect.value,
+                width: type === 'image' ? 180 : 240,
+                height: type === 'image' ? 130 : 135
             };
-            slides.splice(activeIndex + 1, 0, copy);
-            activeIndex += 1;
-            saveSlides();
-            renderAll();
+            p.items.push(newItem);
+            selectedItemId = newItem.id;
+            saveData();
+            renderPage();
+        }
+
+        document.getElementById('btn-add-page').addEventListener('click', () => {
+            pages.push(makeEmptyPage(pages.length + 1));
+            currentPageIdx = pages.length - 1;
+            selectedItemId = null;
+            saveData();
+            renderPage();
         });
 
-        document.getElementById('btn-del-slide').addEventListener('click', () => {
-            if (slides.length <= 1) {
-                currentSlide().title = '';
-                currentSlide().body = '';
-                saveSlides();
-                renderAll();
-                return;
-            }
-            slides.splice(activeIndex, 1);
-            if (activeIndex >= slides.length) activeIndex = slides.length - 1;
-            saveSlides();
-            renderAll();
+        document.getElementById('btn-add-text').addEventListener('click', () => addItem('text'));
+        document.getElementById('btn-add-box').addEventListener('click', () => addItem('box'));
+
+        document.getElementById('btn-add-img').addEventListener('click', () => {
+            imgUrlInput.focus();
         });
 
-        async function enterFullScreenPresentation() {
+        document.getElementById('btn-insert-img-url').addEventListener('click', () => {
+            const url = imgUrlInput.value.trim();
+            if (!url) return;
+            addItem('image', { src: url });
+            imgUrlInput.value = '';
+        });
+
+        document.getElementById('btn-del-item').addEventListener('click', () => {
+            if (!selectedItemId) return;
+            const p = currentPage();
+            p.items = p.items.filter(i => i.id !== selectedItemId);
+            selectedItemId = null;
+            saveData();
+            renderPage();
+        });
+
+        sheetModeSelect.addEventListener('change', () => {
+            currentPage().mode = sheetModeSelect.value;
+            saveData();
+            renderPage();
+        });
+
+        sheetBgColor.addEventListener('input', () => {
+            currentPage().bgColor = sheetBgColor.value;
+            saveData();
+            renderPage();
+        });
+
+        function applyStyleToSelected() {
+            const item = getSelectedItem();
+            if (!item) return;
+            item.fontFamily = elFontSelect.value;
+            item.fontSize = Number(elSizeInput.value) || 18;
+            item.color = elTextColor.value;
+            item.bgColor = elBgColor.value;
+            item.borderColor = elBorderColor.value;
+            item.borderWidth = Number(elBorderWidth.value) ?? 0;
+            item.borderRadius = Number(elRadiusInput.value) ?? 0;
+            item.textAlign = elAlignSelect.value;
+            item.fontWeight = elWeightSelect.value;
+            saveData();
+            renderPage();
+        }
+
+        [
+            elFontSelect, elSizeInput, elTextColor, elBgColor,
+            elBorderColor, elBorderWidth, elRadiusInput, elAlignSelect, elWeightSelect
+        ].forEach(ctrl => {
+            ctrl.addEventListener('input', applyStyleToSelected);
+            ctrl.addEventListener('change', applyStyleToSelected);
+        });
+
+        async function enterFullScreen() {
             document.body.classList.add('presenting');
             try {
                 if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
                     await document.documentElement.requestFullscreen();
                 }
-            } catch (_) {
-                // Su alcuni browser mobile il fallback CSS full-viewport resta comunque attivo
-            }
+            } catch (_) {}
         }
 
-        async function exitFullScreenPresentation() {
+        async function exitFullScreen() {
             document.body.classList.remove('presenting');
             try {
                 if (document.fullscreenElement && document.exitFullscreen) {
                     await document.exitFullscreen();
                 }
-            } catch (_) {
-                // Ignora eventuali blocchi del browser
-            }
+            } catch (_) {}
         }
 
-        document.getElementById('btn-fullscreen').addEventListener('click', enterFullScreenPresentation);
-        document.getElementById('btn-exit-fullscreen').addEventListener('click', exitFullScreenPresentation);
+        document.getElementById('btn-fullscreen').addEventListener('click', enterFullScreen);
+        document.getElementById('btn-exit-fullscreen').addEventListener('click', exitFullScreen);
 
-        document.addEventListener('fullscreenchange', () => {
-            if (!document.fullscreenElement && document.body.classList.contains('presenting')) {
-                // Lascia che l'utente possa uscire anche da tastiera o tasto Esci
+        document.getElementById('btn-prev-page').addEventListener('click', () => {
+            if (currentPageIdx > 0) {
+                currentPageIdx -= 1;
+                renderPage();
             }
         });
 
-        document.getElementById('btn-prev-slide').addEventListener('click', () => {
-            if (activeIndex > 0) {
-                activeIndex -= 1;
-                renderAll();
+        document.getElementById('btn-next-page').addEventListener('click', () => {
+            if (currentPageIdx < pages.length - 1) {
+                currentPageIdx += 1;
+                renderPage();
             }
         });
 
-        document.getElementById('btn-next-slide').addEventListener('click', () => {
-            if (activeIndex < slides.length - 1) {
-                activeIndex += 1;
-                renderAll();
-            }
-        });
-
-        // Swipe orizzontale su mobile in modalità presentazione
         let touchStartX = 0;
         stageArea.addEventListener('touchstart', (e) => {
             if (!document.body.classList.contains('presenting')) return;
@@ -694,19 +1009,19 @@
 
         stageArea.addEventListener('touchend', (e) => {
             if (!document.body.classList.contains('presenting')) return;
-            const deltaX = e.changedTouches[0].clientX - touchStartX;
-            if (Math.abs(deltaX) > 45) {
-                if (deltaX < 0 && activeIndex < slides.length - 1) {
-                    activeIndex += 1;
-                    renderAll();
-                } else if (deltaX > 0 && activeIndex > 0) {
-                    activeIndex -= 1;
-                    renderAll();
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            if (Math.abs(dx) > 45) {
+                if (dx < 0 && currentPageIdx < pages.length - 1) {
+                    currentPageIdx += 1;
+                    renderPage();
+                } else if (dx > 0 && currentPageIdx > 0) {
+                    currentPageIdx -= 1;
+                    renderPage();
                 }
             }
         }, { passive: true });
 
-        renderAll();
+        renderPage();
     </script>
 </body>
 </html>
